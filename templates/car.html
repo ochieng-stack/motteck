@@ -1452,72 +1452,75 @@ function createPostCard(post) {
     const saleActions =  postId ? `
         <div class="mc-car-sale-actions">
             <div style="position:relative;display:inline-flex;flex:0 0 auto;align-self:flex-start;height:auto;">
-                <button
-                    type="button"
-                    class="mc-car-button mc-contact-button"
-                    onclick="openSellerContactMenu(event, this)"
-                    data-phone="${post.phone || post.business_phone || post.seller_phone || post.contact_phone || post.whatsapp_number || ''}"
-                >
-                    <i class="fa-solid fa-phone"></i>
-                    ${sellerLabel}
-                </button>
 
-                <div
-                    style="
-                        display:none;
-                        position:absolute;
-                        top:calc(100% + 4px);
-                        left:0;
-                        width:180px;
-                        background:#fff;
-                        border:1px solid #ddd;
-                        border-radius:8px;
-                        box-shadow:0 4px 12px rgba(0,0,0,0.15);
-                        z-index:9999;
-                        padding:6px 0;
-                        height:auto;
-                    "
-                >
-                
-                    <a
-                        href="tel:${String(post.phone || post.business_phone || post.seller_phone || post.contact_phone || post.whatsapp_number || '').replace(/[^\d+]/g, '')}"
-                        style="
-                            display:block;
-                            padding:12px;
-                            color:#222;
-                            text-decoration:none;
-                        "
+                  <button
+                      type="button"
+                      class="mc-car-button mc-contact-button"
+                      onclick="openSellerContactMenu(event, this)"
+                      data-phone="${escapeHTML(
+                          post.phone ||
+                          post.business_phone ||
+                          post.seller_phone ||
+                          post.contact_phone ||
+                          post.whatsapp_number ||
+                          post.whatsapp ||
+                          ''
+                       )}"
                     >
                        <i class="fa-solid fa-phone"></i>
-                       Call
-                    </a>
+                       ${sellerLabel}
+                    </button>
 
-                    <a
-                       href="https://wa.me/${String(post.whatsapp_number || post.business_phone || post.seller_phone || post.phone || post.contact_phone || '').replace(/\D/g, '').replace(/^0/, '254')}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       style="
-                           display:block;
-                           padding:12px;
-                           color:#222;
-                           text-decoration:none;
-                       "
+                    <div
+                        class="mc-contact-dropdown"
+                        style="
+                            display:none;
+                            position:absolute;
+                            top:calc(100% + 4px);
+                            left:0;
+                            width:180px;
+                            background:#fff;
+                            border:1px solid #ddd;
+                            border-radius:8px;
+                            box-shadow:0 4px 12px rgba(0,0,0,0.15);
+                            z-index:9999;
+                            padding:6px 0;
+                            height:auto;
+                        "
                     >
-                       <i class="fa-brands fa-whatsapp"></i>
-                       WhatsApp
-                    </a>
 
-                </div>
+                        <a
+                           href="#"
+                           onclick="event.preventDefault();"
+                           class="mc-contact-call"
+                           style="
+                               display:block;
+                               padding:12px;
+                               color:#222;
+                               text-decoration:none;
+                            "
+                        >
+                            <i class="fa-solid fa-phone"></i>
+                            Call
+                        </a>
+
+                        <a
+                           href="#"
+                           onclick="event.preventDefault();"
+                           class="mc-contact-whatsapp"
+                           style="
+                               display:block;
+                               padding:12px;
+                               color:#222;
+                               text-decoration:none;
+                           "
+                        >
+                           <i class="fa-brands fa-whatsapp"></i>
+                           WhatsApp
+                        </a>
 
             </div>
 
-            <a
-                href="/post/${encodeURIComponent(postId)}?request=motteck"
-                class="mc-car-button mc-request-button"
-            >
-                <i class="fa-solid fa-handshake"></i>
-                Request MOTTECK
-            </a>
         </div>
     ` : "";
 
@@ -1612,43 +1615,26 @@ function openSellerContactMenu(event, button) {
 
     event.stopPropagation();
 
-    // Close any menu already open
+    // Close an existing floating menu
     const existingMenu = document.getElementById("sellerContactFloatingMenu");
 
     if (existingMenu) {
-        existingMenu.remove();
 
-        if (existingMenu.dataset.buttonId === button.dataset.buttonId) {
+        // If clicking the same button, just close the menu
+        if (existingMenu._triggerButton === button) {
+            existingMenu.remove();
             return;
         }
+
+        // Otherwise close the previous menu
+        existingMenu.remove();
     }
 
-    const phone = button.dataset.phone || "";
-
-    // Remove formatting from phone number
-    const cleanPhone = phone.replace(/[^\d+]/g, "");
-
-    if (!cleanPhone) {
-        alert("Seller phone number is unavailable.");
-        return;
-    }
-
-    // WhatsApp uses digits only
-    let whatsappNumber = cleanPhone.replace(/\D/g, "");
-
-    if (whatsappNumber.startsWith("0")) {
-        whatsappNumber = "254" + whatsappNumber.substring(1);
-    }
-
-    if (whatsappNumber.startsWith("254")) {
-        // Already in Kenya international format
-    }
-
-    // Floating menu
+    // Create floating menu
     const menu = document.createElement("div");
 
     menu.id = "sellerContactFloatingMenu";
-    menu.dataset.buttonId = button.dataset.buttonId || "";
+    menu._triggerButton = button;
 
     menu.style.cssText = `
         position:fixed;
@@ -1659,57 +1645,77 @@ function openSellerContactMenu(event, button) {
         z-index:999999;
         width:180px;
         padding:6px 0;
+        font-family:inherit;
     `;
 
+    // TEST STAGE: Call and WhatsApp are display options only
     menu.innerHTML = `
-        <a href="tel:${cleanPhone}"
-           style="display:block;padding:12px;color:#222;text-decoration:none;">
-            <i class="fa-solid fa-phone"></i> Call
-        </a>
+        <div
+            style="
+                display:block;
+                padding:12px;
+                color:#222;
+                text-decoration:none;
+                cursor:pointer;
+            "
+        >
+            <i class="fa-solid fa-phone"></i>
+            Call
+        </div>
 
-        <a href="https://wa.me/${whatsappNumber}"
-           target="_blank"
-           rel="noopener noreferrer"
-           style="display:block;padding:12px;color:#222;text-decoration:none;">
-            <i class="fa-brands fa-whatsapp"></i> WhatsApp
-        </a>
+        <div
+            style="
+                display:block;
+                padding:12px;
+                color:#222;
+                text-decoration:none;
+                cursor:pointer;
+            "
+        >
+            <i class="fa-brands fa-whatsapp"></i>
+            WhatsApp
+        </div>
     `;
 
     document.body.appendChild(menu);
 
-    // Position the floating menu below the clicked button
+    // Position menu below the clicked button
     const rect = button.getBoundingClientRect();
 
     menu.style.left = rect.left + "px";
     menu.style.top = rect.bottom + "px";
 
-    // Keep the dropdown within the screen
+    // Keep menu inside the viewport horizontally
     const menuRect = menu.getBoundingClientRect();
 
     if (menuRect.right > window.innerWidth) {
-        menu.style.left = (window.innerWidth - menuRect.width - 10) + "px";
+        menu.style.left =
+            (window.innerWidth - menuRect.width - 10) + "px";
     }
 
+    // Display menu above button if there's insufficient space below
     if (menuRect.bottom > window.innerHeight) {
         menu.style.top = (rect.top - menuRect.height) + "px";
     }
 
-    // Close when clicking elsewhere
+    // Close when clicking anywhere outside the menu or button
+    function closeMenu(e) {
+
+        if (
+            !menu.contains(e.target) &&
+            !button.contains(e.target)
+        ) {
+            menu.remove();
+            document.removeEventListener("click", closeMenu);
+        }
+    }
+
+    // Allow the outside-click listener to attach after this click
     setTimeout(() => {
-
-        document.addEventListener("click", function closeMenu(e) {
-
-            if (!menu.contains(e.target)) {
-                menu.remove();
-                document.removeEventListener("click", closeMenu);
-            }
-
-        });
-
+        document.addEventListener("click", closeMenu);
     }, 0);
 
 }
-
 /* =========================================================
    FOLLOW
 ========================================================= */
