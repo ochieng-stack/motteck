@@ -1723,6 +1723,10 @@ def accessorie():
         logged_in=session.get('logged_in', False)
     )
 
+    
+@app.route("/sell-on-motteck")
+def sell_on_motteck():
+    return render_template("sell_on_motteck.html")
 
 @app.route('/privacy')
 def privacy():
