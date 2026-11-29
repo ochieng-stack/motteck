@@ -1723,7 +1723,7 @@ def accessorie():
         logged_in=session.get('logged_in', False)
     )
 
-    
+
 @app.route("/sell-on-motteck")
 def sell_on_motteck():
     return render_template("sell_on_motteck.html")
@@ -2042,21 +2042,32 @@ def reset_password():
 
  # ================= GOOGLE =================================
 
+# ================= GOOGLE LOGIN =================
+
 @app.route("/auth/google")
 def google_login():
     try:
-        redirect_url = url_for("google_callback", _external=True)
+        redirect_url = url_for(
+            "google_callback",
+            _external=True,
+            _scheme="https"
+        )
 
-        return supabase.auth.sign_in_with_oauth({
+        oauth_response = supabase.auth.sign_in_with_oauth({
             "provider": "google",
             "options": {
                 "redirect_to": redirect_url
             }
-        }).url
+        })
+
+        if not oauth_response or not oauth_response.url:
+            return "Unable to start Google login.", 500
+
+        return redirect(oauth_response.url)
 
     except Exception as e:
         print("GOOGLE LOGIN ERROR:", repr(e))
-        return f"Google login failed: {str(e)}", 500
+        return "Google login failed. Please try again.", 500
         
  # ================= GOOGLE CALLBACK =================
 @app.route("/auth/callback")
