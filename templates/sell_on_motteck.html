@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sell on MOTTECK</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='sell_on_motteck.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+</head>
+
+<body>
+
+<header class="sell-header">
+    <a href="{{ url_for('home') }}" class="sell-logo">
+        MOTTECK<span>.</span>
+    </a>
+
+    <a href="{{ url_for('home') }}" class="back-home">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Home
+    </a>
+</header>
+
+
+<main class="sell-container">
+
+    <section class="sell-hero">
+
+        <span class="hero-label">
+            <i class="fa-solid fa-store"></i>
+            SELL WITH MOTTECK
+        </span>
+
+        <h1>
+            Your Products.<br>
+            Your Business.<br>
+            <span>Your Opportunity.</span>
+        </h1>
+
+        <p>
+            Looking to sell a vehicle or automotive products?
+            MOTTECK helps connect sellers with people looking
+            for what they have to offer.
+        </p>
+
+        <a href="#get-started" class="hero-button">
+            Start Selling
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+
+    </section>
+
+
+    <section class="sell-categories">
+
+        <div class="section-heading">
+            <span>SELL ON MOTTECK</span>
+            <h2>What Can You Sell?</h2>
+            <p>
+                List your vehicles and automotive products
+                and reach potential buyers.
+            </p>
+        </div>
+
+        <div class="category-grid">
+
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fa-solid fa-car"></i>
+                </div>
+                <h3>Cars</h3>
+                <p>Sell new and used cars.</p>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fa-solid fa-truck"></i>
+                </div>
+                <h3>Trucks &amp; Buses</h3>
+                <p>Connect with buyers looking for commercial vehicles.</p>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fa-solid fa-motorcycle"></i>
+                </div>
+                <h3>Motorbikes</h3>
+                <p>List your motorbikes for potential buyers.</p>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+                <h3>Accessories</h3>
+                <p>Showcase automotive accessories.</p>
+            </div>
+
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+                <h3>Spare Parts</h3>
+                <p>Make your spare parts available to buyers.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="sell-audience">
+
+        <div class="section-heading">
+            <span>EVERY SELLER IS WELCOME</span>
+            <h2>Who Can Sell on MOTTECK?</h2>
+        </div>
+
+        <div class="audience-grid">
+
+            <div class="audience-card">
+
+                <div class="audience-icon">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+
+                <h3>Businesses</h3>
+
+                <p>
+                    Dealerships, vehicle sellers, automotive
+                    shops and spare-parts businesses can showcase
+                    their products and connect with potential customers.
+                </p>
+
+            </div>
+
+            <div class="audience-card">
+
+                <div class="audience-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <h3>Individuals</h3>
+
+                <p>
+                    Have a car, truck, motorbike, accessory
+                    or spare part to sell? You can list your
+                    items on MOTTECK too.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="get-started" id="get-started">
+
+        <div class="get-started-content">
+
+            <span class="started-label">
+                YOUR SELLING JOURNEY STARTS HERE
+            </span>
+
+            <h2>Ready to Start Selling?</h2>
+
+            <p>
+                Join MOTTECK today. Create an account or log in
+                to continue and start selling.
+            </p>
+
+            <div class="started-buttons">
+
+                <a href="{{ url_for('register') }}" class="signup-button">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Sign Up
+                </a>
+
+                <a href="{{ url_for('login_user') }}" class="login-button">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Log In
+                </a>
+
+            </div>
+
+            <small>
+                Already have an account? Log in.
+                New to MOTTECK? Create your account.
+            </small>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="sell-footer">
+
+    <a href="{{ url_for('home') }}" class="footer-logo">
+        MOTTECK<span>.</span>
+    </a>
+
+    <p>
+        Connecting buyers and sellers in the automotive world.
+    </p>
+
+    <small>&copy; 2026 MOTTECK. All Rights Reserved.</small>
+
+</footer>
+
+</body>
+</html>
