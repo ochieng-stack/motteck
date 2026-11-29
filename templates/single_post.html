@@ -960,116 +960,92 @@ document.addEventListener("DOMContentLoaded", function () {
     const postTitle = document.body.dataset.postTitle || "MOTTECK Post";
 
 
+
 /* =========================================================
    MOBILE MENU
 ========================================================= */
 
-function toggleMenu() {
+const mobileMenu = document.getElementById("mobileMenu");
+const menuButton = document.querySelector(".menu-btn");
 
-    const menu =
-        document.getElementById("mobileMenu");
+if (mobileMenu && menuButton) {
 
-    if (!menu) {
-        return;
-    }
+    menuButton.addEventListener("click", function(event) {
 
-    menu.style.display =
-        menu.style.display === "flex"
-            ? "none"
-            : "flex";
+        event.stopPropagation();
+
+        const isOpen = mobileMenu.classList.toggle("active");
+
+        mobileMenu.style.display = isOpen ? "flex" : "none";
+
+        menuButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+
+    });
 
 }
-
 
 
 /* =========================================================
    CLOSE MOBILE MENU
 ========================================================= */
 
-document.addEventListener(
-    "click",
-    function(event) {
+document.addEventListener("click", function(event) {
 
-        const menu =
-            document.getElementById("mobileMenu");
+    if (
+        mobileMenu &&
+        menuButton &&
+        !mobileMenu.contains(event.target) &&
+        !menuButton.contains(event.target)
+    ) {
 
-        const button =
-            document.querySelector(".menu-btn");
+        mobileMenu.classList.remove("active");
+        mobileMenu.style.display = "none";
 
-        if (
-            menu &&
-            button &&
-            !menu.contains(event.target) &&
-            !button.contains(event.target)
-        ) {
-
-            menu.style.display = "none";
-
-        }
+        menuButton.setAttribute("aria-expanded", "false");
 
     }
-);
 
+});
 
 
 /* =========================================================
    PROFILE DROPDOWN
 ========================================================= */
 
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
+const profileButton = document.getElementById(
+    "profileDropdownBtn"
+);
 
-        const button =
-            document.getElementById(
-                "profileDropdownBtn"
-            );
+const profileDropdown = document.querySelector(
+    ".profile-dropdown"
+);
 
-        const dropdown =
-            document.querySelector(
-                ".profile-dropdown"
-            );
+if (profileButton && profileDropdown) {
 
-        if (!button || !dropdown) {
-            return;
+    profileButton.addEventListener("click", function(event) {
+
+        event.stopPropagation();
+
+        profileDropdown.classList.toggle("active");
+
+    });
+
+
+    document.addEventListener("click", function(event) {
+
+        if (!profileDropdown.contains(event.target)) {
+
+            profileDropdown.classList.remove("active");
+
         }
 
+    });
 
-        button.addEventListener(
-            "click",
-            function(event) {
+}
 
-                event.stopPropagation();
-
-                dropdown.classList.toggle(
-                    "active"
-                );
-
-            }
-        );
-
-
-        document.addEventListener(
-            "click",
-            function(event) {
-
-                if (
-                    !dropdown.contains(
-                        event.target
-                    )
-                ) {
-
-                    dropdown.classList.remove(
-                        "active"
-                    );
-
-                }
-
-            }
-        );
-
-    }
-);
 
 /* =========================================================
    CONTACT SELLER BUTTON
