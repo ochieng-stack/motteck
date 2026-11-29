@@ -433,7 +433,7 @@
                 Contact Seller
             </button>
 
-            <a href="{{ url_for('request_motteck', post_id=post.id,) }}"
+            <a href="{{ url_for('request_motteck', post_id=post.id,)?request=motteck }}"
                class="post-contact-btn request-motteck">
 
                 <i class="fa-solid fa-handshake"></i>
