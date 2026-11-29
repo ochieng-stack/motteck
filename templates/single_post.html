@@ -424,15 +424,16 @@
         <!-- VEHICLE ACTIONS -->
         <div class="post-contact-actions">
 
-            <a href="{{ url_for('', post_id=post.id,)}}"
-               class="post-contact-btn contact-seller">
-
+            <button
+                type="button"
+                class="post-contact-btn contact-seller"
+                onclick="openSellerContactMenu(event, this)"
+            >
                 <i class="fa-solid fa-phone"></i>
                 Contact Seller
+            </button>
 
-            </a>
-
-            <a href="{{ url_for('request_motteck', post_id=post.id)}}"
+            <a href="{{ url_for('request_motteck', post_id=post.id) }}"
                class="post-contact-btn request-motteck">
 
                 <i class="fa-solid fa-handshake"></i>
@@ -1070,7 +1071,97 @@ document.addEventListener(
     }
 );
 
+function openSellerContactMenu(event, button) {
 
+    event.stopPropagation();
+
+    // Close any existing menu
+    const existingMenu = document.getElementById("sellerContactFloatingMenu");
+
+    if (existingMenu) {
+        if (existingMenu._triggerButton === button) {
+            existingMenu.remove();
+            return;
+        }
+
+        existingMenu.remove();
+    }
+
+    // Create dropdown menu
+    const menu = document.createElement("div");
+
+    menu.id = "sellerContactFloatingMenu";
+    menu._triggerButton = button;
+
+    menu.style.cssText = `
+        position:fixed;
+        background:#fff;
+        border:1px solid #ddd;
+        border-radius:8px;
+        box-shadow:0 6px 20px rgba(0,0,0,0.20);
+        z-index:999999;
+        width:180px;
+        padding:6px 0;
+        font-family:inherit;
+    `;
+
+    menu.innerHTML = `
+        <div style="padding:12px;color:#222;cursor:pointer;">
+            <i class="fa-solid fa-phone"></i> Call
+        </div>
+
+        <div style="padding:12px;color:#222;cursor:pointer;">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </div>
+    `;
+
+    document.body.appendChild(menu);
+
+    // Position menu beneath the clicked button
+    const rect = button.getBoundingClientRect();
+
+    menu.style.left = rect.left + "px";
+    menu.style.top = rect.bottom + "px";
+
+    // Prevent menu from going outside the screen
+    const menuRect = menu.getBoundingClientRect();
+
+    if (menuRect.right > window.innerWidth) {
+        menu.style.left = (window.innerWidth - menuRect.width - 10) + "px";
+    }
+
+    if (menuRect.bottom > window.innerHeight) {
+        menu.style.top = (rect.top - menuRect.height) + "px";
+    }
+
+    // Close menu and remove listeners
+    function closeMenu() {
+        menu.remove();
+
+        document.removeEventListener("click", outsideClick);
+        window.removeEventListener("scroll", closeMenu, true);
+        window.removeEventListener("resize", closeMenu);
+    }
+
+    // Close when clicking outside
+    function outsideClick(e) {
+        if (!menu.contains(e.target) && !button.contains(e.target)) {
+            closeMenu();
+        }
+    }
+
+    // Close immediately when scrolling
+    window.addEventListener("scroll", closeMenu, true);
+
+    // Close if screen size changes
+    window.addEventListener("resize", closeMenu);
+
+    // Detect outside clicks
+    setTimeout(() => {
+        document.addEventListener("click", outsideClick);
+    }, 0);
+
+}
 
     /* =====================================================
        FOLLOW BUTTON
