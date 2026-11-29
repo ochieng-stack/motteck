@@ -3051,7 +3051,8 @@ def enrich_posts_with_profiles(posts, viewer_id=None):
             post.get("created_at", "")
         )
 
-    return posts    
+    return posts  
+  
 # =========================================================
 # GET POSTS
 # =========================================================
@@ -3778,44 +3779,68 @@ def like_post(post_id):
 
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
-    
-   # View post 
+
+# ================= VIEW POST =================
+
 @app.route('/view/<int:post_id>', methods=['POST'])
 def view_post(post_id):
 
     try:
+
         if "viewed_posts" not in session:
             session["viewed_posts"] = []
 
-        response = supabase.table("posts")\
-            .select("views,is_sponsored,ad_views")\
-            .eq("id", post_id)\
+        viewed_posts = [
+            int(pid) for pid in session.get("viewed_posts", [])
+        ]
+
+        response = (
+            supabase.table("posts")
+            .select("views,is_sponsored,ad_views")
+            .eq("id", post_id)
             .execute()
+        )
 
         if not response.data:
             return jsonify({"success": False}), 404
 
         row = response.data[0]
 
-        current_views = row["views"] or 0
-        ad_views = row.get("ad_views", 0) or 0
+        current_views = row.get("views") or 0
+        ad_views = row.get("ad_views") or 0
 
-        if post_id not in session["viewed_posts"]:
+        # =========================================
+        # COUNT ONLY THE FIRST VIEW PER SESSION
+        # =========================================
+
+        if post_id not in viewed_posts:
 
             update_data = {
                 "views": current_views + 1
             }
 
+            # COUNT SPONSORED AD VIEW
             if row.get("is_sponsored"):
+
                 update_data["ad_views"] = ad_views + 1
 
-            supabase.table("posts")\
-                .update(update_data)\
-                .eq("id", post_id)\
+            (
+                supabase.table("posts")
+                .update(update_data)
+                .eq("id", post_id)
                 .execute()
+            )
 
-            session["viewed_posts"].append(post_id)
+            viewed_posts.append(post_id)
+
+            session["viewed_posts"] = viewed_posts
+
+            session.modified = True
+
             current_views += 1
+
+            if row.get("is_sponsored"):
+                ad_views += 1
 
         return jsonify({
             "success": True,
@@ -3823,10 +3848,13 @@ def view_post(post_id):
         })
 
     except Exception as e:
+
+        print("VIEW TRACKING ERROR:", repr(e))
+
         return jsonify({
-            "success": False,
-            "error": str(e)
-        })
+            "success": False
+        }), 500
+
 
 
 # =================ADMIN DELETE POST =================
