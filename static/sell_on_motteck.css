@@ -40,7 +40,7 @@ body {
 
 .sell-logo span,
 .footer-logo span {
-    color: #00a86b;
+    color: #2196f3;
 }
 
 .back-home {
@@ -52,7 +52,7 @@ body {
 }
 
 .back-home:hover {
-    color: #00a86b;
+    color: #2196f3;
 }
 
 /* MAIN */
@@ -95,7 +95,7 @@ body {
 .hero-label,
 .section-heading span,
 .started-label {
-    color: #00b879;
+    color: #2196f3;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -115,7 +115,7 @@ body {
 }
 
 .sell-hero h1 span {
-    color: #00c987;
+    color: #2196f3;
 }
 
 .sell-hero p {
@@ -133,7 +133,7 @@ body {
     gap: 12px;
     padding: 13px 24px;
     border-radius: 6px;
-    background: #00a86b;
+    background: #2196f3;
     color: #fff;
     text-decoration: none;
     font-weight: 700;
@@ -144,7 +144,7 @@ body {
 }
 
 .hero-button:hover {
-    background: #008f5b;
+    background: #2196f3;
     transform: translateY(-2px);
 }
 
@@ -189,7 +189,7 @@ body {
 }
 
 .category-card:hover {
-    border-color: #00a86b;
+    border-color: #2196f3;
     transform: translateY(-4px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
 }
@@ -198,7 +198,7 @@ body {
     width: 58px;
     height: 58px;
     background: #e9f8f1;
-    color: #009c63;
+    color: #2196f3;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -238,7 +238,7 @@ body {
     width: 48px;
     height: 48px;
     background: #e9f8f1;
-    color: #009c63;
+    color: #2196f3;
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -309,12 +309,12 @@ body {
 }
 
 .signup-button {
-    background: #00a86b;
+    background: #2196f3;
     color: #fff;
 }
 
 .signup-button:hover {
-    background: #008f5b;
+    background: #2196f3;
 }
 
 .login-button {
