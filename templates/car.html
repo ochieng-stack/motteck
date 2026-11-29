@@ -1475,7 +1475,7 @@ function createPostCard(post) {
                         class="mc-contact-dropdown"
                         style="
                             display:none;
-                            position:absolute;
+                            position:fixed;
                             top:calc(100% + 4px);
                             left:0;
                             width:180px;
@@ -1519,15 +1519,15 @@ function createPostCard(post) {
                            WhatsApp
                         </a>
 
+            </div>
+             
                         <a
                            href="/post/${encodeURIComponent(postId)}?request=motteck"
-                           class="mc-car-action mc-car-request"
+                           class="mc-car-button mc-request-button"
                         >
                           <i class="fa-solid fa-handshake"></i>
                           Request MOTTECK
                         </a>
-            </div>
-
         </div>
     ` : "";
 
@@ -1622,22 +1622,19 @@ function openSellerContactMenu(event, button) {
 
     event.stopPropagation();
 
-    // Close an existing floating menu
+    // Close any existing menu
     const existingMenu = document.getElementById("sellerContactFloatingMenu");
 
     if (existingMenu) {
-
-        // If clicking the same button, just close the menu
         if (existingMenu._triggerButton === button) {
             existingMenu.remove();
             return;
         }
 
-        // Otherwise close the previous menu
         existingMenu.remove();
     }
 
-    // Create floating menu
+    // Create dropdown menu
     const menu = document.createElement("div");
 
     menu.id = "sellerContactFloatingMenu";
@@ -1655,74 +1652,64 @@ function openSellerContactMenu(event, button) {
         font-family:inherit;
     `;
 
-    // TEST STAGE: Call and WhatsApp are display options only
     menu.innerHTML = `
-        <div
-            style="
-                display:block;
-                padding:12px;
-                color:#222;
-                text-decoration:none;
-                cursor:pointer;
-            "
-        >
-            <i class="fa-solid fa-phone"></i>
-            Call
+        <div style="padding:12px;color:#222;cursor:pointer;">
+            <i class="fa-solid fa-phone"></i> Call
         </div>
 
-        <div
-            style="
-                display:block;
-                padding:12px;
-                color:#222;
-                text-decoration:none;
-                cursor:pointer;
-            "
-        >
-            <i class="fa-brands fa-whatsapp"></i>
-            WhatsApp
+        <div style="padding:12px;color:#222;cursor:pointer;">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
         </div>
     `;
 
     document.body.appendChild(menu);
 
-    // Position menu below the clicked button
+    // Position menu beneath the clicked button
     const rect = button.getBoundingClientRect();
 
     menu.style.left = rect.left + "px";
     menu.style.top = rect.bottom + "px";
 
-    // Keep menu inside the viewport horizontally
+    // Prevent menu from going outside the screen
     const menuRect = menu.getBoundingClientRect();
 
     if (menuRect.right > window.innerWidth) {
-        menu.style.left =
-            (window.innerWidth - menuRect.width - 10) + "px";
+        menu.style.left = (window.innerWidth - menuRect.width - 10) + "px";
     }
 
-    // Display menu above button if there's insufficient space below
     if (menuRect.bottom > window.innerHeight) {
         menu.style.top = (rect.top - menuRect.height) + "px";
     }
 
-    // Close when clicking anywhere outside the menu or button
-    function closeMenu(e) {
+    // Close menu and remove listeners
+    function closeMenu() {
+        menu.remove();
 
-        if (
-            !menu.contains(e.target) &&
-            !button.contains(e.target)
-        ) {
-            menu.remove();
-            document.removeEventListener("click", closeMenu);
+        document.removeEventListener("click", outsideClick);
+        window.removeEventListener("scroll", closeMenu, true);
+        window.removeEventListener("resize", closeMenu);
+    }
+
+    // Close when clicking outside
+    function outsideClick(e) {
+        if (!menu.contains(e.target) && !button.contains(e.target)) {
+            closeMenu();
         }
     }
 
-    // Allow the outside-click listener to attach after this click
+    // Close immediately when scrolling
+    window.addEventListener("scroll", closeMenu, true);
+
+    // Close if screen size changes
+    window.addEventListener("resize", closeMenu);
+
+    // Detect outside clicks
     setTimeout(() => {
-        document.addEventListener("click", closeMenu);
+        document.addEventListener("click", outsideClick);
     }, 0);
 
 }
+
 /* =========================================================
    FOLLOW
 ========================================================= */
