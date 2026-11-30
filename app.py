@@ -4069,6 +4069,7 @@ def toggle_follow(user_id):
             "error": str(e)
         }), 500
 
+
 # ---------------------------------------------------------
 # MOTTECK GUEST ORDER ENQUIRIES
 # ---------------------------------------------------------
@@ -4085,10 +4086,16 @@ ORDER_ENQUIRY_DB = os.path.join(
 )
 
 
+# =========================================================
+# INITIALIZE ORDER ENQUIRY DATABASE
+# =========================================================
+
 def init_order_enquiry_db():
+
     os.makedirs(app.instance_path, exist_ok=True)
 
     with sqlite3.connect(ORDER_ENQUIRY_DB) as connection:
+
         connection.execute("""
             CREATE TABLE IF NOT EXISTS order_enquiries (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4105,84 +4112,423 @@ def init_order_enquiry_db():
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
+
+        # ---------------------------------------------
+        # ADD EXTRA PRODUCT REQUIREMENT COLUMNS
+        # TO EXISTING DATABASE IF NOT ALREADY PRESENT
+        # ---------------------------------------------
+
+        existing_columns = {
+            row[1]
+            for row in connection.execute(
+                "PRAGMA table_info(order_enquiries)"
+            ).fetchall()
+        }
+
+        additional_columns = {
+            "quantity": "INTEGER DEFAULT 1",
+            "preferred_size": "TEXT",
+            "preferred_colour": "TEXT",
+            "vehicle_type": "TEXT",
+            "vehicle_make": "TEXT",
+            "vehicle_model": "TEXT",
+            "vehicle_year": "TEXT",
+            "engine_details": "TEXT",
+            "part_number": "TEXT",
+            "chassis_number": "TEXT",
+            "product_category": "TEXT"
+        }
+
+        for column_name, column_type in additional_columns.items():
+
+            if column_name not in existing_columns:
+
+                connection.execute(
+                    f"ALTER TABLE order_enquiries "
+                    f"ADD COLUMN {column_name} {column_type}"
+                )
+
         connection.commit()
 
 
-# Create the enquiry table when the application starts.
+# Initialize database
 with app.app_context():
     init_order_enquiry_db()
 
 
-@app.route("/order-enquiry/<int:post_id>", methods=["GET", "POST"])
+# =========================================================
+# GUEST ORDER ENQUIRY ROUTE
+# =========================================================
+
+@app.route(
+    "/order-enquiry/<int:post_id>",
+    methods=["GET", "POST"]
+)
 @limiter.limit("5 per hour")
 def order_enquiry(post_id):
 
-    # Logged-in customers continue through the existing Buy Now flow.
+    # ---------------------------------------------
+    # LOGGED-IN USERS
+    # ---------------------------------------------
+
     if session.get("user_logged_in"):
-        return redirect(f"/post/{post_id}?buy=now")
+
+        return redirect(
+            f"/post/{post_id}?buy=now"
+        )
+
+
+    # ---------------------------------------------
+    # FETCH SELECTED PRODUCT FROM SUPABASE
+    # ---------------------------------------------
+
+    try:
+
+        post_response = (
+            supabase
+            .table("posts")
+            .select("*")
+            .eq("id", post_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not post_response.data:
+
+            return "Product not found.", 404
+
+        post = post_response.data[0]
+
+    except Exception as e:
+
+        print("ORDER ENQUIRY PRODUCT ERROR:", e)
+
+        return "Unable to load the selected product.", 500
+
+
+    # ---------------------------------------------
+    # IDENTIFY PRODUCT CATEGORY
+    # ---------------------------------------------
+
+    raw_category = (
+        post.get("category")
+        or ""
+    ).strip().lower()
+
+    if raw_category in (
+        "accessorie",
+        "accessory",
+        "accessories"
+    ):
+
+        product_category = "accessorie"
+
+    elif raw_category in (
+        "spare_part",
+        "spare parts",
+        "sparepart",
+        "spareparts"
+    ):
+
+        product_category = "spare_part"
+
+    else:
+
+        return "This product is not available for guest ordering.", 400
+
+
+    # ---------------------------------------------
+    # IDENTIFY PRODUCT NAME
+    # ---------------------------------------------
+
+    product_name = (
+        post.get("title")
+        or post.get("name")
+        or post.get("product_name")
+        or post.get("description")
+        or f"Product #{post_id}"
+    )
+
+
+    # ---------------------------------------------
+    # GET CSRF TOKEN
+    # ---------------------------------------------
+
+    if "order_enquiry_csrf" not in session:
+
+        session["order_enquiry_csrf"] = secrets.token_urlsafe(32)
+
+
+    # ---------------------------------------------
+    # DISPLAY FORM
+    # ---------------------------------------------
 
     if request.method == "GET":
-        if "order_enquiry_csrf" not in session:
-            session["order_enquiry_csrf"] = secrets.token_urlsafe(32)
 
         return render_template(
             "order_enquiry.html",
             product_id=post_id,
+            product_name=product_name,
+            product_category=product_category,
             csrf_token=session["order_enquiry_csrf"],
             submission_token=uuid.uuid4().hex
         )
 
-    # Check CSRF token.
-    submitted_csrf = request.form.get("csrf_token", "")
-    saved_csrf = session.get("order_enquiry_csrf", "")
+
+    # =====================================================
+    # POST - PROCESS ENQUIRY
+    # =====================================================
+
+    # ---------------------------------------------
+    # CSRF VALIDATION
+    # ---------------------------------------------
+
+    submitted_csrf = request.form.get(
+        "csrf_token",
+        ""
+    )
+
+    saved_csrf = session.get(
+        "order_enquiry_csrf",
+        ""
+    )
 
     if not saved_csrf or not secrets.compare_digest(
-        submitted_csrf, saved_csrf
+        submitted_csrf,
+        saved_csrf
     ):
-        abort(400, description="Invalid form session. Please reload the page.")
 
-    # Reject automated submissions that fill the hidden field.
+        abort(
+            400,
+            description="Invalid form session. Please reload the page."
+        )
+
+
+    # ---------------------------------------------
+    # HONEYPOT
+    # ---------------------------------------------
+
     if request.form.get("website", "").strip():
+
         abort(400)
 
-    full_name = request.form.get("full_name", "").strip()
-    phone = request.form.get("phone", "").strip()
-    email = request.form.get("email", "").strip()
-    county = request.form.get("county", "").strip()
-    town = request.form.get("town", "").strip()
-    delivery_address = request.form.get("delivery_address", "").strip()
-    message = request.form.get("message", "").strip()
-    submission_token = request.form.get("submission_token", "").strip()
 
-    # Validate required fields and lengths on the server.
-    if not all([full_name, phone, county, town]):
-        flash("Please complete all required fields.", "error")
-        return redirect(url_for("order_enquiry", post_id=post_id))
+    # ---------------------------------------------
+    # CUSTOMER DETAILS
+    # ---------------------------------------------
 
-    if (
-        len(full_name) > 100
-        or len(phone) > 20
-        or len(email) > 120
-        or len(county) > 80
-        or len(town) > 100
-        or len(delivery_address) > 500
-        or len(message) > 1000
-    ):
-        abort(400, description="One or more fields are too long.")
+    full_name = request.form.get(
+        "full_name", ""
+    ).strip()
 
-    if not re.fullmatch(r"[0-9+() .-]{7,20}", phone):
-        flash("Please enter a valid phone number.", "error")
-        return redirect(url_for("order_enquiry", post_id=post_id))
+    phone = request.form.get(
+        "phone", ""
+    ).strip()
 
-    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
-        flash("Please enter a valid email address.", "error")
-        return redirect(url_for("order_enquiry", post_id=post_id))
+    email = request.form.get(
+        "email", ""
+    ).strip()
 
-    if not re.fullmatch(r"[a-f0-9]{32}", submission_token):
-        abort(400)
+    county = request.form.get(
+        "county", ""
+    ).strip()
+
+    town = request.form.get(
+        "town", ""
+    ).strip()
+
+    delivery_address = request.form.get(
+        "delivery_address", ""
+    ).strip()
+
+    message = request.form.get(
+        "message", ""
+    ).strip()
+
+    submission_token = request.form.get(
+        "submission_token", ""
+    ).strip()
+
+
+    # ---------------------------------------------
+    # PRODUCT REQUIREMENTS
+    # ---------------------------------------------
+
+    preferred_size = request.form.get(
+        "preferred_size", ""
+    ).strip()
+
+    preferred_colour = request.form.get(
+        "preferred_colour", ""
+    ).strip()
+
+    vehicle_type = request.form.get(
+        "vehicle_type", ""
+    ).strip()
+
+    vehicle_make = request.form.get(
+        "vehicle_make", ""
+    ).strip()
+
+    vehicle_model = request.form.get(
+        "vehicle_model", ""
+    ).strip()
+
+    vehicle_year = request.form.get(
+        "vehicle_year", ""
+    ).strip()
+
+    engine_details = request.form.get(
+        "engine_details", ""
+    ).strip()
+
+    part_number = request.form.get(
+        "part_number", ""
+    ).strip()
+
+    chassis_number = request.form.get(
+        "chassis_number", ""
+    ).strip()
+
+
+    # ---------------------------------------------
+    # QUANTITY VALIDATION
+    # ---------------------------------------------
 
     try:
+
+        quantity = int(
+            request.form.get("quantity", "1")
+        )
+
+        if quantity < 1 or quantity > 999:
+
+            raise ValueError
+
+    except (ValueError, TypeError):
+
+        flash(
+            "Please enter a valid quantity.",
+            "error"
+        )
+
+        return redirect(
+            url_for("order_enquiry", post_id=post_id)
+        )
+
+
+    # ---------------------------------------------
+    # REQUIRED CUSTOMER FIELDS
+    # ---------------------------------------------
+
+    if not all([
+        full_name,
+        phone,
+        county,
+        town
+    ]):
+
+        flash(
+            "Please complete all required fields.",
+            "error"
+        )
+
+        return redirect(
+            url_for("order_enquiry", post_id=post_id)
+        )
+
+
+    # ---------------------------------------------
+    # LENGTH VALIDATION
+    # ---------------------------------------------
+
+    field_lengths = {
+        "full_name": (full_name, 100),
+        "phone": (phone, 20),
+        "email": (email, 120),
+        "county": (county, 80),
+        "town": (town, 100),
+        "delivery_address": (delivery_address, 500),
+        "message": (message, 1000),
+        "preferred_size": (preferred_size, 100),
+        "preferred_colour": (preferred_colour, 80),
+        "vehicle_type": (vehicle_type, 50),
+        "vehicle_make": (vehicle_make, 100),
+        "vehicle_model": (vehicle_model, 100),
+        "vehicle_year": (vehicle_year, 4),
+        "engine_details": (engine_details, 100),
+        "part_number": (part_number, 100),
+        "chassis_number": (chassis_number, 100)
+    }
+
+    for field_name, (field_value, max_length) in field_lengths.items():
+
+        if len(field_value) > max_length:
+
+            abort(
+                400,
+                description=f"{field_name} is too long."
+            )
+
+
+    # ---------------------------------------------
+    # PHONE VALIDATION
+    # ---------------------------------------------
+
+    if not re.fullmatch(
+        r"[0-9+() .-]{7,20}",
+        phone
+    ):
+
+        flash(
+            "Please enter a valid phone number.",
+            "error"
+        )
+
+        return redirect(
+            url_for("order_enquiry", post_id=post_id)
+        )
+
+
+    # ---------------------------------------------
+    # EMAIL VALIDATION
+    # ---------------------------------------------
+
+    if email and not re.fullmatch(
+        r"[^@\s]+@[^@\s]+\.[^@\s]+",
+        email
+    ):
+
+        flash(
+            "Please enter a valid email address.",
+            "error"
+        )
+
+        return redirect(
+            url_for("order_enquiry", post_id=post_id)
+        )
+
+
+    # ---------------------------------------------
+    # SUBMISSION TOKEN VALIDATION
+    # ---------------------------------------------
+
+    if not re.fullmatch(
+        r"[a-f0-9]{32}",
+        submission_token
+    ):
+
+        abort(400)
+
+
+    # =====================================================
+    # SAVE ENQUIRY
+    # =====================================================
+
+    try:
+
         with sqlite3.connect(ORDER_ENQUIRY_DB) as connection:
+
             connection.execute("""
                 INSERT INTO order_enquiries (
                     submission_token,
@@ -4193,9 +4539,23 @@ def order_enquiry(post_id):
                     county,
                     town,
                     delivery_address,
-                    message
+                    message,
+                    quantity,
+                    preferred_size,
+                    preferred_colour,
+                    vehicle_type,
+                    vehicle_make,
+                    vehicle_model,
+                    vehicle_year,
+                    engine_details,
+                    part_number,
+                    chassis_number,
+                    product_category
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
             """, (
                 submission_token,
                 str(post_id),
@@ -4205,25 +4565,63 @@ def order_enquiry(post_id):
                 county,
                 town,
                 delivery_address,
-                message
+                message,
+                quantity,
+                preferred_size,
+                preferred_colour,
+                vehicle_type,
+                vehicle_make,
+                vehicle_model,
+                vehicle_year,
+                engine_details,
+                part_number,
+                chassis_number,
+                product_category
             ))
+
             connection.commit()
 
+
     except sqlite3.IntegrityError:
-        # The same form submission token was already received.
-        flash("This enquiry has already been received.", "success")
-        return redirect(url_for("order_enquiry", post_id=post_id))
+
+        flash(
+            "This enquiry has already been received.",
+            "success"
+        )
+
+        return redirect(
+            url_for("order_enquiry", post_id=post_id)
+        )
+
+
+    except Exception as e:
+
+        print("ORDER ENQUIRY SAVE ERROR:", e)
+
+        flash(
+            "We could not submit your enquiry. Please try again.",
+            "error"
+        )
+
+        return redirect(
+            url_for("order_enquiry", post_id=post_id)
+        )
+
+
+    # ---------------------------------------------
+    # SUCCESS
+    # ---------------------------------------------
 
     flash(
         "Your enquiry has been submitted. MOTTECK will contact you shortly.",
         "success"
     )
 
-    # Rotate the CSRF token after successful submission.
     session["order_enquiry_csrf"] = secrets.token_urlsafe(32)
 
-    return redirect(url_for("order_enquiry", post_id=post_id))
-
+    return redirect(
+        url_for("order_enquiry", post_id=post_id)
+    )
 
 
  # =========================================================
