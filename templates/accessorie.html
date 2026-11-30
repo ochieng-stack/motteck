@@ -9,17 +9,996 @@
     <title>Accessories | MOTTECK</title>
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='accessorie.css') }}">
-
-    <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <style>
+        :root {
+            --mc-blue: #1769d2;
+            --mc-blue-dark: #1052aa;
+            --mc-dark: #17202c;
+            --mc-text: #263445;
+            --mc-muted: #718096;
+            --mc-border: #e5eaf0;
+            --mc-background: #f5f7fa;
+            --mc-white: #ffffff;
+            --mc-radius: 13px;
+            --mc-shadow: 0 5px 20px rgba(20, 40, 70, .07);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--mc-background);
+            color: var(--mc-text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        /* HEADER */
+
+        .header {
+            min-height: 72px;
+            padding: 12px 5%;
+            background: #111923;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 100;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 27px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .title a {
+            color: white;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .login-btn,
+        .signup-btn {
+            padding: 10px 17px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .login-btn {
+            color: white;
+            border: 1px solid #657386;
+        }
+
+        .signup-btn {
+            background: var(--mc-blue);
+            color: white;
+        }
+
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: transparent;
+            color: white;
+            border: 1px solid #526071;
+            border-radius: 8px;
+            padding: 10px 13px;
+            cursor: pointer;
+        }
+
+        .profile-arrow {
+            font-size: 11px;
+        }
+
+        .profile-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 10px);
+            width: 250px;
+            background: white;
+            color: var(--mc-text);
+            border-radius: 10px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.18);
+            padding: 9px;
+            z-index: 200;
+        }
+
+        .profile-dropdown.active .profile-menu {
+            display: block;
+        }
+
+        .profile-menu-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 10px;
+        }
+
+        .profile-menu-header > i {
+            font-size: 22px;
+            color: var(--mc-blue);
+        }
+
+        .profile-menu-header strong,
+        .profile-menu-header small {
+            display: block;
+        }
+
+        .profile-menu-header small {
+            margin-top: 4px;
+            color: var(--mc-muted);
+        }
+
+        .profile-menu-divider {
+            height: 1px;
+            background: var(--mc-border);
+            margin: 6px 0;
+        }
+
+        .profile-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px 10px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .profile-menu-item:hover {
+            background: #f0f5fb;
+            color: var(--mc-blue);
+        }
+
+        .logout-item {
+            color: #c0392b;
+        }
+
+        .menu-btn {
+            display: none;
+            background: transparent;
+            border: 0;
+            color: white;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        /* MOBILE MENU */
+
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 72px;
+            right: 0;
+            width: min(300px, 90%);
+            background: #172230;
+            z-index: 99;
+            padding: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,.2);
+            flex-direction: column;
+        }
+
+        .mobile-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            padding: 13px;
+            border-radius: 7px;
+        }
+
+        .mobile-menu a:hover {
+            background: #26384e;
+        }
+
+        /* CATEGORY NAVIGATION */
+
+        .category-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 35px;
+            padding: 15px 12px;
+            background: white;
+            border-bottom: 1px solid var(--mc-border);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .category-nav a {
+            color: #536174;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .4px;
+            padding: 7px 2px;
+        }
+
+        .category-nav a:hover,
+        .category-nav a.active {
+            color: var(--mc-blue);
+            border-bottom: 2px solid var(--mc-blue);
+        }
+
+        /* MAIN */
+
+        .main-section {
+            width: min(1450px, 94%);
+            margin: 30px auto 55px;
+            min-height: 400px;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h2 {
+            margin: 0 0 7px;
+            font-size: 25px;
+            color: var(--mc-dark);
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--mc-muted);
+            font-size: 14px;
+        }
+
+        /* SEARCH */
+
+        .category-search {
+            margin: 0 0 30px;
+        }
+
+        .search-box {
+            width: min(650px, 100%);
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8995a5;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px 14px 45px;
+            border: 1px solid #dce3eb;
+            border-radius: 9px;
+            outline: none;
+            background: white;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            border-color: var(--mc-blue);
+            box-shadow: 0 0 0 3px rgba(23,105,210,.1);
+        }
+
+        /* SECTIONS */
+
+        .featured-section,
+        .recent-section {
+            margin-top: 30px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 17px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: var(--mc-dark);
+            font-size: 21px;
+        }
+
+        .section-heading span {
+            color: var(--mc-muted);
+            font-size: 13px;
+        }
+
+        /* PRODUCT GRID */
+
+        .post-container {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* PRODUCT CARD */
+
+        .mc-post-card {
+            position: relative;
+            min-width: 0;
+            background: white;
+            border: 1px solid var(--mc-border);
+            border-radius: var(--mc-radius);
+            overflow: hidden;
+            box-shadow: var(--mc-shadow);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .mc-post-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 25px rgba(20,40,70,.11);
+        }
+
+        .mc-badges {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 5;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .mc-badge {
+            padding: 6px 9px;
+            border-radius: 5px;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .4px;
+        }
+
+        .mc-featured {
+            background: #1769d2;
+        }
+
+        .mc-sponsored {
+            background: #35445a;
+        }
+
+        /* AUTHOR */
+
+        .post-author-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 14px;
+        }
+
+        .post-author-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .post-author-avatar-link {
+            flex-shrink: 0;
+        }
+
+        .post-author-avatar,
+        .post-author-avatar-placeholder {
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf2f8;
+            color: var(--mc-blue);
+        }
+
+        .post-author-info {
+            min-width: 0;
+        }
+
+        .post-author-name {
+            font-size: 13px;
+            font-weight: 800;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .post-author-category,
+        .post-author-time {
+            color: var(--mc-muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .post-author-right {
+            flex-shrink: 0;
+        }
+
+        .follow-btn {
+            border: 1px solid var(--mc-blue);
+            color: var(--mc-blue);
+            background: white;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .follow-btn.following {
+            background: #edf4ff;
+        }
+
+        /* IMAGES */
+
+        .mc-gallery {
+            padding: 0 12px;
+        }
+
+        .mc-main-image {
+            display: block;
+            position: relative;
+            width: 100%;
+            height: 205px;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #edf0f4;
+        }
+
+        .mc-main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform .3s ease;
+        }
+
+        .mc-post-card:hover .mc-main-image img {
+            transform: scale(1.025);
+        }
+
+        .mc-photo-count {
+            position: absolute;
+            bottom: 9px;
+            right: 9px;
+            background: rgba(15,25,38,.8);
+            color: white;
+            padding: 6px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+        }
+
+        .mc-thumbnails {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+            margin-top: 7px;
+        }
+
+        .mc-thumbnail {
+            position: relative;
+            display: block;
+            height: 65px;
+            overflow: hidden;
+            border-radius: 6px;
+            background: #edf0f4;
+        }
+
+        .mc-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mc-more-photos::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,.48);
+        }
+
+        .mc-more-photos span {
+            position: absolute;
+            z-index: 2;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .mc-gallery-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            color: var(--mc-muted);
+            font-size: 11px;
+        }
+
+        /* CONTENT */
+
+        .mc-post-content {
+            padding: 14px;
+        }
+
+        .mc-title-link {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .mc-title {
+            margin: 0;
+            color: var(--mc-dark);
+            font-size: 16px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .mc-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+            margin: 12px 0;
+        }
+
+        .mc-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .mc-detail-label {
+            color: var(--mc-muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .mc-detail strong {
+            font-size: 12px;
+            color: #344256;
+            overflow-wrap: anywhere;
+        }
+
+        .mc-price {
+            margin: 12px 0;
+            color: var(--mc-blue);
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .mc-description {
+            margin: 10px 0 13px;
+        }
+
+        .mc-description-text {
+            color: #596779;
+            font-size: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .mc-see-more {
+            border: 0;
+            padding: 5px 0;
+            background: transparent;
+            color: var(--mc-blue);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* LIKE / SHARE / VIEWS */
+
+        .mc-post-actions {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            border-top: 1px solid var(--mc-border);
+            padding: 12px 0;
+            margin-top: 10px;
+        }
+
+        .post-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            color: #718096;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .post-action-btn:hover {
+            color: var(--mc-blue);
+        }
+
+        .like-action.liked {
+            color: #e04461;
+        }
+
+        .like-action.liked i {
+            font-weight: 900;
+        }
+
+        /* PRODUCT LINKS AND ACTIONS */
+
+        .mc-view-details {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--mc-border);
+            border-radius: 7px;
+            color: #44546a;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .mc-view-details:hover {
+            border-color: var(--mc-blue);
+            color: var(--mc-blue);
+        }
+
+        .mc-contact-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .mc-button {
+            min-width: 0;
+            min-height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 7px;
+            border-radius: 7px;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.25;
+            font-weight: 800;
+            transition: background .2s ease;
+        }
+
+        .mc-buy-now {
+            color: white;
+            background: var(--mc-blue);
+        }
+
+        .mc-buy-now:hover {
+            background: var(--mc-blue-dark);
+        }
+
+        .mc-request-motteck {
+            color: var(--mc-blue);
+            background: #edf4ff;
+            border: 1px solid #cbdcf5;
+        }
+
+        .mc-request-motteck:hover {
+            background: #dceaff;
+        }
+
+        /* EMPTY / LOADING */
+
+        .no-posts {
+            grid-column: 1 / -1;
+            text-align: center;
+            background: white;
+            border: 1px solid var(--mc-border);
+            border-radius: 12px;
+            padding: 45px 20px;
+        }
+
+        .no-posts i {
+            color: #9aa8b8;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .no-posts h3 {
+            margin: 0 0 8px;
+            color: var(--mc-dark);
+        }
+
+        .no-posts p {
+            margin: 0;
+            color: var(--mc-muted);
+            font-size: 13px;
+        }
+
+        /* SHARE POPUP */
+
+        .motteck-share-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0,0,0,.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .motteck-share-box {
+            width: min(380px, 100%);
+            background: white;
+            border-radius: 13px;
+            padding: 20px;
+        }
+
+        .motteck-share-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .motteck-share-header h3 {
+            margin: 0;
+        }
+
+        .motteck-share-close {
+            background: transparent;
+            border: 0;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .motteck-share-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .share-option {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border: 1px solid var(--mc-border);
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--mc-text);
+            font-size: 13px;
+        }
+
+        .share-option i {
+            color: var(--mc-blue);
+        }
+
+        /* FOOTER */
+
+        .footer {
+            background: #111923;
+            color: #d8e0e9;
+            padding: 42px 5% 0;
+        }
+
+        .footer-top {
+            max-width: 650px;
+            margin-bottom: 35px;
+        }
+
+        .footer-logo {
+            color: white;
+            font-size: 25px;
+            margin: 0 0 12px;
+        }
+
+        .footer-text {
+            color: #aeb9c7;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .footer-links {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            padding-bottom: 35px;
+        }
+
+        .footer-column h3 {
+            color: white;
+            font-size: 15px;
+            margin: 0 0 15px;
+        }
+
+        .footer-column a,
+        .footer-column p {
+            display: block;
+            color: #aeb9c7;
+            font-size: 12px;
+            line-height: 1.8;
+            margin: 0 0 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .footer-column a:hover {
+            color: white;
+        }
+
+        .social-box {
+            margin-top: 15px;
+        }
+
+        .social-box p {
+            color: white;
+        }
+
+        .social-box a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 17px;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #344151;
+            padding: 17px 0;
+            text-align: center;
+            color: #9ba8b7;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .post-container {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .category-nav {
+                gap: 23px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .header {
+                min-height: 65px;
+                padding: 10px 4%;
+            }
+
+            .title {
+                font-size: 23px;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .top-actions {
+                gap: 12px;
+            }
+
+            .category-nav {
+                justify-content: flex-start;
+                gap: 22px;
+                padding: 13px 15px;
+            }
+
+            .main-section {
+                width: 94%;
+                margin-top: 22px;
+            }
+
+            .post-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 13px;
+            }
+
+            .mc-main-image {
+                height: 165px;
+            }
+
+            .mc-post-content {
+                padding: 11px;
+            }
+
+            .post-author-header {
+                padding: 11px;
+            }
+
+            .footer-links {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-buttons {
+                gap: 6px;
+            }
+
+            .login-btn,
+            .signup-btn {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .profile-btn {
+                padding: 8px 9px;
+                gap: 6px;
+                font-size: 12px;
+            }
+
+            .post-container {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .mc-main-image {
+                height: 230px;
+            }
+
+            .mc-thumbnail {
+                height: 75px;
+            }
+
+            .mc-title {
+                font-size: 17px;
+            }
+
+            .mc-contact-actions {
+                gap: 10px;
+            }
+
+            .mc-button {
+                font-size: 12px;
+            }
+
+            .footer-links {
+                grid-template-columns: 1fr 1fr;
+                gap: 23px 15px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- =========================================================
-     HEADER
-========================================================= -->
+<!-- HEADER -->
 
 <header class="header">
 
@@ -55,7 +1034,6 @@
 
                     <div>
                         <strong>{{ session.get("full_name") }}</strong>
-
                         <small>
                             {{ "Business Account" if session.get("account_type") == "business" else "Individual Account" }}
                         </small>
@@ -131,9 +1109,7 @@
 </header>
 
 
-<!-- =========================================================
-     MOBILE MENU
-========================================================= -->
+<!-- MOBILE MENU -->
 
 <div id="mobileMenu" class="mobile-menu">
 
@@ -154,7 +1130,7 @@
     </a>
 
     <a href="{{ url_for('truck') }}">
-        <i class="fa-solid fa-truck"></i> Truck/Bus
+        <i class="fa-solid fa-truck"></i> Trucks/Bus
     </a>
 
     <a href="{{ url_for('motobike') }}">
@@ -176,9 +1152,7 @@
 </div>
 
 
-<!-- =========================================================
-     CATEGORY NAVIGATION
-========================================================= -->
+<!-- CATEGORY NAVIGATION -->
 
 <nav class="category-nav">
 
@@ -191,46 +1165,57 @@
 </nav>
 
 
-<!-- =========================================================
-     MAIN CONTENT
-========================================================= -->
+<!-- MAIN CONTENT -->
 
-<section class="main-section">
+<main class="main-section">
+
+    <div class="page-heading">
+        <h2>Vehicle Accessories</h2>
+        <p>Discover accessories for your car, bike, truck and more.</p>
+    </div>
 
     <div class="category-search">
 
-        <input type="text"
-               id="accessorieSearch"
-               class="search-input"
-               placeholder="Search accessories e.g. rims, tyres, speakers..."
-               autocomplete="off">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input type="text"
+                   id="accessorieSearch"
+                   class="search-input"
+                   placeholder="Search accessories, brands, vehicle models..."
+                   autocomplete="off">
+        </div>
 
     </div>
 
+
     <section id="featured-section" class="featured-section">
 
-        <h2>Featured Accessories</h2>
+        <div class="section-heading">
+            <h2>Featured Accessories</h2>
+            <span>Promoted listings</span>
+        </div>
 
-        <div id="featured-posts"
-             class="post-container featured-posts"></div>
+        <div id="featured-posts" class="post-container"></div>
 
     </section>
+
 
     <section id="recent-section" class="recent-section">
 
-        <h2>Recent Accessories</h2>
+        <div class="section-heading">
+            <h2>Recent Accessories</h2>
+            <span>Latest listings</span>
+        </div>
 
-        <div id="accessoriePost"
-             class="post-container recent-posts"></div>
+        <div id="accessoriePost" class="post-container"></div>
 
     </section>
 
-</section>
+</main>
 
 
-<!-- =========================================================
-     FOOTER
-========================================================= -->
+<!-- FOOTER -->
 
 <footer class="footer">
 
@@ -264,7 +1249,7 @@
 
         <div class="footer-column">
             <h3>Disclaimer</h3>
-            <p class="small-text">
+            <p>
                 Information published on MOTTECK is for general
                 informational purposes only. Please verify details
                 independently before making decisions.
@@ -320,17 +1305,14 @@
 </footer>
 
 
-<!-- =========================================================
-     JAVASCRIPT
-========================================================= -->
-
 <script>
+"use strict";
 
 /* =========================================================
-   PAGE SETTINGS
+   PAGE CONFIGURATION
 ========================================================= */
 
-const category = "accessorie";
+const ACCESSORY_CATEGORY = "accessorie";
 
 const postContainer =
     document.getElementById("accessoriePost");
@@ -344,12 +1326,6 @@ const featuredSection =
 const isLoggedIn =
     {{ 'true' if session.get("user_logged_in") else 'false' }};
 
-/*
-   Flask generates the correct checkout route.
-   Example: /checkout/0
-   We replace the final 0 with the selected post ID.
-*/
-
 const checkoutUrlTemplate =
     {{ url_for('checkout', post_id=0)|tojson }};
 
@@ -361,7 +1337,7 @@ let motteckCategoryPosts = [];
 
 
 /* =========================================================
-   SAFE HTML HELPERS
+   SAFE HELPERS
 ========================================================= */
 
 function escapeHTML(value) {
@@ -396,42 +1372,61 @@ function firstValue(...values) {
 }
 
 
+function validPostId(postId) {
+
+    return /^\d+$/.test(String(postId || "").trim());
+}
+
+
 /* =========================================================
-   BUY NOW URL
+   BUY NOW DESTINATION
+
+   LOGGED IN:
+   /checkout/POST_ID
+
+   LOGGED OUT:
+   /order-enquiry/POST_ID
 ========================================================= */
 
 function getAccessoryCheckoutUrl(postId) {
 
     const id = String(postId || "").trim();
 
-    if (!/^\d+$/.test(id)) {
-        console.error("Invalid accessory post ID:", postId);
+    if (!validPostId(id)) {
+        console.error("Invalid accessory ID:", postId);
         return "#";
     }
 
-    if (isLoggedIn) {
-
-        return checkoutUrlTemplate.replace(
-            /0$/,
-            encodeURIComponent(id)
-        );
-
+    if (!isLoggedIn) {
+        return `/order-enquiry/${encodeURIComponent(id)}`;
     }
 
-    return `/order-enquiry/${encodeURIComponent(id)}`;
+    const checkoutUrl = checkoutUrlTemplate.replace(
+        /\/0$/,
+        `/${encodeURIComponent(id)}`
+    );
+
+    if (checkoutUrl === checkoutUrlTemplate) {
+        console.error(
+            "Could not generate checkout URL.",
+            checkoutUrlTemplate,
+            id
+        );
+    }
+
+    return checkoutUrl;
 }
 
 
 /* =========================================================
-   REQUEST MOTTECK URL
+   REQUEST MOTTECK DESTINATION
 ========================================================= */
 
 function getRequestMotteckUrl(postId) {
 
     const id = String(postId || "").trim();
 
-    if (!/^\d+$/.test(id)) {
-        console.error("Invalid accessory post ID:", postId);
+    if (!validPostId(id)) {
         return "#";
     }
 
@@ -565,7 +1560,7 @@ function createAuthorHeader(post) {
 
     let avatarHTML = "";
 
-    if (picture) {
+    if (picture && userId) {
 
         avatarHTML = `
             <a href="/profile/${encodeURIComponent(userId)}"
@@ -583,14 +1578,9 @@ function createAuthorHeader(post) {
     } else {
 
         avatarHTML = `
-            <a href="/profile/${encodeURIComponent(userId)}"
-               class="post-author-avatar-link">
-
-                <span class="post-author-avatar-placeholder">
-                    <i class="fa-solid fa-user"></i>
-                </span>
-
-            </a>
+            <span class="post-author-avatar-placeholder">
+                <i class="fa-solid fa-user"></i>
+            </span>
         `;
 
     }
@@ -669,10 +1659,8 @@ async function toggleFollow(userId, button) {
         const data = await response.json();
 
         if (data.login_required) {
-
             window.location.href = "{{ url_for('login_user') }}";
             return;
-
         }
 
         if (data.success) {
@@ -680,15 +1668,17 @@ async function toggleFollow(userId, button) {
             const following = data.following === true;
 
             document
-                .querySelectorAll(
-                    `.follow-btn[data-user-id="${CSS.escape(String(userId))}"]`
-                )
+                .querySelectorAll(".follow-btn")
                 .forEach(btn => {
 
-                    btn.textContent =
-                        following ? "Following" : "Follow";
+                    if (btn.dataset.userId === String(userId)) {
 
-                    btn.classList.toggle("following", following);
+                        btn.textContent =
+                            following ? "Following" : "Follow";
+
+                        btn.classList.toggle("following", following);
+
+                    }
 
                 });
 
@@ -707,130 +1697,171 @@ async function toggleFollow(userId, button) {
 
 
 /* =========================================================
-   ACCESSORY IMAGE GALLERY
+   IMAGE COLLECTION
 ========================================================= */
+
+function parseImageCollection(value) {
+
+    if (Array.isArray(value)) {
+        return value;
+    }
+
+    if (typeof value !== "string" || !value.trim()) {
+        return [];
+    }
+
+    try {
+
+        const parsed = JSON.parse(value);
+
+        if (Array.isArray(parsed)) {
+            return parsed;
+        }
+
+    } catch (error) {
+        // A single image URL is handled below.
+    }
+
+    return [value];
+}
+
+
+function normalizeImageUrl(value) {
+
+    if (!value || typeof value !== "string") {
+        return "";
+    }
+
+    let url = value.trim();
+
+    if (!url) return "";
+
+    if (
+        !url.startsWith("https://") &&
+        !url.startsWith("http://") &&
+        !url.startsWith("/")
+    ) {
+        url = "/static/" + url.replace(/^static\//, "");
+    }
+
+    return url;
+}
+
 
 function getPostImages(post) {
 
-    let uploadedImages = [];
+    const candidates = [
 
-    const possibleArrays = [
-        post.images,
-        post.image_urls,
-        post.photos,
-        post.gallery,
-        post.additional_images
+        post.image,
+        post.image_url,
+        post.cover_image,
+
+        ...parseImageCollection(post.images),
+        ...parseImageCollection(post.image_urls),
+        ...parseImageCollection(post.photos),
+        ...parseImageCollection(post.gallery),
+        ...parseImageCollection(post.additional_images)
+
     ];
 
-    for (const candidate of possibleArrays) {
-
-        if (Array.isArray(candidate) && candidate.length) {
-
-            uploadedImages = candidate;
-            break;
-
-        }
-
-        if (
-            typeof candidate === "string" &&
-            candidate.trim()
-        ) {
-
-            try {
-
-                const parsed = JSON.parse(candidate);
-
-                if (Array.isArray(parsed) && parsed.length) {
-                    uploadedImages = parsed;
-                    break;
-                }
-
-            } catch (error) {
-                // Ignore invalid JSON image fields.
-            }
-
-        }
-
-    }
-
-    const primaryImage = firstValue(
-        post.image_url,
-        post.image,
-        post.cover_image
-    );
-
-    if (primaryImage) {
-        uploadedImages.unshift(primaryImage);
-    }
-
-    const images = uploadedImages
-        .filter(Boolean)
-        .map(image => String(image).trim())
-        .filter(Boolean)
-        .map(image => {
-
-            if (
-                !image.startsWith("http://") &&
-                !image.startsWith("https://") &&
-                !image.startsWith("/")
-            ) {
-                return "/static/" + image;
-            }
-
-            return image;
-
-        });
-
-    return [...new Set(images)];
+    return [...new Set(
+        candidates
+            .map(normalizeImageUrl)
+            .filter(Boolean)
+    )];
 }
 
 
 /* =========================================================
-   ACCESSORY POST CARD
+   PRICE FORMATTING
+========================================================= */
+
+function formatAccessoryPrice(rawPrice) {
+
+    if (
+        rawPrice === null ||
+        rawPrice === undefined ||
+        String(rawPrice).trim() === ""
+    ) {
+        return "";
+    }
+
+    const value = String(rawPrice).trim();
+
+    const numeric = Number(value.replace(/,/g, ""));
+
+    if (
+        Number.isFinite(numeric) &&
+        /^[\d,]+(?:\.\d+)?$/.test(value)
+    ) {
+
+        return "KSh " + numeric.toLocaleString("en-KE", {
+            maximumFractionDigits: 2
+        });
+
+    }
+
+    return value;
+}
+
+
+/* =========================================================
+   ACCESSORY PRODUCT CARD
 ========================================================= */
 
 function createPostCard(post) {
 
     const postId = String(post.id || "").trim();
 
-    if (!/^\d+$/.test(postId)) {
-        console.error("Accessory has an invalid post ID:", post);
+    if (!validPostId(postId)) {
+        console.error("Accessory has an invalid ID:", post);
         return "";
     }
 
     const safeId = escapeHTML(postId);
 
-    const titleText = firstValue(post.title, "Accessory");
+    const titleText = firstValue(
+        post.title,
+        post.product_name,
+        "Accessory"
+    );
+
     const title = escapeHTML(titleText);
 
     const description = String(post.description || "");
 
-    /* ---------------- BADGES ---------------- */
+    /* BADGES */
+
+    const isFeatured =
+        post.is_featured === true ||
+        post.is_featured === 1 ||
+        post.featured === true;
+
+    const isSponsored =
+        post.is_sponsored === true ||
+        post.is_sponsored === 1 ||
+        post.sponsored === true;
 
     let badges = "";
 
-    if (post.is_featured === true || post.is_featured === 1) {
-
+    if (isFeatured) {
         badges += `
             <span class="mc-badge mc-featured">
-                FEATURED
+                <i class="fa-solid fa-star"></i> FEATURED
             </span>
         `;
-
     }
 
-    if (post.is_sponsored === true || post.is_sponsored === 1) {
-
+    if (isSponsored) {
         badges += `
             <span class="mc-badge mc-sponsored">
-                SPONSORED
+                <i class="fa-solid fa-bullhorn"></i> SPONSORED
             </span>
         `;
-
     }
 
 
-    /* ---------------- IMAGES ---------------- */
+    /* IMAGES */
 
     const images = getPostImages(post);
 
@@ -838,10 +1869,8 @@ function createPostCard(post) {
         images.push("/static/images/default.jpg");
     }
 
-    const mainImage = escapeHTML(images[0]);
-
+    const mainImage = images[0];
     const thumbnails = images.slice(1, 3);
-
     const remainingImages = Math.max(0, images.length - 3);
 
     let galleryHTML = `
@@ -851,22 +1880,18 @@ function createPostCard(post) {
                href="/post/${encodeURIComponent(postId)}"
                aria-label="View ${title}">
 
-                <img src="${mainImage}"
+                <img src="${escapeHTML(mainImage)}"
                      alt="${title}"
                      loading="lazy"
                      decoding="async"
                      onerror="this.onerror=null;this.src='/static/images/default.jpg';">
 
-                ${
-                    images.length > 1
-                    ? `
-                        <span class="mc-photo-count">
-                            <i class="fa-regular fa-images"></i>
-                            ${images.length} photos
-                        </span>
-                    `
-                    : ""
-                }
+                ${images.length > 1 ? `
+                    <span class="mc-photo-count">
+                        <i class="fa-regular fa-images"></i>
+                        ${images.length} photos
+                    </span>
+                ` : ""}
 
             </a>
 
@@ -875,12 +1900,11 @@ function createPostCard(post) {
 
     thumbnails.forEach((url, index) => {
 
-        const showMore = index === 1 && remainingImages > 0;
+        const showMore =
+            index === 1 && remainingImages > 0;
 
         galleryHTML += `
-            <a href="${escapeHTML(url)}"
-               target="_blank"
-               rel="noopener noreferrer"
+            <a href="/post/${encodeURIComponent(postId)}"
                class="mc-thumbnail ${showMore ? "mc-more-photos" : ""}">
 
                 <img src="${escapeHTML(url)}"
@@ -888,11 +1912,9 @@ function createPostCard(post) {
                      loading="lazy"
                      onerror="this.onerror=null;this.src='/static/images/default.jpg';">
 
-                ${
-                    showMore
-                    ? `<span>+${remainingImages}</span>`
-                    : ""
-                }
+                ${showMore ? `
+                    <span>+${remainingImages}</span>
+                ` : ""}
 
             </a>
         `;
@@ -916,14 +1938,20 @@ function createPostCard(post) {
     `;
 
 
-    /* ---------------- DETAILS ---------------- */
+    /* PRODUCT DETAILS */
 
     function detail(label, value) {
 
-        if (!value) return "";
+        if (
+            value === null ||
+            value === undefined ||
+            String(value).trim() === ""
+        ) {
+            return "";
+        }
 
         return `
-            <span class="mc-detail">
+            <div class="mc-detail">
 
                 <span class="mc-detail-label">
                     ${escapeHTML(label)}
@@ -933,9 +1961,8 @@ function createPostCard(post) {
                     ${escapeHTML(value)}
                 </strong>
 
-            </span>
+            </div>
         `;
-
     }
 
     const detailsHTML = [
@@ -950,7 +1977,7 @@ function createPostCard(post) {
     ].join("");
 
 
-    /* ---------------- PRICE ---------------- */
+    /* PRICE */
 
     const rawPrice = firstValue(
         post.price,
@@ -959,81 +1986,53 @@ function createPostCard(post) {
         post.amount
     );
 
-    let priceHTML = "";
+    const formattedPrice = formatAccessoryPrice(rawPrice);
 
-    if (rawPrice) {
-
-        const numericPrice = Number(rawPrice.replace(/,/g, ""));
-
-        const displayPrice = Number.isFinite(numericPrice)
-            ? "KSh " + numericPrice.toLocaleString("en-KE")
-            : rawPrice;
-
-        priceHTML = `
-            <div class="mc-price">
-                ${escapeHTML(displayPrice)}
-            </div>
-        `;
-
-    }
+    const priceHTML = formattedPrice ? `
+        <div class="mc-price">
+            ${escapeHTML(formattedPrice)}
+        </div>
+    ` : "";
 
 
-    /* ---------------- DESCRIPTION ---------------- */
+    /* DESCRIPTION */
 
-    let descriptionHTML = "";
+    const descriptionId = `accessory-description-${safeId}`;
 
-    if (description) {
+    const needsToggle = description.trim().length > 160;
 
-        const descriptionId = `accessory-description-${safeId}`;
+    const shortDescription = needsToggle
+        ? description.slice(0, 160).replace(/\s+\S*$/, "") + "..."
+        : description;
 
-        const isLong = description.length > 160;
+    const descriptionHTML = description.trim() ? `
+        <div class="mc-description">
 
-        const shortDescription = isLong
-            ? description.slice(0, 160).replace(/\s+\S*$/, "") + "..."
-            : description;
+            <div id="${descriptionId}"
+                 class="mc-description-text">${escapeHTML(shortDescription)}</div>
 
-        descriptionHTML = `
-            <div class="mc-description">
+            ${needsToggle ? `
+                <button type="button"
+                        class="mc-see-more"
+                        aria-expanded="false"
+                        onclick="toggleAccessoryDescription('${safeId}', this)">
 
-                <div id="${descriptionId}"
-                     class="mc-description-text">
+                    See more
 
-                    ${escapeHTML(shortDescription)}
+                </button>
+            ` : ""}
 
-                </div>
-
-                ${
-                    isLong
-                    ? `
-                        <button type="button"
-                                class="mc-see-more"
-                                aria-expanded="false"
-                                aria-controls="${descriptionId}"
-                                onclick="toggleAccessoryDescription('${safeId}', this)">
-
-                            See more
-
-                        </button>
-                    `
-                    : ""
-                }
-
-            </div>
-        `;
-
-    }
+        </div>
+    ` : "";
 
 
-    /* =====================================================
-       BUY NOW AND REQUEST MOTTECK
-    ===================================================== */
+    /* BUY NOW AND REQUEST MOTTECK */
 
     const buyNowUrl = getAccessoryCheckoutUrl(postId);
 
-    const requestMotteckUrl = getRequestMotteckUrl(postId);
+    const requestUrl = getRequestMotteckUrl(postId);
 
     const actionButtons = `
-
         <div class="mc-contact-actions">
 
             <a href="${escapeHTML(buyNowUrl)}"
@@ -1046,7 +2045,7 @@ function createPostCard(post) {
 
             </a>
 
-            <a href="${escapeHTML(requestMotteckUrl)}"
+            <a href="${escapeHTML(requestUrl)}"
                class="mc-button mc-request-motteck"
                data-action="request-motteck"
                data-post-id="${safeId}">
@@ -1057,51 +2056,48 @@ function createPostCard(post) {
             </a>
 
         </div>
-
     `;
 
 
-    /* ---------------- FINAL CARD ---------------- */
+    /* FINAL CARD */
 
     return `
-
-        <article class="post-card mc-post-card"
+        <article class="mc-post-card"
                  id="post-${safeId}"
-                 data-post-type="accessory"
-                 data-category="accessorie">
+                 data-post-type="accessory">
 
-            ${
-                badges
-                ? `<div class="mc-badges">${badges}</div>`
-                : ""
-            }
+            ${badges ? `
+                <div class="mc-badges">
+                    ${badges}
+                </div>
+            ` : ""}
 
             ${createAuthorHeader(post)}
 
             ${galleryHTML}
 
-            <div class="post-content mc-post-content">
+            <div class="mc-post-content">
 
                 <a href="/post/${encodeURIComponent(postId)}"
                    class="mc-title-link">
 
-                    <h3 class="post-title mc-title">
+                    <h3 class="mc-title">
                         ${title}
                     </h3>
 
                 </a>
 
-                ${
-                    detailsHTML
-                    ? `<div class="mc-details">${detailsHTML}</div>`
-                    : ""
-                }
+                ${detailsHTML ? `
+                    <div class="mc-details">
+                        ${detailsHTML}
+                    </div>
+                ` : ""}
 
                 ${priceHTML}
 
                 ${descriptionHTML}
 
-                <div class="post-actions mc-post-actions">
+                <div class="mc-post-actions">
 
                     <button type="button"
                             id="like-btn-${safeId}"
@@ -1117,19 +2113,18 @@ function createPostCard(post) {
 
                     </button>
 
-                    <span class="post-action-btn views">
-
+                    <span class="post-action-btn">
                         <i class="fa-regular fa-eye"></i>
 
                         <span id="view-count-${safeId}">
                             ${Number(post.views || 0)}
                         </span>
-
                     </span>
 
                     <button type="button"
                             class="post-action-btn share-action"
-                            onclick='sharePost("${safeId}", ${JSON.stringify(titleText)})'
+                            data-title="${escapeHTML(titleText)}"
+                            onclick="sharePost('${safeId}', this.dataset.title)"
                             aria-label="Share accessory">
 
                         <i class="fa-solid fa-share-nodes"></i>
@@ -1139,14 +2134,19 @@ function createPostCard(post) {
 
                 </div>
 
+                <a href="/post/${encodeURIComponent(postId)}"
+                   class="mc-view-details">
+
+                    View Product Details
+
+                </a>
+
                 ${actionButtons}
 
             </div>
 
         </article>
-
     `;
-
 }
 
 
@@ -1156,10 +2156,11 @@ function createPostCard(post) {
 
 function toggleAccessoryDescription(postId, button) {
 
-    const description =
-        document.getElementById(`accessory-description-${postId}`);
+    const descriptionElement = document.getElementById(
+        `accessory-description-${postId}`
+    );
 
-    if (!description || !button) return;
+    if (!descriptionElement || !button) return;
 
     const post = motteckCategoryPosts.find(
         item => String(item.id) === String(postId)
@@ -1167,26 +2168,31 @@ function toggleAccessoryDescription(postId, button) {
 
     if (!post) return;
 
-    const expanded = button.getAttribute("aria-expanded") === "true";
+    const expanded =
+        button.getAttribute("aria-expanded") === "true";
+
+    const fullDescription = String(post.description || "");
 
     if (expanded) {
 
-        const shortText = String(post.description || "")
-            .slice(0, 160)
-            .replace(/\s+\S*$/, "") + "...";
+        const shortDescription =
+            fullDescription.slice(0, 160).replace(/\s+\S*$/, "") + "...";
 
-        description.textContent = shortText;
+        descriptionElement.textContent = shortDescription;
+
         button.textContent = "See more";
+
         button.setAttribute("aria-expanded", "false");
 
     } else {
 
-        description.textContent = String(post.description || "");
+        descriptionElement.textContent = fullDescription;
+
         button.textContent = "See less";
+
         button.setAttribute("aria-expanded", "true");
 
     }
-
 }
 
 
@@ -1215,10 +2221,8 @@ async function likePost(postId) {
         const data = await response.json();
 
         if (data.login_required) {
-
             window.location.href = "{{ url_for('login_user') }}";
             return;
-
         }
 
         if (data.success) {
@@ -1250,7 +2254,6 @@ async function likePost(postId) {
         console.error("Like error:", error);
 
     }
-
 }
 
 
@@ -1447,13 +2450,48 @@ function isFeaturedAccessoriePost(post) {
 
 function isSponsoredAccessoriePost(post) {
 
-    return Boolean(
-        post.is_sponsored ||
-        (
-            post.sponsored_until &&
-            new Date(post.sponsored_until) > new Date()
-        )
-    );
+    if (
+        post.is_sponsored === true ||
+        post.is_sponsored === 1 ||
+        post.sponsored === true
+    ) {
+        return true;
+    }
+
+    if (post.sponsored_until) {
+
+        const expiry = new Date(post.sponsored_until);
+
+        return !Number.isNaN(expiry.getTime()) &&
+            expiry > new Date();
+
+    }
+
+    return false;
+
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+function showNoPosts(title, message) {
+
+    featuredSection.style.display = "none";
+    featuredContainer.innerHTML = "";
+
+    postContainer.innerHTML = `
+        <div class="no-posts">
+
+            <i class="fa-solid fa-box-open"></i>
+
+            <h3>${escapeHTML(title)}</h3>
+
+            <p>${escapeHTML(message)}</p>
+
+        </div>
+    `;
 
 }
 
@@ -1464,27 +2502,12 @@ function isSponsoredAccessoriePost(post) {
 
 function renderPosts(posts, isSearch = false) {
 
-    const recentSection =
-        document.getElementById("recent-section");
-
     if (!Array.isArray(posts) || posts.length === 0) {
 
-        featuredSection.style.display = "none";
-
-        postContainer.innerHTML = `
-
-            <div class="no-posts">
-
-                <h3>No accessories available yet</h3>
-
-                <p>
-                    There are no published posts in the Accessories
-                    category at the moment.
-                </p>
-
-            </div>
-
-        `;
+        showNoPosts(
+            "No accessories available yet",
+            "There are no published accessory listings at the moment."
+        );
 
         return;
 
@@ -1496,9 +2519,10 @@ function renderPosts(posts, isSearch = false) {
     if (isSearch) {
 
         featuredSection.style.display = "none";
+        featuredContainer.innerHTML = "";
 
         postContainer.innerHTML = posts
-            .map(post => createPostCard(post))
+            .map(createPostCard)
             .join("");
 
         initLikes();
@@ -1511,7 +2535,7 @@ function renderPosts(posts, isSearch = false) {
     /* FEATURED POSTS */
 
     const featuredPosts = posts
-        .filter(post => isFeaturedAccessoriePost(post))
+        .filter(isFeaturedAccessoriePost)
         .slice(0, 4);
 
     const featuredIds = new Set(
@@ -1524,7 +2548,7 @@ function renderPosts(posts, isSearch = false) {
         featuredSection.style.display = "";
 
         featuredContainer.innerHTML = featuredPosts
-            .map(post => createPostCard(post))
+            .map(createPostCard)
             .join("");
 
     } else {
@@ -1576,7 +2600,7 @@ function renderPosts(posts, isSearch = false) {
     });
 
 
-    /* SHOW REMAINING SPONSORED POSTS */
+    /* ADD ANY REMAINING SPONSORED POSTS */
 
     while (sponsoredIndex < sponsoredPosts.length) {
 
@@ -1590,21 +2614,21 @@ function renderPosts(posts, isSearch = false) {
     if (recentPosts.length === 0) {
 
         postContainer.innerHTML = `
-
             <div class="no-posts">
+
+                <i class="fa-solid fa-box-open"></i>
 
                 <h3>No recent accessories</h3>
 
                 <p>Check back later for more accessory listings.</p>
 
             </div>
-
         `;
 
     } else {
 
         postContainer.innerHTML = recentPosts
-            .map(post => createPostCard(post))
+            .map(createPostCard)
             .join("");
 
     }
@@ -1622,16 +2646,16 @@ async function loadCategoryPosts() {
 
     /* LOAD CACHE FIRST */
 
-    const saved = localStorage.getItem(CACHE_KEY);
-    const savedTime = localStorage.getItem(CACHE_TIME_KEY);
+    try {
 
-    if (saved && savedTime) {
+        const saved = localStorage.getItem(CACHE_KEY);
+        const savedTime = localStorage.getItem(CACHE_TIME_KEY);
 
-        const age = Date.now() - Number(savedTime);
+        if (saved && savedTime) {
 
-        if (age < CACHE_MINUTES * 60 * 1000) {
+            const age = Date.now() - Number(savedTime);
 
-            try {
+            if (age < CACHE_MINUTES * 60 * 1000) {
 
                 const cachedPosts = JSON.parse(saved);
 
@@ -1643,18 +2667,18 @@ async function loadCategoryPosts() {
 
                 }
 
-            } catch (error) {
-
-                console.error("Accessory cache error:", error);
-
             }
 
         }
 
+    } catch (error) {
+
+        console.error("Accessory cache error:", error);
+
     }
 
 
-    /* LOAD LATEST POSTS */
+    /* FETCH LATEST POSTS */
 
     try {
 
@@ -1676,7 +2700,7 @@ async function loadCategoryPosts() {
             : (data.posts || data.data || []);
 
 
-        /* ONLY ACCESSORY POSTS */
+        /* ACCESSORY CATEGORY FILTER */
 
         const accessoryPosts = posts.filter(post => {
 
@@ -1716,20 +2740,10 @@ async function loadCategoryPosts() {
 
         if (!postContainer.innerHTML.trim()) {
 
-            postContainer.innerHTML = `
-
-                <p style="
-                    grid-column:1/-1;
-                    text-align:center;
-                    padding:40px;
-                    color:#777;
-                ">
-
-                    Unable to load accessories right now.
-
-                </p>
-
-            `;
+            showNoPosts(
+                "Unable to load accessories",
+                "Please refresh the page and try again."
+            );
 
         }
 
@@ -1739,7 +2753,7 @@ async function loadCategoryPosts() {
 
 
 /* =========================================================
-   ACCESSORY SEARCH
+   SEARCH
 ========================================================= */
 
 function searchCategoryPosts(query) {
@@ -1796,10 +2810,12 @@ function searchCategoryPosts(query) {
     if (!results.length) {
 
         featuredSection.style.display = "none";
+        featuredContainer.innerHTML = "";
 
         postContainer.innerHTML = `
-
             <div class="no-posts">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
 
                 <h3>No results found</h3>
 
@@ -1809,7 +2825,6 @@ function searchCategoryPosts(query) {
                 </p>
 
             </div>
-
         `;
 
         return;
