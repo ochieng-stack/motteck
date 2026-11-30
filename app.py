@@ -1205,6 +1205,9 @@ def reject_submission(submission_id):
 @app.route('/')
 @app.route('/home')
 def home():
+
+    print("HOMEPAGE SESSION:", dict(session))
+
     return render_template(
         'index.html',
         logged_in=session.get('user_logged_in', False),
@@ -2121,6 +2124,8 @@ def google_callback():
         session["account_type"] = profile["account_type"]
 
         print("GOOGLE LOGIN SUCCESS:", email)
+        print("GOOGLE SESSION BEFORE REDIRECT:", dict(session))
+
 
         return redirect(url_for("home"))
 
