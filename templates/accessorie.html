@@ -1,26 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title> Accessories | MOTTECK</title>
+    <title>Accessories | MOTTECK</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='accessorie.css') }}">
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
-
 </head>
 
-
 <body>
-
 
 <!-- =========================================================
      HEADER
@@ -29,339 +24,156 @@
 <header class="header">
 
     <h1 class="title">
-
-        <a href="{{ url_for('home') }}">
-            MOTTECK
-        </a>
-
+        <a href="{{ url_for('home') }}">MOTTECK</a>
     </h1>
-
 
     <div class="top-actions">
 
-
         {% if session.get("user_logged_in") %}
-
-
-        <!-- PROFILE -->
 
         <div class="profile-dropdown">
 
-            <button
-                type="button"
-                class="profile-btn"
-                id="profileDropdownBtn"
-            >
+            <button type="button"
+                    class="profile-btn"
+                    id="profileDropdownBtn">
 
                 <i class="fa-solid fa-user"></i>
-
-                <span>
-                    Profile
-                </span>
-
+                <span>Profile</span>
                 <i class="fa-solid fa-chevron-down profile-arrow"></i>
 
             </button>
 
-
-            <div
-                class="profile-menu"
-                id="profileMenu"
-            >
-
+            <div class="profile-menu" id="profileMenu">
 
                 <div class="profile-menu-header">
 
                     {% if session.get("account_type") == "business" %}
-
                     <i class="fa-solid fa-building"></i>
-
-                    <div>
-
-                        <strong>
-                            {{ session.get("full_name") }}
-                        </strong>
-
-                        <small>
-                            Business Account
-                        </small>
-
-                    </div>
-
                     {% else %}
-
                     <i class="fa-solid fa-user"></i>
+                    {% endif %}
 
                     <div>
-
-                        <strong>
-                            {{ session.get("full_name") }}
-                        </strong>
+                        <strong>{{ session.get("full_name") }}</strong>
 
                         <small>
-                            Individual Account
+                            {{ "Business Account" if session.get("account_type") == "business" else "Individual Account" }}
                         </small>
-
                     </div>
-
-                    {% endif %}
 
                 </div>
 
-
                 <div class="profile-menu-divider"></div>
 
-
-                <a
-                    href="{{ url_for('profile') }}"
-                    class="profile-menu-item"
-                >
-
+                <a href="{{ url_for('profile') }}" class="profile-menu-item">
                     <i class="fa-solid fa-user"></i>
-
-                    <span>
-                        View Profile
-                    </span>
-
+                    <span>View Profile</span>
                 </a>
 
-                <a
-                    href="{{ url_for('public_profile', user_id=session.get('user_id')) }}"
-                    class="profile-menu-item"
-                >
-
+                <a href="{{ url_for('public_profile', user_id=session.get('user_id')) }}"
+                   class="profile-menu-item">
                     <i class="fa-solid fa-user"></i>
-
-                    <span>
-                        View public Profile
-                    </span>
-
+                    <span>View Public Profile</span>
                 </a>
 
-
-                <a
-                    href="{{ url_for('settings') }}"
-                    class="profile-menu-item"
-                >
-
+                <a href="{{ url_for('settings') }}" class="profile-menu-item">
                     <i class="fa-solid fa-gear"></i>
-
-                    <span>
-                        Settings
-                    </span>
-
+                    <span>Settings</span>
                 </a>
 
-
-                <a
-                    href="{{ url_for('submit_post') }}"
-                    class="profile-menu-item"
-                >
-
+                <a href="{{ url_for('submit_post') }}" class="profile-menu-item">
                     <i class="fa-solid fa-pen-to-square"></i>
-
-                    <span>
-                        Submit Post
-                    </span>
-
+                    <span>Submit Post</span>
                 </a>
-
 
                 {% if session.get("account_type") == "business" %}
-
-                <a
-                    href="{{ url_for('dashboard') }}"
-                    class="profile-menu-item"
-                >
-
+                <a href="{{ url_for('dashboard') }}" class="profile-menu-item">
                     <i class="fa-solid fa-chart-line"></i>
-
-                    <span>
-                        Business Dashboard
-                    </span>
-
+                    <span>Business Dashboard</span>
                 </a>
-
                 {% endif %}
 
-
-                <a
-                    href="{{ url_for('my_submissions') }}"
-                    class="profile-menu-item"
-                >
-
+                <a href="{{ url_for('my_submissions') }}" class="profile-menu-item">
                     <i class="fa-solid fa-file-lines"></i>
-
-                    <span>
-                        My Submissions
-                    </span>
-
+                    <span>My Submissions</span>
                 </a>
-
 
                 <div class="profile-menu-divider"></div>
 
-
-                <a
-                    href="{{ url_for('user_logout') }}"
-                    class="profile-menu-item logout-item"
-                >
-
+                <a href="{{ url_for('user_logout') }}"
+                   class="profile-menu-item logout-item">
                     <i class="fa-solid fa-right-from-bracket"></i>
-
-                    <span>
-                        Logout
-                    </span>
-
+                    <span>Logout</span>
                 </a>
 
-
             </div>
-
         </div>
-
 
         {% else %}
 
-
-        <!-- LOGIN / SIGN UP -->
-
         <div class="auth-buttons">
-
-            <a
-                href="{{ url_for('login_user') }}"
-                class="login-btn"
-            >
-                Login
-            </a>
-
-
-            <a
-                href="{{ url_for('register') }}"
-                class="signup-btn"
-            >
-                Sign Up
-            </a>
-
+            <a href="{{ url_for('login_user') }}" class="login-btn">Login</a>
+            <a href="{{ url_for('register') }}" class="signup-btn">Sign Up</a>
         </div>
-
 
         {% endif %}
 
-
-        <!-- HAMBURGER -->
-
-        <button
-            class="menu-btn"
-            onclick="toggleMenu()"
-            type="button"
-        >
+        <button class="menu-btn"
+                type="button"
+                onclick="toggleMenu()"
+                aria-label="Open menu">
 
             <i class="fa-solid fa-bars"></i>
 
         </button>
 
-
     </div>
-
 </header>
-
 
 
 <!-- =========================================================
      MOBILE MENU
 ========================================================= -->
 
-<div
-    id="mobileMenu"
-    class="mobile-menu"
->
-
+<div id="mobileMenu" class="mobile-menu">
 
     <a href="{{ url_for('home') }}">
-
-        <i class="fa-solid fa-house"></i>
-
-        Home
-
+        <i class="fa-solid fa-house"></i> Home
     </a>
-
 
     <a href="{{ url_for('about') }}">
-
-        <i class="fa-solid fa-circle-info"></i>
-
-        About
-
+        <i class="fa-solid fa-circle-info"></i> About
     </a>
-
 
     <a href="{{ url_for('sell_on_motteck') }}">
-
-        <i class="fa-solid fa-store"></i>
-
-        Sell on MOTTECK
-
+        <i class="fa-solid fa-store"></i> Sell on MOTTECK
     </a>
-
 
     <a href="{{ url_for('car') }}">
-
-        <i class="fa-solid fa-car"></i>
-
-        Cars
-
+        <i class="fa-solid fa-car"></i> Cars
     </a>
-
 
     <a href="{{ url_for('truck') }}">
-
-        <i class="fa-solid fa-truck"></i>
-        <i class="fa-solid fa-bus"></i>
-
-        Truck/Bus
-
+        <i class="fa-solid fa-truck"></i> Truck/Bus
     </a>
-
 
     <a href="{{ url_for('motobike') }}">
-
-        <i class="fa-solid fa-motorcycle"></i>
-
-        Bikes
-
+        <i class="fa-solid fa-motorcycle"></i> Bikes
     </a>
-
 
     <a href="{{ url_for('accessorie') }}">
-
-        <i class="fa-solid fa-car-side"></i>
-
-        Accessorie
-
+        <i class="fa-solid fa-car-side"></i> Accessories
     </a>
-
 
     <a href="{{ url_for('spare_part') }}">
-
-        <i class="fa-solid fa-screwdriver-wrench"></i>
-
-        Spare Part
-
+        <i class="fa-solid fa-screwdriver-wrench"></i> Spare Parts
     </a>
-
 
     <a href="{{ url_for('contact') }}">
-
-        <i class="fas fa-envelope"></i>
-
-        Contact
-
+        <i class="fa-solid fa-envelope"></i> Contact
     </a>
 
-
 </div>
-
 
 
 <!-- =========================================================
@@ -370,99 +182,50 @@
 
 <nav class="category-nav">
 
-
-    <a
-        href="{{ url_for('car') }}">
-        CAR
-    </a>
-
-
-    <a href="{{ url_for('truck') }}" >
-        TRUCK/BUS
-    </a>
-
-
-    <a href="{{ url_for('motobike') }}">
-        BIKES
-    </a>
-
-
-    <a href="{{ url_for('accessorie') }}" class="active">
-        ACESSORIE
-    </a>
-
-
-    <a href="{{ url_for('spare_part') }}">
-        SPARE PARTS
-    </a>
-
+    <a href="{{ url_for('car') }}">CAR</a>
+    <a href="{{ url_for('truck') }}">TRUCK/BUS</a>
+    <a href="{{ url_for('motobike') }}">BIKES</a>
+    <a href="{{ url_for('accessorie') }}" class="active">ACCESSORIES</a>
+    <a href="{{ url_for('spare_part') }}">SPARE PARTS</a>
 
 </nav>
 
 
-
 <!-- =========================================================
-     MAIN
+     MAIN CONTENT
 ========================================================= -->
 
 <section class="main-section">
 
-
-    <!-- SEARCH -->
-
     <div class="category-search">
 
-        <input
-            type="text"
-            id="accessorieSearch"
-            class="search-input"
-            placeholder="Search Accessories i.e rims,tyres,Speakers..."
-            autocomplete="off"
-        >
+        <input type="text"
+               id="accessorieSearch"
+               class="search-input"
+               placeholder="Search accessories e.g. rims, tyres, speakers..."
+               autocomplete="off">
 
     </div>
 
+    <section id="featured-section" class="featured-section">
 
-<!-- =====================================
-     FEATURED ACCESSORIE
-===================================== -->
+        <h2>Featured Accessories</h2>
 
-<section
-    id="featured-section"
-    class="featured-section"
->
+        <div id="featured-posts"
+             class="post-container featured-posts"></div>
 
-    <h2>Featured Accessorie</h2>
+    </section>
 
-    <div
-        id="featured-posts"
-        class="post-container featured-posts"
-    ></div>
+    <section id="recent-section" class="recent-section">
 
-</section>
+        <h2>Recent Accessories</h2>
 
+        <div id="accessoriePost"
+             class="post-container recent-posts"></div>
 
-<!-- =====================================
-     RECENT ACCESSORIE
-===================================== -->
-
-<section
-    id="recent-section"
-    class="recent-section"
->
-
-    <h2>Recent Accessorie</h2>
-
-    <div
-        id="accessoriePost"
-        class="post-container recent-posts"
-    ></div>
+    </section>
 
 </section>
-
-
-</section>
-
 
 
 <!-- =========================================================
@@ -471,209 +234,90 @@
 
 <footer class="footer">
 
-
     <div class="footer-top">
 
-        <h2 class="footer-logo">
-            Motteck
-        </h2>
-
+        <h2 class="footer-logo">Motteck</h2>
 
         <p class="footer-text">
-
             MOTTECK is a Kenyan marketplace and connection platform
             helping customers discover vehicles, products, services and
             businesses while helping businesses reach potential customers.
-
         </p>
 
     </div>
-
-
 
     <div class="footer-links">
 
-
-        <!-- COMPANY -->
-
         <div class="footer-column">
-
-            <h3>
-                Company
-            </h3>
-
-
-            <a href="{{ url_for('contact') }}">
-                Contact Us
-            </a>
-
-
-            <a href="{{ url_for('partner_with_us') }}">
-                Partner With Us
-            </a>
-
-
-            <a href="{{ url_for('advertise') }}">
-                Advertise With Us
-            </a>
-
+            <h3>Company</h3>
+            <a href="{{ url_for('contact') }}">Contact Us</a>
+            <a href="{{ url_for('partner_with_us') }}">Partner With Us</a>
+            <a href="{{ url_for('advertise') }}">Advertise With Us</a>
         </div>
 
-
-
-        <!-- LEGAL -->
-
         <div class="footer-column">
-
-            <h3>
-                Legal
-            </h3>
-
-
-            <a href="{{ url_for('privacy') }}">
-                Privacy Policy
-            </a>
-
-
-            <a href="{{ url_for('term') }}">
-                Terms & Conditions
-            </a>
-
-
-            <a href="{{ url_for('cookies') }}">
-                Cookie Policy
-            </a>
-
+            <h3>Legal</h3>
+            <a href="{{ url_for('privacy') }}">Privacy Policy</a>
+            <a href="{{ url_for('term') }}">Terms & Conditions</a>
+            <a href="{{ url_for('cookies') }}">Cookie Policy</a>
         </div>
 
-
-
-        <!-- DISCLAIMER -->
-
         <div class="footer-column">
-
-            <h3>
-                Disclaimer
-            </h3>
-
-
+            <h3>Disclaimer</h3>
             <p class="small-text">
-
-                Information published on Motteck is for
-                general informational purposes only.
-                Please verify details independently
-                before making decisions.
-
+                Information published on MOTTECK is for general
+                informational purposes only. Please verify details
+                independently before making decisions.
             </p>
-
         </div>
-
-
-
-        <!-- CONTACT -->
 
         <div class="footer-column">
 
-            <h3>
-                Contact
-            </h3>
+            <h3>Contact</h3>
 
-
-            <p>
-                Email: mottecknetwork@gmail.com
-            </p>
-
-
-            <p>
-                Call: +254742022263
-            </p>
-
-            <p>
-                Location: Nairobi,Kenya
-            </p>
+            <p>Email: mottecknetwork@gmail.com</p>
+            <p>Call: +254742022263</p>
+            <p>Location: Nairobi, Kenya</p>
 
             <div class="social-box">
 
-                <p>
-                    Follow Us
-                </p>
+                <p>Follow Us</p>
 
-
-                <a
-                    href="https://www.instagram.com/mott_eck"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-
+                <a href="https://www.instagram.com/mott_eck"
+                   target="_blank" rel="noopener noreferrer">
                     <i class="fa-brands fa-instagram"></i>
-
                 </a>
 
-
-                <a
-                    href="https://x.com/motteck254"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-
+                <a href="https://x.com/motteck254"
+                   target="_blank" rel="noopener noreferrer">
                     <i class="fa-brands fa-square-x-twitter"></i>
-
                 </a>
 
-
-                <a
-                    href="https://www.facebook.com/profile.php?id=100064234773365"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-
+                <a href="https://www.facebook.com/profile.php?id=100064234773365"
+                   target="_blank" rel="noopener noreferrer">
                     <i class="fa-brands fa-facebook"></i>
-
                 </a>
 
-
-                <a
-                    href="https://whatsapp.com/channel/0029Vb7vT0hBFLgNCIzEJg2v"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-
+                <a href="https://whatsapp.com/channel/0029Vb7vT0hBFLgNCIzEJg2v"
+                   target="_blank" rel="noopener noreferrer">
                     <i class="fa-brands fa-whatsapp"></i>
-
                 </a>
 
-
-                <a
-                    href="https://www.tiktok.com/@motteckauto"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-
+                <a href="https://www.tiktok.com/@motteckauto"
+                   target="_blank" rel="noopener noreferrer">
                     <i class="fa-brands fa-tiktok"></i>
-
                 </a>
-
 
             </div>
-
         </div>
 
-
     </div>
-
-
 
     <div class="footer-bottom">
-
-        <p>
-            &copy; 2026 Motteck. All Rights Reserved.
-        </p>
-
+        <p>&copy; 2026 Motteck. All Rights Reserved.</p>
     </div>
 
-
 </footer>
-
 
 
 <!-- =========================================================
@@ -682,9 +326,8 @@
 
 <script>
 
-
 /* =========================================================
-   CATEGORY
+   PAGE SETTINGS
 ========================================================= */
 
 const category = "accessorie";
@@ -692,153 +335,38 @@ const category = "accessorie";
 const postContainer =
     document.getElementById("accessoriePost");
 
+const featuredContainer =
+    document.getElementById("featured-posts");
 
-// Logged-in user detection
+const featuredSection =
+    document.getElementById("featured-section");
+
 const isLoggedIn =
     {{ 'true' if session.get("user_logged_in") else 'false' }};
 
-// Checkout URL generated by Flask
+/*
+   Flask generates the correct checkout route.
+   Example: /checkout/0
+   We replace the final 0 with the selected post ID.
+*/
+
 const checkoutUrlTemplate =
     {{ url_for('checkout', post_id=0)|tojson }};
 
-/* =========================================================
-   CACHE
-========================================================= */
+const CACHE_KEY = "motteck_accessorie_cache";
+const CACHE_TIME_KEY = "motteck_accessorie_cache_time";
+const CACHE_MINUTES = 15;
 
-const CACHE_KEY =
-    "motteck_accessorie_cache";
-
-const CACHE_TIME_KEY =
-    "motteck_accessorie_cache_time";
-
-const CACHE_MINUTES =
-    15;
-
+let motteckCategoryPosts = [];
 
 
 /* =========================================================
-   MOBILE MENU
-========================================================= */
-
-function toggleMenu() {
-
-    const menu =
-        document.getElementById("mobileMenu");
-
-    if (!menu) {
-        return;
-    }
-
-    menu.style.display =
-        menu.style.display === "flex"
-            ? "none"
-            : "flex";
-
-}
-
-
-
-/* =========================================================
-   CLOSE MOBILE MENU
-========================================================= */
-
-document.addEventListener(
-    "click",
-    function(event) {
-
-        const menu =
-            document.getElementById("mobileMenu");
-
-        const button =
-            document.querySelector(".menu-btn");
-
-        if (
-            menu &&
-            button &&
-            !menu.contains(event.target) &&
-            !button.contains(event.target)
-        ) {
-
-            menu.style.display = "none";
-
-        }
-
-    }
-);
-
-
-
-/* =========================================================
-   PROFILE DROPDOWN
-========================================================= */
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
-
-        const button =
-            document.getElementById(
-                "profileDropdownBtn"
-            );
-
-        const dropdown =
-            document.querySelector(
-                ".profile-dropdown"
-            );
-
-        if (!button || !dropdown) {
-            return;
-        }
-
-
-        button.addEventListener(
-            "click",
-            function(event) {
-
-                event.stopPropagation();
-
-                dropdown.classList.toggle(
-                    "active"
-                );
-
-            }
-        );
-
-
-        document.addEventListener(
-            "click",
-            function(event) {
-
-                if (
-                    !dropdown.contains(
-                        event.target
-                    )
-                ) {
-
-                    dropdown.classList.remove(
-                        "active"
-                    );
-
-                }
-
-            }
-        );
-
-    }
-);
-
-
-
-/* =========================================================
-   ESCAPE HTML
+   SAFE HTML HELPERS
 ========================================================= */
 
 function escapeHTML(value) {
 
-    if (
-        value === null ||
-        value === undefined
-    ) {
+    if (value === null || value === undefined) {
         return "";
     }
 
@@ -848,26 +376,131 @@ function escapeHTML(value) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
-
 }
 
+
+function firstValue(...values) {
+
+    for (const value of values) {
+
+        if (
+            value !== null &&
+            value !== undefined &&
+            String(value).trim() !== ""
+        ) {
+            return String(value).trim();
+        }
+    }
+
+    return "";
+}
 
 
 /* =========================================================
-   FORMAT TEXT
+   BUY NOW URL
 ========================================================= */
 
-function formatText(text) {
+function getAccessoryCheckoutUrl(postId) {
 
-    if (!text) {
-        return "";
+    const id = String(postId || "").trim();
+
+    if (!/^\d+$/.test(id)) {
+        console.error("Invalid accessory post ID:", postId);
+        return "#";
     }
 
-    return escapeHTML(text)
-        .replace(/\n/g, "<br>");
+    if (isLoggedIn) {
 
+        return checkoutUrlTemplate.replace(
+            /0$/,
+            encodeURIComponent(id)
+        );
+
+    }
+
+    return `/order-enquiry/${encodeURIComponent(id)}`;
 }
 
+
+/* =========================================================
+   REQUEST MOTTECK URL
+========================================================= */
+
+function getRequestMotteckUrl(postId) {
+
+    const id = String(postId || "").trim();
+
+    if (!/^\d+$/.test(id)) {
+        console.error("Invalid accessory post ID:", postId);
+        return "#";
+    }
+
+    return `/request-motteck/${encodeURIComponent(id)}`;
+}
+
+
+/* =========================================================
+   MOBILE MENU
+========================================================= */
+
+function toggleMenu() {
+
+    const menu = document.getElementById("mobileMenu");
+
+    if (!menu) return;
+
+    menu.style.display =
+        menu.style.display === "flex" ? "none" : "flex";
+}
+
+
+document.addEventListener("click", function(event) {
+
+    const menu = document.getElementById("mobileMenu");
+    const button = document.querySelector(".menu-btn");
+
+    if (
+        menu &&
+        button &&
+        !menu.contains(event.target) &&
+        !button.contains(event.target)
+    ) {
+        menu.style.display = "none";
+    }
+
+});
+
+
+/* =========================================================
+   PROFILE DROPDOWN
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const button =
+        document.getElementById("profileDropdownBtn");
+
+    const dropdown =
+        document.querySelector(".profile-dropdown");
+
+    if (!button || !dropdown) return;
+
+    button.addEventListener("click", function(event) {
+
+        event.stopPropagation();
+        dropdown.classList.toggle("active");
+
+    });
+
+    document.addEventListener("click", function(event) {
+
+        if (!dropdown.contains(event.target)) {
+            dropdown.classList.remove("active");
+        }
+
+    });
+
+});
 
 
 /* =========================================================
@@ -876,188 +509,110 @@ function formatText(text) {
 
 function getCategoryLabel(value) {
 
-    const categoryValue =
-        String(value || "")
-            .trim()
-            .toLowerCase()
-            .replace(/[\s-]+/g, "_");
+    const normalized = String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s-]+/g, "_");
+
+    if (["car", "cars"].includes(normalized)) return "Cars";
 
     if (
-        categoryValue === "car" ||
-        categoryValue === "cars"
-    ) {
-        return "Cars";
-    }
+        ["bike", "bikes", "motobike", "motorbike", "motorbikes"]
+            .includes(normalized)
+    ) return "Bikes";
 
-    if (
-        categoryValue === "bike" ||
-        categoryValue === "bikes" ||
-        categoryValue === "motobike" ||
-        categoryValue === "motorbike" ||
-        categoryValue === "motorbikes"
-    ) {
-        return "Bikes";
-    }
-
-    if (
-        categoryValue === "truck" ||
-        categoryValue === "trucks" ||
-        categoryValue === "bus"
-    ) {
+    if (["truck", "trucks", "bus"].includes(normalized)) {
         return "Trucks";
     }
 
     if (
-        categoryValue === "accessorie" ||
-        categoryValue === "accessories" ||
-        categoryValue === "accessory"
-    ) {
-        return "Accessorie";
-    }
+        ["accessorie", "accessory", "accessories"]
+            .includes(normalized)
+    ) return "Accessories";
 
     if (
-        categoryValue === "spare_part" ||
-        categoryValue === "spare_parts" ||
-        categoryValue === "sparepart" ||
-        categoryValue === "spareparts"
-    ) {
-        return "Spare Part";
-    }
+        ["spare_part", "spare_parts", "sparepart", "spareparts"]
+            .includes(normalized)
+    ) return "Spare Parts";
 
     return value || "";
-
 }
 
+
 /* =========================================================
-   CREATE AUTHORHEADER
+   AUTHOR HEADER
 ========================================================= */
 
 function createAuthorHeader(post) {
 
-    const name =
-        post.full_name ||
-        post.author_name ||
-        post.user_name ||
-        post.business_name ||
-        "MOTTECK User";
+    const name = firstValue(
+        post.full_name,
+        post.author_name,
+        post.user_name,
+        post.business_name,
+        "MOTTECK User"
+    );
 
-    const category =
-        post.category || "accessorie";
+    const picture = firstValue(
+        post.profile_image,
+        post.author_profile_picture,
+        post.profile_picture
+    );
 
-    /*
-       IMPORTANT:
-       Use the actual profile picture uploaded
-       by the user.
+    const userId = String(post.user_id || "");
 
-       We check all profile-image fields that
-       your backend may return.
-    */
-    const picture =
-        post.profile_image ||
-        post.author_profile_picture ||
-        post.profile_picture ||
-        "";
+    const following = post.is_following === true;
 
-    const safeName =
-        escapeHTML(name);
+    let avatarHTML = "";
 
-    const safePicture =
-        escapeHTML(picture);
-
-    const userId =
-        String(post.user_id || "");
-
-    const isFollowing =
-        post.is_following === true;
-
-    let followButton = "";
-
-
-    /*
-       Don't show Follow on the user's own post.
-    */
-    if (
-        userId &&
-        post.viewer_is_author !== true
-    ) {
-
-        followButton = `
-
-            <button
-                type="button"
-                class="follow-btn ${isFollowing ? "following" : ""}"
-                data-user-id="${escapeHTML(userId)}"
-                onclick="toggleFollow('${escapeHTML(userId)}', this)"
-            >
-
-                ${isFollowing ? "Following" : "Follow"}
-
-            </button>
-
-        `;
-    }
-
-
-    /*
-       PROFILE PICTURE
-
-       If the user has uploaded a profile picture,
-       display that actual image.
-
-       Only if there is no picture do we show
-       the small default user icon.
-    */
-
-    let avatarHTML;
-
-    if (safePicture) {
+    if (picture) {
 
         avatarHTML = `
+            <a href="/profile/${encodeURIComponent(userId)}"
+               class="post-author-avatar-link">
 
-            <a
-                href="/profile/${encodeURIComponent(userId)}"
-                class="post-author-avatar-link"
-                aria-label="View ${safeName}'s profile"
-            >
-
-                <img
-                    src="${safePicture}"
-                    class="post-author-avatar"
-                    alt="${safeName}"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.onerror=null; this.style.display='none';"
-                >
+                <img src="${escapeHTML(picture)}"
+                     class="post-author-avatar"
+                     alt="${escapeHTML(name)}"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.style.display='none';">
 
             </a>
-
         `;
 
     } else {
 
         avatarHTML = `
-
-            <a
-                href="/profile/${encodeURIComponent(userId)}"
-                class="post-author-avatar-link"
-                aria-label="View ${safeName}'s profile"
-            >
+            <a href="/profile/${encodeURIComponent(userId)}"
+               class="post-author-avatar-link">
 
                 <span class="post-author-avatar-placeholder">
-
                     <i class="fa-solid fa-user"></i>
-
                 </span>
 
             </a>
-
         `;
 
     }
 
+    let followButton = "";
+
+    if (userId && post.viewer_is_author !== true) {
+
+        followButton = `
+            <button type="button"
+                    class="follow-btn ${following ? "following" : ""}"
+                    data-user-id="${escapeHTML(userId)}"
+                    onclick="toggleFollow('${escapeHTML(userId)}', this)">
+
+                ${following ? "Following" : "Follow"}
+
+            </button>
+        `;
+
+    }
 
     return `
-
         <div class="post-author-header">
 
             <div class="post-author-left">
@@ -1067,50 +622,40 @@ function createAuthorHeader(post) {
                 <div class="post-author-info">
 
                     <div class="post-author-name">
-
-                        ${safeName}
-
+                        ${escapeHTML(name)}
                     </div>
 
                     <div class="post-author-category">
-
-                        ${escapeHTML(
-                            getCategoryLabel(category)
-                        )}
-
+                        ${escapeHTML(getCategoryLabel(post.category))}
                     </div>
 
                     <div class="post-author-time">
-
-                        ${escapeHTML(
-                            post.time_ago || ""
-                        )}
-
+                        ${escapeHTML(post.time_ago || "")}
                     </div>
 
                 </div>
 
             </div>
 
-
             <div class="post-author-right">
-
                 ${followButton}
-
             </div>
 
         </div>
-
     `;
 }
+
+
 /* =========================================================
-   TOGGLE FOR FOLLOW
+   FOLLOW
 ========================================================= */
 
 async function toggleFollow(userId, button) {
+
     if (!userId || !button) return;
 
     try {
+
         button.disabled = true;
 
         const response = await fetch(
@@ -1124,8 +669,10 @@ async function toggleFollow(userId, button) {
         const data = await response.json();
 
         if (data.login_required) {
+
             window.location.href = "{{ url_for('login_user') }}";
             return;
+
         }
 
         if (data.success) {
@@ -1141,11 +688,10 @@ async function toggleFollow(userId, button) {
                     btn.textContent =
                         following ? "Following" : "Follow";
 
-                    btn.classList.toggle(
-                        "following",
-                        following
-                    );
+                    btn.classList.toggle("following", following);
+
                 });
+
         }
 
     } catch (error) {
@@ -1155,68 +701,20 @@ async function toggleFollow(userId, button) {
     } finally {
 
         button.disabled = false;
+
     }
 }
 
 
-
 /* =========================================================
-   CREATE ACCESSORY POST CARD
-   Buy Now + Request MOTTECK
+   ACCESSORY IMAGE GALLERY
 ========================================================= */
 
-function createPostCard(post) {
-
-    const postId = String(post.id || "");
-    const safeId = escapeHTML(postId);
-
-    const titleText =
-        String(post.title || "Accessory");
-
-    const title =
-        escapeHTML(titleText);
-
-    const description =
-        String(post.description || "");
-
-
-    /* =========================================================
-       BADGES
-    ========================================================= */
-
-    let badges = "";
-
-    if (
-        post.is_featured === true ||
-        post.is_featured === 1
-    ) {
-        badges += `
-            <span class="mc-badge mc-featured">
-                FEATURED
-            </span>
-        `;
-    }
-
-    if (
-        post.is_sponsored === true ||
-        post.is_sponsored === 1
-    ) {
-        badges += `
-            <span class="mc-badge mc-sponsored">
-                SPONSORED
-            </span>
-        `;
-    }
-
-
-    /* =========================================================
-       IMAGE GALLERY
-    ========================================================= */
+function getPostImages(post) {
 
     let uploadedImages = [];
 
-
-    const possibleImageArrays = [
+    const possibleArrays = [
         post.images,
         post.image_urls,
         post.photos,
@@ -1224,22 +722,14 @@ function createPostCard(post) {
         post.additional_images
     ];
 
+    for (const candidate of possibleArrays) {
 
-    for (
-        const candidate
-        of possibleImageArrays
-    ) {
-
-        if (
-            Array.isArray(candidate) &&
-            candidate.length
-        ) {
+        if (Array.isArray(candidate) && candidate.length) {
 
             uploadedImages = candidate;
             break;
 
         }
-
 
         if (
             typeof candidate === "string" &&
@@ -1248,255 +738,191 @@ function createPostCard(post) {
 
             try {
 
-                const parsed =
-                    JSON.parse(candidate);
+                const parsed = JSON.parse(candidate);
 
-                if (
-                    Array.isArray(parsed) &&
-                    parsed.length
-                ) {
-
+                if (Array.isArray(parsed) && parsed.length) {
                     uploadedImages = parsed;
                     break;
-
                 }
 
             } catch (error) {
-
-                // Ignore non-JSON image strings.
-
+                // Ignore invalid JSON image fields.
             }
 
         }
 
     }
 
-
-    const primaryImage =
-        post.image_url ||
-        post.image ||
-        post.cover_image ||
-        "";
-
-
-    if (primaryImage) {
-
-        uploadedImages.unshift(
-            primaryImage
-        );
-
-    }
-
-
-    const images = [
-        ...new Set(
-            uploadedImages
-                .filter(Boolean)
-                .map(image =>
-                    String(image).trim()
-                )
-                .filter(Boolean)
-                .map(image => {
-
-                    if (
-                        !image.startsWith("http://") &&
-                        !image.startsWith("https://") &&
-                        !image.startsWith("/")
-                    ) {
-
-                        return "/static/" + image;
-
-                    }
-
-                    return image;
-
-                })
-        )
-    ];
-
-
-    if (!images.length) {
-
-        images.push(
-            "/static/images/default.jpg"
-        );
-
-    }
-
-
-    const mainImage =
-        escapeHTML(images[0]);
-
-
-    const thumbnailImages =
-        images.slice(1, 3);
-
-
-    const remainingImages =
-        Math.max(
-            0,
-            images.length - 3
-        );
-
-
-    let galleryHTML = `
-
-        <div class="mc-gallery">
-
-            <a
-                class="mc-main-image"
-                href="/post/${encodeURIComponent(postId)}"
-                aria-label="View ${title}"
-            >
-
-                <img
-                    src="${mainImage}"
-                    alt="${title}"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.onerror=null;this.src='/static/images/default.jpg';"
-                >
-
-                ${
-                    images.length > 1
-                        ? `
-                            <span class="mc-photo-count">
-
-                                <i class="fa-regular fa-images"></i>
-
-                                ${images.length} photos
-
-                            </span>
-                        `
-                        : ""
-                }
-
-            </a>
-
-
-            <div class="mc-thumbnails">
-
-    `;
-
-
-    thumbnailImages.forEach(
-        (url, index) => {
-
-            const safeUrl =
-                escapeHTML(url);
-
-            const isLastVisible =
-                index === 1 &&
-                remainingImages > 0;
-
-
-            galleryHTML += `
-
-                <a
-                    href="${safeUrl}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="mc-thumbnail ${
-                        isLastVisible
-                            ? "mc-more-photos"
-                            : ""
-                    }"
-                    aria-label="View accessory photo ${index + 2}"
-                >
-
-                    <img
-                        src="${safeUrl}"
-                        alt="${title} photo ${index + 2}"
-                        loading="lazy"
-                        decoding="async"
-                        onerror="this.onerror=null;this.src='/static/images/default.jpg';"
-                    >
-
-                    ${
-                        isLastVisible
-                            ? `
-                                <span>
-                                    +${remainingImages}
-                                </span>
-                            `
-                            : ""
-                    }
-
-                </a>
-
-            `;
-
-        }
+    const primaryImage = firstValue(
+        post.image_url,
+        post.image,
+        post.cover_image
     );
 
+    if (primaryImage) {
+        uploadedImages.unshift(primaryImage);
+    }
 
-    if (images.length === 1) {
+    const images = uploadedImages
+        .filter(Boolean)
+        .map(image => String(image).trim())
+        .filter(Boolean)
+        .map(image => {
 
-        galleryHTML += `
+            if (
+                !image.startsWith("http://") &&
+                !image.startsWith("https://") &&
+                !image.startsWith("/")
+            ) {
+                return "/static/" + image;
+            }
 
-            <div class="mc-thumbnail mc-gallery-placeholder">
+            return image;
 
-                <i class="fa-regular fa-images"></i>
+        });
 
-                <span>
-                    1 photo
-                </span>
+    return [...new Set(images)];
+}
 
-            </div>
 
+/* =========================================================
+   ACCESSORY POST CARD
+========================================================= */
+
+function createPostCard(post) {
+
+    const postId = String(post.id || "").trim();
+
+    if (!/^\d+$/.test(postId)) {
+        console.error("Accessory has an invalid post ID:", post);
+        return "";
+    }
+
+    const safeId = escapeHTML(postId);
+
+    const titleText = firstValue(post.title, "Accessory");
+    const title = escapeHTML(titleText);
+
+    const description = String(post.description || "");
+
+    /* ---------------- BADGES ---------------- */
+
+    let badges = "";
+
+    if (post.is_featured === true || post.is_featured === 1) {
+
+        badges += `
+            <span class="mc-badge mc-featured">
+                FEATURED
+            </span>
+        `;
+
+    }
+
+    if (post.is_sponsored === true || post.is_sponsored === 1) {
+
+        badges += `
+            <span class="mc-badge mc-sponsored">
+                SPONSORED
+            </span>
         `;
 
     }
 
 
-    galleryHTML += `
+    /* ---------------- IMAGES ---------------- */
 
-            </div>
+    const images = getPostImages(post);
 
-        </div>
+    if (!images.length) {
+        images.push("/static/images/default.jpg");
+    }
 
+    const mainImage = escapeHTML(images[0]);
+
+    const thumbnails = images.slice(1, 3);
+
+    const remainingImages = Math.max(0, images.length - 3);
+
+    let galleryHTML = `
+        <div class="mc-gallery">
+
+            <a class="mc-main-image"
+               href="/post/${encodeURIComponent(postId)}"
+               aria-label="View ${title}">
+
+                <img src="${mainImage}"
+                     alt="${title}"
+                     loading="lazy"
+                     decoding="async"
+                     onerror="this.onerror=null;this.src='/static/images/default.jpg';">
+
+                ${
+                    images.length > 1
+                    ? `
+                        <span class="mc-photo-count">
+                            <i class="fa-regular fa-images"></i>
+                            ${images.length} photos
+                        </span>
+                    `
+                    : ""
+                }
+
+            </a>
+
+            <div class="mc-thumbnails">
     `;
 
+    thumbnails.forEach((url, index) => {
 
-    /* =========================================================
-       ACCESSORY DETAILS
-       
-       THESE MATCH THE SUBMISSION FORM FIELDS
-    ========================================================= */
+        const showMore = index === 1 && remainingImages > 0;
 
-    function firstValue(...values) {
+        galleryHTML += `
+            <a href="${escapeHTML(url)}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="mc-thumbnail ${showMore ? "mc-more-photos" : ""}">
 
-        for (
-            const value
-            of values
-        ) {
+                <img src="${escapeHTML(url)}"
+                     alt="${title} photo ${index + 2}"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='/static/images/default.jpg';">
 
-            if (
-                value !== null &&
-                value !== undefined &&
-                String(value).trim() !== ""
-            ) {
+                ${
+                    showMore
+                    ? `<span>+${remainingImages}</span>`
+                    : ""
+                }
 
-                return String(value).trim();
+            </a>
+        `;
 
-            }
+    });
 
-        }
+    if (images.length === 1) {
 
-        return "";
+        galleryHTML += `
+            <div class="mc-thumbnail mc-gallery-placeholder">
+                <i class="fa-regular fa-images"></i>
+                <span>1 photo</span>
+            </div>
+        `;
 
     }
 
+    galleryHTML += `
+            </div>
+        </div>
+    `;
+
+
+    /* ---------------- DETAILS ---------------- */
 
     function detail(label, value) {
 
-        if (!value) {
-            return "";
-        }
-
+        if (!value) return "";
 
         return `
-
             <span class="mc-detail">
 
                 <span class="mc-detail-label">
@@ -1508,230 +934,124 @@ function createPostCard(post) {
                 </strong>
 
             </span>
-
         `;
 
     }
 
-
-    const productName =
-        firstValue(
-            post.product_name
-        );
-
-
-    const accessoryType =
-        firstValue(
-            post.accessory_type
-        );
-
-
-    const accessoryBrand =
-        firstValue(
-            post.accessory_brand
-        );
-
-
-    const compatibleVehicle =
-        firstValue(
-            post.compatible_vehicle
-        );
-
-
-    const accessoryCondition =
-        firstValue(
-            post.accessory_condition
-        );
-
-
-    const location =
-        firstValue(
-            post.location,
-            post.town
-        );
-
-
     const detailsHTML = [
 
-        detail(
-            "Product",
-            productName
-        ),
-
-        detail(
-            "Type",
-            accessoryType
-        ),
-
-        detail(
-            "Brand",
-            accessoryBrand
-        ),
-
-        detail(
-            "Fits",
-            compatibleVehicle
-        ),
-
-        detail(
-            "Condition",
-            accessoryCondition
-        ),
-
-        detail(
-            "Location",
-            location
-        )
+        detail("Product", firstValue(post.product_name)),
+        detail("Type", firstValue(post.accessory_type)),
+        detail("Brand", firstValue(post.accessory_brand, post.brand)),
+        detail("Fits", firstValue(post.compatible_vehicle)),
+        detail("Condition", firstValue(post.accessory_condition)),
+        detail("Location", firstValue(post.location, post.town))
 
     ].join("");
 
 
-    /* =========================================================
-       PRICE
-    ========================================================= */
+    /* ---------------- PRICE ---------------- */
 
-    const rawPrice =
-        firstValue(
-            post.price,
-            post.selling_price,
-            post.product_price,
-            post.amount
-        );
-
+    const rawPrice = firstValue(
+        post.price,
+        post.selling_price,
+        post.product_price,
+        post.amount
+    );
 
     let priceHTML = "";
 
-
     if (rawPrice) {
 
-        const numericPrice =
-            Number(
-                rawPrice.replace(
-                    /,/g,
-                    ""
-                )
-            );
+        const numericPrice = Number(rawPrice.replace(/,/g, ""));
 
-
-        const displayPrice =
-            Number.isFinite(numericPrice)
-                ? "KSh " +
-                  numericPrice.toLocaleString(
-                      "en-KE"
-                  )
-                : rawPrice;
-
+        const displayPrice = Number.isFinite(numericPrice)
+            ? "KSh " + numericPrice.toLocaleString("en-KE")
+            : rawPrice;
 
         priceHTML = `
-
             <div class="mc-price">
-
                 ${escapeHTML(displayPrice)}
-
             </div>
-
         `;
 
     }
 
 
-    /* =========================================================
-       DESCRIPTION
-    ========================================================= */
+    /* ---------------- DESCRIPTION ---------------- */
 
     let descriptionHTML = "";
 
-
     if (description) {
 
-        const descriptionId =
-            `accessory-description-${safeId}`;
+        const descriptionId = `accessory-description-${safeId}`;
 
+        const isLong = description.length > 160;
 
-        const isLongDescription =
-            description.length > 160;
-
-
-        const shortDescription =
-            isLongDescription
-                ? description
-                    .slice(0, 160)
-                    .replace(/\s+\S*$/, "") +
-                  "..."
-                : description;
-
+        const shortDescription = isLong
+            ? description.slice(0, 160).replace(/\s+\S*$/, "") + "..."
+            : description;
 
         descriptionHTML = `
-
             <div class="mc-description">
 
-                <div
-                    id="${descriptionId}"
-                    class="mc-description-text"
-                    data-full-description="${escapeHTML(description)}"
-                >
+                <div id="${descriptionId}"
+                     class="mc-description-text">
 
                     ${escapeHTML(shortDescription)}
 
                 </div>
 
-
                 ${
-                    isLongDescription
-                        ? `
-                            <button
-                                type="button"
+                    isLong
+                    ? `
+                        <button type="button"
                                 class="mc-see-more"
                                 aria-expanded="false"
                                 aria-controls="${descriptionId}"
-                                onclick="toggleAccessoryDescription('${safeId}', this)"
-                            >
-                                See more
-                            </button>
-                        `
-                        : ""
+                                onclick="toggleAccessoryDescription('${safeId}', this)">
+
+                            See more
+
+                        </button>
+                    `
+                    : ""
                 }
 
             </div>
-
         `;
 
     }
 
 
-    // ==========================================
-    // ACCESSORY BUY NOW
-    // ==========================================
+    /* =====================================================
+       BUY NOW AND REQUEST MOTTECK
+    ===================================================== */
 
-    const buyNowUrl = isLoggedIn
-        ? checkoutUrlTemplate.replace(
-            /\/0$/,
-            `/${encodeURIComponent(postId)}`
-          )
-        : `/order-enquiry/${encodeURIComponent(postId)}`;
+    const buyNowUrl = getAccessoryCheckoutUrl(postId);
+
+    const requestMotteckUrl = getRequestMotteckUrl(postId);
+
     const actionButtons = `
 
         <div class="mc-contact-actions">
 
-            <a
-                href="${buyNowUrl}"
-                class="mc-button mc-buy-now"
-            >
+            <a href="${escapeHTML(buyNowUrl)}"
+               class="mc-button mc-buy-now"
+               data-action="buy-now"
+               data-post-id="${safeId}">
 
                 <i class="fa-solid fa-cart-shopping"></i>
-
                 Buy Now
 
             </a>
 
-
-            <a
-                href="/post/${encodeURIComponent(postId)}?request=motteck"
-                class="mc-button mc-request-motteck"
-            >
+            <a href="${escapeHTML(requestMotteckUrl)}"
+               class="mc-button mc-request-motteck"
+               data-action="request-motteck"
+               data-post-id="${safeId}">
 
                 <i class="fa-solid fa-handshake"></i>
-
                 Request MOTTECK
 
             </a>
@@ -1741,84 +1061,53 @@ function createPostCard(post) {
     `;
 
 
-    /* =========================================================
-       FINAL ACCESSORY CARD
-    ========================================================= */
+    /* ---------------- FINAL CARD ---------------- */
 
     return `
 
-        <article
-            class="post-card mc-post-card"
-            id="post-${safeId}"
-            data-post-type="accessory"
-            data-category="accessorie"
-        >
-
+        <article class="post-card mc-post-card"
+                 id="post-${safeId}"
+                 data-post-type="accessory"
+                 data-category="accessorie">
 
             ${
                 badges
-                    ? `
-                        <div class="mc-badges">
-                            ${badges}
-                        </div>
-                    `
-                    : ""
+                ? `<div class="mc-badges">${badges}</div>`
+                : ""
             }
-
 
             ${createAuthorHeader(post)}
 
-
-            <!-- CORRECT GALLERY INSERTION -->
-
             ${galleryHTML}
-
 
             <div class="post-content mc-post-content">
 
-
-                <a
-                    href="/post/${encodeURIComponent(postId)}"
-                    class="mc-title-link"
-                >
+                <a href="/post/${encodeURIComponent(postId)}"
+                   class="mc-title-link">
 
                     <h3 class="post-title mc-title">
-
                         ${title}
-
                     </h3>
 
                 </a>
 
-
                 ${
                     detailsHTML
-                        ? `
-                            <div class="mc-details">
-
-                                ${detailsHTML}
-
-                            </div>
-                        `
-                        : ""
+                    ? `<div class="mc-details">${detailsHTML}</div>`
+                    : ""
                 }
-
 
                 ${priceHTML}
 
-
-                <!-- LIKE / VIEW / SHARE -->
+                ${descriptionHTML}
 
                 <div class="post-actions mc-post-actions">
 
-
-                    <button
-                        type="button"
-                        id="like-btn-${safeId}"
-                        class="post-action-btn like-action"
-                        onclick="likePost('${safeId}')"
-                        aria-label="Like accessory"
-                    >
+                    <button type="button"
+                            id="like-btn-${safeId}"
+                            class="post-action-btn like-action"
+                            onclick="likePost('${safeId}')"
+                            aria-label="Like accessory">
 
                         <i class="fa-regular fa-heart"></i>
 
@@ -1827,7 +1116,6 @@ function createPostCard(post) {
                         </span>
 
                     </button>
-
 
                     <span class="post-action-btn views">
 
@@ -1839,126 +1127,67 @@ function createPostCard(post) {
 
                     </span>
 
-
-                    <button
-                        type="button"
-                        class="post-action-btn share-action"
-                        onclick="sharePost(
-                            '${safeId}',
-                            ${JSON.stringify(titleText)}
-                        )"
-                        aria-label="Share accessory"
-                    >
+                    <button type="button"
+                            class="post-action-btn share-action"
+                            onclick='sharePost("${safeId}", ${JSON.stringify(titleText)})'
+                            aria-label="Share accessory">
 
                         <i class="fa-solid fa-share-nodes"></i>
-
-                        <span>
-                            Share
-                        </span>
+                        <span>Share</span>
 
                     </button>
 
-
                 </div>
 
-
                 ${actionButtons}
-
 
             </div>
 
         </article>
 
     `;
+
 }
 
 
 /* =========================================================
-   FOLLOW
+   DESCRIPTION EXPANDER
 ========================================================= */
 
-async function toggleFollow(userId, button) {
+function toggleAccessoryDescription(postId, button) {
 
+    const description =
+        document.getElementById(`accessory-description-${postId}`);
 
-    if (!userId || !button) {
-        return;
-    }
+    if (!description || !button) return;
 
+    const post = motteckCategoryPosts.find(
+        item => String(item.id) === String(postId)
+    );
 
-    try {
+    if (!post) return;
 
+    const expanded = button.getAttribute("aria-expanded") === "true";
 
-        button.disabled = true;
+    if (expanded) {
 
+        const shortText = String(post.description || "")
+            .slice(0, 160)
+            .replace(/\s+\S*$/, "") + "...";
 
-        const response =
-            await fetch(
-                `/toggle-follow/${encodeURIComponent(userId)}`,
-                {
-                    method: "POST",
-                    credentials: "same-origin"
-                }
-            );
+        description.textContent = shortText;
+        button.textContent = "See more";
+        button.setAttribute("aria-expanded", "false");
 
+    } else {
 
-        const data =
-            await response.json();
-
-
-        if (data.login_required) {
-
-            window.location.href =
-                "{{ url_for('login_user') }}";
-
-            return;
-
-        }
-
-
-        if (data.success) {
-
-
-            const following =
-                data.following === true;
-
-
-            document
-                .querySelectorAll(
-                    `.follow-btn[data-user-id="${CSS.escape(String(userId))}"]`
-                )
-                .forEach(btn => {
-
-                    btn.textContent =
-                        following
-                            ? "Following"
-                            : "Follow";
-
-
-                    btn.classList.toggle(
-                        "following",
-                        following
-                    );
-
-                });
-
-        }
-
-
-    } catch (error) {
-
-        console.error(
-            "Follow error:",
-            error
-        );
-
-    } finally {
-
-        button.disabled = false;
+        description.textContent = String(post.description || "");
+        button.textContent = "See less";
+        button.setAttribute("aria-expanded", "true");
 
     }
 
 }
-
 
 
 /* =========================================================
@@ -1967,150 +1196,83 @@ async function toggleFollow(userId, button) {
 
 async function likePost(postId) {
 
+    if (!postId) return;
 
-    if (!postId) {
-        return;
-    }
+    const storageKey = `motteck_liked_${postId}`;
 
-
-    const storageKey =
-        `motteck_liked_${postId}`;
-
-
-    if (
-        localStorage.getItem(storageKey)
-    ) {
-
-        return;
-
-    }
-
-
+    if (localStorage.getItem(storageKey)) return;
 
     try {
 
+        const response = await fetch(
+            `/like/${encodeURIComponent(postId)}`,
+            {
+                method: "POST",
+                credentials: "same-origin"
+            }
+        );
 
-        const response =
-            await fetch(
-                `/like/${encodeURIComponent(postId)}`,
-                {
-                    method: "POST",
-                    credentials: "same-origin"
-                }
-            );
-
-
-        const data =
-            await response.json();
-
+        const data = await response.json();
 
         if (data.login_required) {
 
-            window.location.href =
-                "{{ url_for('login_user') }}";
-
+            window.location.href = "{{ url_for('login_user') }}";
             return;
 
         }
 
-
         if (data.success) {
 
-
-            const count =
-                document.getElementById(
-                    `like-count-${postId}`
-                );
-
+            const count = document.getElementById(
+                `like-count-${postId}`
+            );
 
             if (count) {
-
-                count.textContent =
-                    Number(
-                        data.likes ??
-                        count.textContent ??
-                        0
-                    );
-
+                count.textContent = Number(
+                    data.likes ?? count.textContent ?? 0
+                );
             }
 
-
-            const button =
-                document.getElementById(
-                    `like-btn-${postId}`
-                );
-
+            const button = document.getElementById(
+                `like-btn-${postId}`
+            );
 
             if (button) {
-
-                button.classList.add(
-                    "liked"
-                );
-
+                button.classList.add("liked");
             }
 
-
-            localStorage.setItem(
-                storageKey,
-                "1"
-            );
+            localStorage.setItem(storageKey, "1");
 
         }
 
-
     } catch (error) {
 
-        console.error(
-            "Like error:",
-            error
-        );
+        console.error("Like error:", error);
 
     }
 
 }
 
 
-
-/* =========================================================
-   INITIALIZE LIKES
-========================================================= */
-
 function initLikes() {
 
+    document.querySelectorAll(".like-action").forEach(button => {
 
-    document
-        .querySelectorAll(
-            ".like-action"
-        )
-        .forEach(button => {
+        const postId = button.id.replace("like-btn-", "");
 
+        if (localStorage.getItem(`motteck_liked_${postId}`)) {
+            button.classList.add("liked");
+        }
 
-            const postId =
-                button.id.replace(
-                    "like-btn-",
-                    ""
-                );
-
-
-            if (
-                localStorage.getItem(
-                    `motteck_liked_${postId}`
-                )
-            ) {
-
-                button.classList.add(
-                    "liked"
-                );
-
-            }
-
-        });
+    });
 
 }
+
 
 /* =========================================================
    SHARE
 ========================================================= */
+
 async function sharePost(postId, title = "MOTTECK") {
 
     if (!postId) return;
@@ -2120,10 +1282,6 @@ async function sharePost(postId, title = "MOTTECK") {
 
     const shareText =
         `${title}\n\nCheck out this post on MOTTECK.`;
-
-    // ---------------------------------------
-    // NATIVE PHONE / BROWSER SHARE
-    // ---------------------------------------
 
     if (navigator.share) {
 
@@ -2139,51 +1297,42 @@ async function sharePost(postId, title = "MOTTECK") {
 
         } catch (error) {
 
-            // User closed the share menu
-            if (error.name === "AbortError") {
-                return;
-            }
+            if (error.name === "AbortError") return;
 
         }
+
     }
 
-    // ---------------------------------------
-    // DESKTOP FALLBACK
-    // ---------------------------------------
+    showShareMenu(postUrl, title);
 
-    showShareMenu(postId, postUrl, title);
 }
 
-function showShareMenu(postId, postUrl, title) {
 
-    document
-        .querySelector(".motteck-share-overlay")
-        ?.remove();
+function showShareMenu(postUrl, title) {
 
-    const encodedUrl =
-        encodeURIComponent(postUrl);
+    document.querySelector(".motteck-share-overlay")?.remove();
 
-    const encodedText =
-        encodeURIComponent(
-            `${title || "MOTTECK"} - Check out this post on MOTTECK`
-        );
+    const encodedUrl = encodeURIComponent(postUrl);
+
+    const encodedText = encodeURIComponent(
+        `${title || "MOTTECK"} - Check out this post on MOTTECK`
+    );
 
     const overlay = document.createElement("div");
 
     overlay.className = "motteck-share-overlay";
 
     overlay.innerHTML = `
+
         <div class="motteck-share-box">
 
             <div class="motteck-share-header">
 
                 <h3>Share post</h3>
 
-                <button
-                    type="button"
-                    class="motteck-share-close"
-                    onclick="closeShareMenu()"
-                >
+                <button type="button"
+                        class="motteck-share-close"
+                        onclick="closeShareMenu()">
                     &times;
                 </button>
 
@@ -2191,48 +1340,49 @@ function showShareMenu(postId, postUrl, title) {
 
             <div class="motteck-share-options">
 
-                <a
-                    href="https://wa.me/?text=${encodedText}%20${encodedUrl}"
-                    target="_blank"
-                    rel="noopener"
-                    class="share-option"
-                >
+                <a href="https://wa.me/?text=${encodedText}%20${encodedUrl}"
+                   target="_blank"
+                   rel="noopener"
+                   class="share-option">
+
                     <i class="fa-brands fa-whatsapp"></i>
                     <span>WhatsApp</span>
+
                 </a>
 
-                <a
-                    href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}"
-                    target="_blank"
-                    rel="noopener"
-                    class="share-option"
-                >
+                <a href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}"
+                   target="_blank"
+                   rel="noopener"
+                   class="share-option">
+
                     <i class="fa-brands fa-facebook"></i>
                     <span>Facebook</span>
+
                 </a>
 
-                <a
-                    href="https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}"
-                    target="_blank"
-                    rel="noopener"
-                    class="share-option"
-                >
+                <a href="https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}"
+                   target="_blank"
+                   rel="noopener"
+                   class="share-option">
+
                     <i class="fa-brands fa-x-twitter"></i>
                     <span>X</span>
+
                 </a>
 
-                <button
-                    type="button"
-                    class="share-option"
-                    onclick="copyPostLink('${escapeHTML(postUrl)}')"
-                >
+                <button type="button"
+                        class="share-option"
+                        onclick="copyPostLink('${escapeHTML(postUrl)}')">
+
                     <i class="fa-solid fa-link"></i>
                     <span>Copy link</span>
+
                 </button>
 
             </div>
 
         </div>
+
     `;
 
     overlay.addEventListener("click", function(event) {
@@ -2244,17 +1394,16 @@ function showShareMenu(postId, postUrl, title) {
     });
 
     document.body.appendChild(overlay);
+
 }
+
 
 function closeShareMenu() {
 
-    const overlay =
-        document.querySelector(".motteck-share-overlay");
+    document.querySelector(".motteck-share-overlay")?.remove();
 
-    if (overlay) {
-        overlay.remove();
-    }
 }
+
 
 async function copyPostLink(url) {
 
@@ -2262,204 +1411,28 @@ async function copyPostLink(url) {
 
         await navigator.clipboard.writeText(url);
 
-        const button =
-            document.querySelector(
-                ".motteck-share-box .share-option:last-child span"
-            );
+        const label = document.querySelector(
+            ".motteck-share-box .share-option:last-child span"
+        );
 
-        if (button) {
-            button.textContent = "Copied!";
+        if (label) {
+            label.textContent = "Copied!";
         }
 
-        setTimeout(() => {
-            closeShareMenu();
-        }, 900);
+        setTimeout(closeShareMenu, 900);
 
     } catch (error) {
 
         console.error("Copy link error:", error);
-
         alert("Unable to copy the link.");
 
     }
-}
-/* =========================================================
-   LOAD CATEGORY POSTS
-========================================================= */
-
-async function loadCategoryPosts() {
-
-
-    const saved =
-        localStorage.getItem(
-            CACHE_KEY
-        );
-
-
-    const savedTime =
-        localStorage.getItem(
-            CACHE_TIME_KEY
-        );
-
-
-    /*
-       Show cached posts first.
-    */
-
-    if (
-        saved &&
-        savedTime
-    ) {
-
-
-        const age =
-            Date.now() -
-            parseInt(savedTime);
-
-
-        if (
-            age <
-            CACHE_MINUTES *
-            60 *
-            1000
-        ) {
-
-
-            try {
-
-                const cachedPosts = JSON.parse(saved);
-                motteckCategoryPosts = cachedPosts;
-                renderPosts(cachedPosts);
-
-            } catch (error) {
-
-                console.error(
-                    "Cache error:",
-                    error
-                );
-
-            }
-
-        }
-
-    }
-
-
-
-    /*
-       Get latest posts from database.
-    */
-
-    try {
-
-
-        const response =
-            await fetch(
-                "/get_posts",
-                {
-                    credentials:
-                        "same-origin"
-                }
-            );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                "Failed to load posts"
-            );
-
-        }
-
-
-        const data =
-            await response.json();
-
-
-        const posts =
-            Array.isArray(data)
-                ? data
-                : (
-                    data.posts ||
-                    data.data ||
-                    []
-                );
-               
-                
-        const categoryPosts =
-            posts.filter(post => {
-
-                const postCategory =
-                    String(post.category || "")
-                        .trim()
-                        .toLowerCase()
-                        .replace(/[\s-]+/g, "_");
-
-                return [
-                    "accessorie",
-                    "accessories",
-                    "accessory"
-                ].includes(postCategory);
-
-            });
-
-
-        motteckCategoryPosts = categoryPosts;
-        renderPosts(categoryPosts);
-
-
-        localStorage.setItem(
-            CACHE_KEY,
-            JSON.stringify(
-                categoryPosts
-            )
-        );
-
-
-        localStorage.setItem(
-            CACHE_TIME_KEY,
-            Date.now()
-        );
-
-
-    } catch (error) {
-
-
-        console.error(
-            "Category load error:",
-            error
-        );
-
-
-        if (
-            !postContainer.innerHTML.trim()
-        ) {
-
-            postContainer.innerHTML = `
-
-                <p style="
-                    grid-column:1/-1;
-                    text-align:center;
-                    padding:40px;
-                    color:#777;
-                ">
-
-                    Unable to load posts right now.
-
-                </p>
-
-            `;
-
-        }
-
-    }
 
 }
 
 
-
 /* =========================================================
-   FEATURED AND RECENT ACCESSORIE
+   FEATURED AND SPONSORED
 ========================================================= */
 
 function isFeaturedAccessoriePost(post) {
@@ -2491,20 +1464,10 @@ function isSponsoredAccessoriePost(post) {
 
 function renderPosts(posts, isSearch = false) {
 
-    const featuredSection =
-        document.getElementById("featured-section");
-
-    const featuredContainer =
-        document.getElementById("featured-posts");
-
     const recentSection =
         document.getElementById("recent-section");
 
-
-    if (
-        !Array.isArray(posts) ||
-        posts.length === 0
-    ) {
+    if (!Array.isArray(posts) || posts.length === 0) {
 
         featuredSection.style.display = "none";
 
@@ -2512,11 +1475,11 @@ function renderPosts(posts, isSearch = false) {
 
             <div class="no-posts">
 
-                <h3>No posts yet</h3>
+                <h3>No accessories available yet</h3>
 
                 <p>
-                    There are no published
-                    posts in the Accessorie category yet.
+                    There are no published posts in the Accessories
+                    category at the moment.
                 </p>
 
             </div>
@@ -2528,9 +1491,7 @@ function renderPosts(posts, isSearch = false) {
     }
 
 
-    /* =====================================
-       SEARCH RESULTS
-    ===================================== */
+    /* SEARCH RESULTS */
 
     if (isSearch) {
 
@@ -2547,94 +1508,66 @@ function renderPosts(posts, isSearch = false) {
     }
 
 
-    /* =====================================
-       GET FEATURED ACCESSORIE
-       MAXIMUM 4
-    ===================================== */
+    /* FEATURED POSTS */
 
-    const featuredAccessorie = posts
+    const featuredPosts = posts
         .filter(post => isFeaturedAccessoriePost(post))
         .slice(0, 4);
 
-
     const featuredIds = new Set(
-        featuredAccessorie.map(post => String(post.id))
+        featuredPosts.map(post => String(post.id))
     );
 
 
-    /* =====================================
-       DISPLAY FEATURED SECTION
-    ===================================== */
-
-    if (featuredAccessorie.length > 0) {
+    if (featuredPosts.length > 0) {
 
         featuredSection.style.display = "";
 
-        featuredContainer.innerHTML = featuredAccessorie
+        featuredContainer.innerHTML = featuredPosts
             .map(post => createPostCard(post))
             .join("");
 
     } else {
 
         featuredSection.style.display = "none";
-
         featuredContainer.innerHTML = "";
 
     }
 
 
-    /* =====================================
-       REMOVE DISPLAYED FEATURED ACCESSORIE
-       FROM RECENT ACCESSORIE
-    ===================================== */
+    /* REMAINING POSTS */
 
-    const remainingAccessorie = posts.filter(post => {
-
+    const remainingPosts = posts.filter(post => {
         return !featuredIds.has(String(post.id));
-
     });
 
 
-    /* =====================================
-       SEPARATE REGULAR AND SPONSORED
-    ===================================== */
-
-    const regularAccessorie = remainingAccessorie.filter(post => {
-
+    const regularPosts = remainingPosts.filter(post => {
         return !isSponsoredAccessoriePost(post);
-
     });
 
 
-    const sponsoredAccessorie = remainingAccessorie.filter(post => {
-
+    const sponsoredPosts = remainingPosts.filter(post => {
         return isSponsoredAccessoriePost(post);
-
     });
 
 
-    /* =====================================
-       INSERT SPONSORED AFTER EVERY
-       3 REGULAR ACCESSORIE
-    ===================================== */
+    /* INSERT SPONSORED AFTER EVERY THREE REGULAR POSTS */
 
-    const recentAccessorie = [];
+    const recentPosts = [];
 
     let sponsoredIndex = 0;
 
-    regularAccessorie.forEach((post, index) => {
+    regularPosts.forEach((post, index) => {
 
-        recentAccessorie.push(post);
-
+        recentPosts.push(post);
 
         if (
             (index + 1) % 3 === 0 &&
-            sponsoredIndex < sponsoredAccessorie.length
+            sponsoredIndex < sponsoredPosts.length
         ) {
 
-            recentAccessorie.push(
-                sponsoredAccessorie[sponsoredIndex]
-            );
+            recentPosts.push(sponsoredPosts[sponsoredIndex]);
 
             sponsoredIndex++;
 
@@ -2643,21 +1576,26 @@ function renderPosts(posts, isSearch = false) {
     });
 
 
-    /* =====================================
-       DISPLAY RECENT ACCESSORIE
-    ===================================== */
+    /* SHOW REMAINING SPONSORED POSTS */
 
-    if (recentAccessorie.length === 0) {
+    while (sponsoredIndex < sponsoredPosts.length) {
+
+        recentPosts.push(sponsoredPosts[sponsoredIndex]);
+
+        sponsoredIndex++;
+
+    }
+
+
+    if (recentPosts.length === 0) {
 
         postContainer.innerHTML = `
 
             <div class="no-posts">
 
-                <h3>No recent accessorie yet</h3>
+                <h3>No recent accessories</h3>
 
-                <p>
-                    Check back later for more accessorie listings.
-                </p>
+                <p>Check back later for more accessory listings.</p>
 
             </div>
 
@@ -2665,40 +1603,153 @@ function renderPosts(posts, isSearch = false) {
 
     } else {
 
-        postContainer.innerHTML = recentAccessorie
+        postContainer.innerHTML = recentPosts
             .map(post => createPostCard(post))
             .join("");
 
     }
 
-
-    /* =====================================
-       INITIALIZE LIKES
-    ===================================== */
-
     initLikes();
 
 }
 
+
 /* =========================================================
-   SEARCH
+   LOAD ACCESSORY POSTS
 ========================================================= */
 
-let motteckCategoryPosts = [];
+async function loadCategoryPosts() {
 
+    /* LOAD CACHE FIRST */
+
+    const saved = localStorage.getItem(CACHE_KEY);
+    const savedTime = localStorage.getItem(CACHE_TIME_KEY);
+
+    if (saved && savedTime) {
+
+        const age = Date.now() - Number(savedTime);
+
+        if (age < CACHE_MINUTES * 60 * 1000) {
+
+            try {
+
+                const cachedPosts = JSON.parse(saved);
+
+                if (Array.isArray(cachedPosts)) {
+
+                    motteckCategoryPosts = cachedPosts;
+
+                    renderPosts(cachedPosts);
+
+                }
+
+            } catch (error) {
+
+                console.error("Accessory cache error:", error);
+
+            }
+
+        }
+
+    }
+
+
+    /* LOAD LATEST POSTS */
+
+    try {
+
+        const response = await fetch(
+            "/get_posts",
+            {
+                credentials: "same-origin"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Post request failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const posts = Array.isArray(data)
+            ? data
+            : (data.posts || data.data || []);
+
+
+        /* ONLY ACCESSORY POSTS */
+
+        const accessoryPosts = posts.filter(post => {
+
+            const postCategory = String(post.category || "")
+                .trim()
+                .toLowerCase()
+                .replace(/[\s-]+/g, "_");
+
+            return [
+                "accessorie",
+                "accessory",
+                "accessories"
+            ].includes(postCategory);
+
+        });
+
+
+        motteckCategoryPosts = accessoryPosts;
+
+        renderPosts(accessoryPosts);
+
+
+        localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify(accessoryPosts)
+        );
+
+        localStorage.setItem(
+            CACHE_TIME_KEY,
+            String(Date.now())
+        );
+
+
+    } catch (error) {
+
+        console.error("Accessory loading error:", error);
+
+        if (!postContainer.innerHTML.trim()) {
+
+            postContainer.innerHTML = `
+
+                <p style="
+                    grid-column:1/-1;
+                    text-align:center;
+                    padding:40px;
+                    color:#777;
+                ">
+
+                    Unable to load accessories right now.
+
+                </p>
+
+            `;
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   ACCESSORY SEARCH
+========================================================= */
 
 function searchCategoryPosts(query) {
 
-    const q = String(query || "")
+    const searchTerm = String(query || "")
         .trim()
         .toLowerCase();
 
 
-    /* =====================================
-       RESTORE NORMAL DISPLAY
-    ===================================== */
-
-    if (!q) {
+    if (!searchTerm) {
 
         renderPosts(motteckCategoryPosts);
 
@@ -2706,10 +1757,6 @@ function searchCategoryPosts(query) {
 
     }
 
-
-    /* =====================================
-       SEARCH ACCESSORIE
-    ===================================== */
 
     const results = motteckCategoryPosts.filter(post => {
 
@@ -2721,6 +1768,7 @@ function searchCategoryPosts(query) {
             post.post_type,
             post.type,
             post.listing_type,
+            post.product_name,
             post.accessory_type,
             post.make,
             post.model,
@@ -2731,36 +1779,23 @@ function searchCategoryPosts(query) {
             post.full_name,
             post.author_name,
             post.accessory_brand,
+            post.brand,
             post.accessory_condition,
             post.compatible_vehicle
 
-
         ]
-        .filter(value =>
-            value !== null &&
-            value !== undefined
-        )
-        .map(value =>
-            String(value).toLowerCase()
-        )
+        .filter(value => value !== null && value !== undefined)
+        .map(value => String(value).toLowerCase())
         .join(" ");
 
-
-        return searchableText.includes(q);
+        return searchableText.includes(searchTerm);
 
     });
 
 
-    /* =====================================
-       NO SEARCH RESULTS
-    ===================================== */
-
     if (!results.length) {
 
-        document
-            .getElementById("featured-section")
-            .style.display = "none";
-
+        featuredSection.style.display = "none";
 
         postContainer.innerHTML = `
 
@@ -2769,7 +1804,7 @@ function searchCategoryPosts(query) {
                 <h3>No results found</h3>
 
                 <p>
-                    We couldn't find a accessorie matching
+                    We couldn't find an accessory matching
                     "${escapeHTML(query)}".
                 </p>
 
@@ -2781,15 +1816,14 @@ function searchCategoryPosts(query) {
 
     }
 
-
-    /* =====================================
-       DISPLAY SEARCH RESULTS
-    ===================================== */
-
     renderPosts(results, true);
 
 }
 
+
+/* =========================================================
+   SEARCH EVENT
+========================================================= */
 
 document
     .getElementById("accessorieSearch")
@@ -2798,23 +1832,19 @@ document
         searchCategoryPosts(this.value);
 
     });
+
+
 /* =========================================================
-   START
+   START PAGE
 ========================================================= */
 
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
+document.addEventListener("DOMContentLoaded", function() {
 
-        loadCategoryPosts();
+    loadCategoryPosts();
 
-    }
-);
-
+});
 
 </script>
 
-
 </body>
-
 </html>
