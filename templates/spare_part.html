@@ -294,7 +294,7 @@
         About
 
     </a>
-    
+
 
     <a href="{{ url_for('sell_on_motteck') }}">
 
@@ -1487,6 +1487,8 @@ function createPostCard(post) {
     // Logged-in user detection
     const isLoggedIn =
         {{ 'true' if session.get("user_logged_in") else 'false' }};
+        
+        // Destination
 
     const buyNowUrl = isLoggedIn
         ? checkoutUrlTemplate.replace(

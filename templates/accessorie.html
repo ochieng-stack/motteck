@@ -303,7 +303,7 @@
         Sell on MOTTECK
 
     </a>
-    
+
 
     <a href="{{ url_for('car') }}">
 
@@ -1699,17 +1699,14 @@ function createPostCard(post) {
     }
 
 
-    /* =========================================================
-       PURCHASE BUTTONS
-    ========================================================= */
-    // Logged-in user detection
-    const isLoggedIn =
-        {{ 'true' if session.get("user_logged_in") else 'false' }};
+    // ==========================================
+    // ACCESSORY BUY NOW
+    // ==========================================
 
     const buyNowUrl = isLoggedIn
         ? checkoutUrlTemplate.replace(
-            /0$/,
-            encodeURIComponent(postId)
+            /\/0$/,
+            `/${encodeURIComponent(postId)}`
           )
         : `/order-enquiry/${encodeURIComponent(postId)}`;
     const actionButtons = `
@@ -2604,7 +2601,7 @@ function renderPosts(posts, isSearch = false) {
 
     const regularAccessorie = remainingAccessorie.filter(post => {
 
-        return !isSponsoredAccesoriePost(post);
+        return !isSponsoredAccessoriePost(post);
 
     });
 
@@ -2636,7 +2633,7 @@ function renderPosts(posts, isSearch = false) {
         ) {
 
             recentAccessorie.push(
-                sponsoredAccessroie[sponsoredIndex]
+                sponsoredAccessorie[sponsoredIndex]
             );
 
             sponsoredIndex++;
