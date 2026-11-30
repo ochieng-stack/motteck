@@ -4287,7 +4287,8 @@ def checkout(post_id):
 
         if category not in (
             "spare_part",
-            "accessorie"
+            "accessorie",
+            "accessory"
         ):
 
             flash(
@@ -4297,8 +4298,7 @@ def checkout(post_id):
 
             return redirect(
                 url_for(
-                    "checkout",
-                    post_id=post_id
+                    "home"
                 )
             )
 
