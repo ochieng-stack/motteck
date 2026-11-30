@@ -4287,7 +4287,7 @@ def checkout(post_id):
 
         if category not in (
             "spare_part",
-            "Accessorie"
+            "accessorie"
         ):
 
             flash(
