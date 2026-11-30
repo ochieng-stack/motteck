@@ -57,9 +57,9 @@
             <div class="product-information">
 
                 <span class="product-type">
-                    {% if post.category == 'spare_part' %}
+                    {% if post.category in ['spare_part', 'spare parts', 'sparepart', 'spareparts'] %}
                         SPARE PART
-                    {% elif post.category == 'accessorie' %}
+                    {% elif post.category in ['accessorie', 'accessory', 'accessories'] %}
                         ACCESSORY
                     {% else %}
                         PRODUCT
@@ -202,7 +202,7 @@
 
 
         <!-- ACCESSORY INFORMATION -->
-        {% if post.category == 'accessorie' %}
+        {% if post.category in ['accessorie', 'accessory', 'accessories'] %}
 
         <section class="checkout-card">
 
