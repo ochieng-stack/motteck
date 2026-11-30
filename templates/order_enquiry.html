@@ -4,288 +4,566 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Order Enquiry | MOTTECK</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='order_enquiry.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
 </head>
 
 <body>
+
 <main class="enquiry-wrapper">
-<section class="enquiry-card">
 
-    {% if product_category == 'accessorie' %}
-        <a class="back-link" href="{{ url_for('accessorie') }}">
-            &larr; Back to Accessorie
-        </a>
-    {% else %}
-        <a class="back-link" href="{{ url_for('spare_part') }}">
-            &larr; Back to Spare Parts
-        </a>
-    {% endif %}
+    <section class="enquiry-card">
 
-    <div class="brand">MOTTECK</div>
-    <h1>Order Enquiry</h1>
-
-    <p class="intro">
-        Submit your order enquiry and our team will contact you
-        to confirm product availability and discuss checkout and payment.
-    </p>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="notice {{ category }}">{{ message }}</div>
-        {% endfor %}
-    {% endwith %}
-
-    <div class="product-summary">
-        <span>Product reference</span>
-        <strong>#{{ product_id }}</strong>
-        {% if product_name %}
-            <strong>{{ product_name }}</strong>
-        {% endif %}
-        <small>
-            Our team will use this reference to identify your selected product.
-        </small>
-    </div>
-
-    <form method="POST"
-          action="{{ url_for('order_enquiry', post_id=product_id) }}"
-          autocomplete="on">
-
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <input type="hidden" name="submission_token"
-               value="{{ submission_token }}">
-
-        <input type="hidden" name="product_category"
-               value="{{ product_category }}">
-
-        <!-- Honeypot -->
-        <div class="website-field" aria-hidden="true">
-            <label for="website">Website</label>
-            <input id="website" type="text" name="website"
-                   tabindex="-1" autocomplete="off">
-        </div>
+        <!-- BACK LINK -->
 
         {% if product_category == 'accessorie' %}
-
-        <!-- ACCESSORIES ORDER FORM -->
-
-        <h3>Accessory Order Details</h3>
-
-        <div class="form-grid">
-
-            <div class="form-group">
-                <label for="quantity">Quantity required *</label>
-                <input id="quantity" name="quantity" type="number"
-                       min="1" max="999" value="1" required>
-            </div>
-
-            <div class="form-group">
-                <label for="preferred_size">Preferred size</label>
-                <input id="preferred_size" name="preferred_size"
-                       type="text" maxlength="100"
-                       placeholder="e.g. 17 inches">
-            </div>
-
-            <div class="form-group">
-                <label for="preferred_colour">Preferred colour</label>
-                <input id="preferred_colour" name="preferred_colour"
-                       type="text" maxlength="80"
-                       placeholder="Your preferred colour">
-            </div>
-
-            <div class="form-group">
-                <label for="vehicle_type">Vehicle type</label>
-                <select id="vehicle_type" name="vehicle_type">
-                    <option value="">Select vehicle type</option>
-                    <option value="Car">Car</option>
-                    <option value="Motorcycle">Motorcycle</option>
-                    <option value="Truck">Truck</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="vehicle_make">Vehicle make</label>
-                <input id="vehicle_make" name="vehicle_make"
-                       type="text" maxlength="100"
-                       placeholder="e.g. Toyota">
-            </div>
-
-            <div class="form-group">
-                <label for="vehicle_model">Vehicle model</label>
-                <input id="vehicle_model" name="vehicle_model"
-                       type="text" maxlength="100"
-                       placeholder="e.g. Prado">
-            </div>
-
-        </div>
-
+            <a class="back-link" href="{{ url_for('accessorie') }}">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Accessories
+            </a>
         {% else %}
-
-
-
-        <!-- SPARE PARTS ORDER ENQUIRY -->
-
-        <h3>Spare Part Requirements</h3>
-        
-        <p class="intro">
-            Tell us which vehicle you need this spare part for.
-            Your requirements may differ from the specifications displayed
-            by the seller.
-        </p>
-
-        <div class="form-grid">
-
-        <div class="form-group">
-            <label for="vehicle_type">Vehicle type *</label>
-            <select id="vehicle_type" name="vehicle_type" required>
-                <option value="">Select vehicle type</option>
-                <option value="Car">Car</option>
-                <option value="Motorcycle">Motorcycle</option>
-                <option value="Truck">Truck</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="vehicle_make">Vehicle make *</label>
-            <input id="vehicle_make" name="vehicle_make"
-                   type="text" maxlength="100" required
-                   placeholder="e.g. Toyota, Isuzu, Honda">
-        </div>
-        
-        <div class="form-group">
-            <label for="vehicle_model">Vehicle model *</label>
-            <input id="vehicle_model" name="vehicle_model"
-                   type="text" maxlength="100" required
-                   placeholder="e.g. Prado, Hilux, Boxer">
-        </div>
-
-        <div class="form-group">
-            <label for="vehicle_year">Year of manufacture *</label>
-            <input id="vehicle_year" name="vehicle_year"
-                   type="number" min="1950" max="2026" required
-                   placeholder="e.g. 2016">
-        </div>
-
-        <div class="form-group">
-            <label for="engine_details">Engine capacity / type</label>
-            <input id="engine_details" name="engine_details"
-                   type="text" maxlength="100"
-                   placeholder="e.g. 2500cc, 2KD">
-        </div>
-
-        <div class="form-group">
-            <label for="part_number">Spare part number (Optional)</label>
-            <input id="part_number" name="part_number"
-                   type="text" maxlength="100"
-                   placeholder="Enter if you know it">
-                   <small>
-                    Don't worry if you don't know the part number.
-                   </small>
-        </div>
-
-        <div class="form-group full-width">
-            <label for="chassis_number">
-                Chassis / VIN number (Optional)
-            </label>
-            <input id="chassis_number" name="chassis_number"
-                   type="text" maxlength="100"
-                   placeholder="Enter if available">
-        </div>
-
-        <div class="form-group">
-            <label for="quantity">Quantity required *</label>
-            <input id="quantity" name="quantity"
-                   type="number" min="1" max="999"
-                   value="1" required>
-        </div>
-
-        <div class="form-group full-width">
-            <label for="message">Additional requirements</label>
-            <textarea id="message" name="message"
-                      maxlength="1000" rows="4"
-                      placeholder="Describe any specific requirements or differences from the advertised product."></textarea>
-        </div>
-
-        </div>
-
-
+            <a class="back-link" href="{{ url_for('spare_part') }}">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Spare Parts
+            </a>
         {% endif %}
 
-        <!-- CUSTOMER DETAILS -->
+        <!-- BRAND -->
 
-        <h3>Customer Contact Details</h3>
+        <div class="brand-header">
 
-        <div class="form-grid">
-
-            <div class="form-group">
-                <label for="full_name">Full name *</label>
-                <input id="full_name" name="full_name" type="text"
-                       maxlength="100" required
-                       autocomplete="name"
-                       placeholder="Your full name">
+            <div class="brand-logo">
+                <i class="fa-solid fa-car"></i>
             </div>
 
-            <div class="form-group">
-                <label for="phone">Phone number *</label>
-                <input id="phone" name="phone" type="tel"
-                       maxlength="20" required
-                       autocomplete="tel"
-                       placeholder="e.g. 07XX XXX XXX">
-            </div>
-
-            <div class="form-group">
-                <label for="email">Email address</label>
-                <input id="email" name="email" type="email"
-                       maxlength="120" autocomplete="email"
-                       placeholder="you@example.com">
-            </div>
-
-            <div class="form-group">
-                <label for="county">County *</label>
-                <input id="county" name="county" type="text"
-                       maxlength="80" required
-                       placeholder="Your county">
-            </div>
-
-            <div class="form-group full-width">
-                <label for="town">Town / Area *</label>
-                <input id="town" name="town" type="text"
-                       maxlength="100" required
-                       placeholder="Your town or area">
-            </div>
-
-            <div class="form-group full-width">
-                <label for="delivery_address">
-                    Preferred delivery location
-                </label>
-                <textarea id="delivery_address" name="delivery_address"
-                          maxlength="500" rows="3"
-                          placeholder="Where would you like the product delivered?"></textarea>
-            </div>
-
-            <div class="form-group full-width">
-                <label for="message">Additional information</label>
-                <textarea id="message" name="message"
-                          maxlength="1000" rows="3"
-                          placeholder="Any additional information about your order?"></textarea>
+            <div class="brand-text">
+                <span class="brand-name">MOTTECK</span>
+                <span class="brand-tagline">Your Automotive Network</span>
             </div>
 
         </div>
 
-        <p class="privacy-note">
-            By submitting, you agree that MOTTECK may contact you
-            about your order enquiry. This submission is not a
-            completed purchase and does not require payment.
-        </p>
+        <!-- TITLE -->
 
-        <button type="submit" class="submit-button">
-            Submit Order Enquiry
-        </button>
+        <div class="page-heading">
 
-    </form>
-</section>
+            <span class="heading-label">
+                <i class="fa-solid fa-cart-shopping"></i>
+                ORDER REQUEST
+            </span>
+
+            <h1>Order Enquiry</h1>
+
+            <p>
+                Tell us what you need. Submit your enquiry and our team
+                will contact you to help you proceed with your order.
+            </p>
+
+        </div>
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="notice {{ category }}">
+                    <i class="fa-solid fa-circle-info"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- PRODUCT SUMMARY -->
+
+        <div class="product-summary">
+
+            <div class="product-summary-icon">
+                <i class="fa-solid fa-box"></i>
+            </div>
+
+            <div class="product-summary-content">
+
+                <span class="summary-label">SELECTED PRODUCT</span>
+
+                <h3>
+                    {% if product_name %}
+                        {{ product_name }}
+                    {% else %}
+                        Product reference #{{ product_id }}
+                    {% endif %}
+                </h3>
+
+                <span class="product-reference">
+                    Reference: #{{ product_id }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- FORM -->
+
+        <form method="POST"
+              action="{{ url_for('order_enquiry', post_id=product_id) }}"
+              autocomplete="on">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="submission_token"
+                   value="{{ submission_token }}">
+
+            <input type="hidden" name="product_category"
+                   value="{{ product_category }}">
+
+            <!-- HONEYPOT -->
+
+            <div class="website-field" aria-hidden="true">
+                <label for="website">Website</label>
+                <input id="website" type="text" name="website"
+                       tabindex="-1" autocomplete="off">
+            </div>
+
+            <!-- =========================================
+                 ACCESSORIES
+            ========================================== -->
+
+            {% if product_category == 'accessorie' %}
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+
+                        <div class="section-icon">
+                            <i class="fa-solid fa-box-open"></i>
+                        </div>
+
+                        <div>
+                            <h2>Accessory Requirements</h2>
+                            <p>Specify the accessory you would like to order.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="quantity">
+                                Quantity required <span class="required">*</span>
+                            </label>
+
+                            <input id="quantity" name="quantity"
+                                   type="number" min="1" max="999"
+                                   value="1" required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="preferred_size">
+                                Preferred size
+                            </label>
+
+                            <input id="preferred_size"
+                                   name="preferred_size"
+                                   type="text" maxlength="100"
+                                   placeholder="e.g. 17 inches">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="preferred_colour">
+                                Preferred colour
+                            </label>
+
+                            <input id="preferred_colour"
+                                   name="preferred_colour"
+                                   type="text" maxlength="80"
+                                   placeholder="e.g. Black, Silver">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="vehicle_type">
+                                Vehicle type
+                            </label>
+
+                            <select id="vehicle_type" name="vehicle_type">
+
+                                <option value="">Select vehicle type</option>
+                                <option value="Car">Car</option>
+                                <option value="Motorcycle">Motorcycle</option>
+                                <option value="Truck">Truck</option>
+                                <option value="Bus">Bus</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="vehicle_make">
+                                Vehicle make
+                            </label>
+
+                            <input id="vehicle_make"
+                                   name="vehicle_make"
+                                   type="text" maxlength="100"
+                                   placeholder="e.g. Toyota">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="vehicle_model">
+                                Vehicle model
+                            </label>
+
+                            <input id="vehicle_model"
+                                   name="vehicle_model"
+                                   type="text" maxlength="100"
+                                   placeholder="e.g. Prado">
+
+                        </div>
+
+                        <div class="form-group full-width">
+
+                            <label for="accessory_message">
+                                Additional accessory requirements
+                            </label>
+
+                            <textarea id="accessory_message"
+                                      name="message"
+                                      maxlength="1000"
+                                      rows="4"
+                                      placeholder="Any specific specifications or requirements?"></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <!-- =========================================
+                     SPARE PARTS
+                ========================================== -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+
+                        <div class="section-icon">
+                            <i class="fa-solid fa-gears"></i>
+                        </div>
+
+                        <div>
+                            <h2>Spare Part Requirements</h2>
+                            <p>
+                                Provide your vehicle details to help us
+                                identify the correct spare part.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="vehicle_type">
+                                Vehicle type <span class="required">*</span>
+                            </label>
+
+                            <select id="vehicle_type"
+                                    name="vehicle_type" required>
+
+                                <option value="">Select vehicle type</option>
+                                <option value="Car">Car</option>
+                                <option value="Motorcycle">Motorcycle</option>
+                                <option value="Truck">Truck</option>
+                                <option value="Bus">Bus</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="vehicle_make">
+                                Vehicle make <span class="required">*</span>
+                            </label>
+
+                            <input id="vehicle_make"
+                                   name="vehicle_make"
+                                   type="text" maxlength="100"
+                                   required
+                                   placeholder="e.g. Toyota, Isuzu, Honda">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="vehicle_model">
+                                Vehicle model <span class="required">*</span>
+                            </label>
+
+                            <input id="vehicle_model"
+                                   name="vehicle_model"
+                                   type="text" maxlength="100"
+                                   required
+                                   placeholder="e.g. Prado, Hilux, Boxer">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="vehicle_year">
+                                Year of manufacture <span class="required">*</span>
+                            </label>
+
+                            <input id="vehicle_year"
+                                   name="vehicle_year"
+                                   type="number"
+                                   min="1950" max="2026"
+                                   required
+                                   placeholder="e.g. 2016">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="engine_details">
+                                Engine capacity / type
+                            </label>
+
+                            <input id="engine_details"
+                                   name="engine_details"
+                                   type="text" maxlength="100"
+                                   placeholder="e.g. 2500cc, 2KD">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="part_number">
+                                Part number
+                            </label>
+
+                            <input id="part_number"
+                                   name="part_number"
+                                   type="text" maxlength="100"
+                                   placeholder="Enter if you know it">
+
+                            <small>
+                                Optional — you can submit without a part number.
+                            </small>
+
+                        </div>
+
+                        <div class="form-group full-width">
+
+                            <label for="chassis_number">
+                                Chassis / VIN number
+                            </label>
+
+                            <input id="chassis_number"
+                                   name="chassis_number"
+                                   type="text" maxlength="100"
+                                   placeholder="Enter if available">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="quantity">
+                                Quantity required <span class="required">*</span>
+                            </label>
+
+                            <input id="quantity"
+                                   name="quantity"
+                                   type="number"
+                                   min="1" max="999"
+                                   value="1" required>
+
+                        </div>
+
+                        <div class="form-group full-width">
+
+                            <label for="part_message">
+                                Additional requirements
+                            </label>
+
+                            <textarea id="part_message"
+                                      name="message"
+                                      maxlength="1000"
+                                      rows="4"
+                                      placeholder="Describe any specific requirements."></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            <!-- =========================================
+                 CUSTOMER DETAILS
+            ========================================== -->
+
+            <div class="form-section">
+
+                <div class="section-heading">
+
+                    <div class="section-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div>
+                        <h2>Your Contact Details</h2>
+                        <p>How can MOTTECK reach you?</p>
+                    </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="full_name">
+                            Full name <span class="required">*</span>
+                        </label>
+
+                        <input id="full_name"
+                               name="full_name"
+                               type="text" maxlength="100"
+                               required autocomplete="name"
+                               placeholder="Your full name">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="phone">
+                            Phone number <span class="required">*</span>
+                        </label>
+
+                        <input id="phone"
+                               name="phone"
+                               type="tel" maxlength="20"
+                               required autocomplete="tel"
+                               placeholder="e.g. 07XX XXX XXX">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Email address
+                        </label>
+
+                        <input id="email"
+                               name="email"
+                               type="email" maxlength="120"
+                               autocomplete="email"
+                               placeholder="you@example.com">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="county">
+                            County <span class="required">*</span>
+                        </label>
+
+                        <input id="county"
+                               name="county"
+                               type="text" maxlength="80"
+                               required
+                               placeholder="Your county">
+
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="town">
+                            Town / Area <span class="required">*</span>
+                        </label>
+
+                        <input id="town"
+                               name="town"
+                               type="text" maxlength="100"
+                               required
+                               placeholder="Your town or area">
+
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="delivery_address">
+                            Preferred delivery location
+                        </label>
+
+                        <textarea id="delivery_address"
+                                  name="delivery_address"
+                                  maxlength="500"
+                                  rows="3"
+                                  placeholder="Where would you prefer the product delivered?"></textarea>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- PRIVACY -->
+
+            <div class="privacy-box">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+                <p>
+                    By submitting this enquiry, you agree that MOTTECK
+                    may contact you regarding your order. This enquiry
+                    is not a completed purchase and does not require payment.
+                </p>
+
+            </div>
+
+            <!-- SUBMIT -->
+
+            <button type="submit" class="submit-button">
+
+                <span>Submit Order Enquiry</span>
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </button>
+
+        </form>
+
+        <!-- FOOTER -->
+
+        <footer class="enquiry-footer">
+
+            <span>MOTTECK Network</span>
+
+            <p>Connecting you to automotive solutions.</p>
+
+        </footer>
+
+    </section>
+
 </main>
+
 </body>
 </html>
