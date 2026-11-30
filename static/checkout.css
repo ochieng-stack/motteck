@@ -1,3 +1,9 @@
+
+/* =========================================
+   MOTTECK - PROFESSIONAL CHECKOUT DESIGN
+   Brand colours: Blue | White | Navy
+========================================= */
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -6,14 +12,18 @@
 
 body {
     font-family: Arial, Helvetica, sans-serif;
-    background: #0b0b0b;
-    color: #f5f5f5;
-    line-height: 1.5;
+    background: #f3f6fa;
+    color: #202c3b;
+    line-height: 1.6;
 }
 
+/* =========================================
+   HEADER
+========================================= */
+
 .checkout-header {
-    background: #111;
-    border-bottom: 1px solid #292929;
+    background: #ffffff;
+    border-bottom: 1px solid #e5eaf0;
     padding: 18px 7%;
     display: flex;
     justify-content: space-between;
@@ -21,6 +31,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 50;
+    box-shadow: 0 2px 12px rgba(20, 45, 75, 0.04);
 }
 
 .header-left {
@@ -30,12 +41,14 @@ body {
 }
 
 .header-left h1 {
-    font-size: 22px;
-    letter-spacing: 1px;
+    font-size: 23px;
+    letter-spacing: 1.5px;
+    color: #123b63;
+    font-weight: 800;
 }
 
 .header-left span {
-    color: #999;
+    color: #7b8795;
     font-size: 12px;
 }
 
@@ -43,35 +56,48 @@ body {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: #1c1c1c;
-    color: white;
+    background: #edf4fb;
+    color: #1769aa;
     display: flex;
     justify-content: center;
     align-items: center;
     text-decoration: none;
-    border: 1px solid #333;
+    border: 1px solid #dce9f5;
+    transition: 0.2s ease;
 }
 
 .back-button:hover {
-    background: #292929;
+    background: #1769aa;
+    color: #ffffff;
+    border-color: #1769aa;
 }
 
 .secure-label {
-    color: #79d98c;
+    color: #1769aa;
     font-size: 14px;
+    font-weight: 600;
 }
+
+/* =========================================
+   MAIN CONTAINER
+========================================= */
 
 .checkout-container {
     width: min(1000px, 92%);
     margin: 35px auto 70px;
 }
 
+/* =========================================
+   CHECKOUT CARDS
+========================================= */
+
 .checkout-card {
-    background: #121212;
-    border: 1px solid #292929;
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
     border-radius: 14px;
-    padding: 25px;
+    padding: 26px;
     margin-bottom: 20px;
+    box-shadow: 0 4px 18px rgba(25, 55, 85, 0.045);
 }
 
 .section-title {
@@ -82,19 +108,26 @@ body {
 }
 
 .section-title i {
-    color: #aaa;
+    color: #1769aa;
     font-size: 18px;
+    width: 22px;
 }
 
 .section-title h2 {
     font-size: 19px;
+    color: #202c3b;
+    font-weight: 700;
 }
 
 .section-description {
-    color: #999;
+    color: #738195;
     font-size: 14px;
     margin-bottom: 22px;
 }
+
+/* =========================================
+   PRODUCT SUMMARY
+========================================= */
 
 .product-box {
     display: flex;
@@ -107,7 +140,8 @@ body {
     height: 100px;
     object-fit: cover;
     border-radius: 10px;
-    background: #1b1b1b;
+    background: #edf1f5;
+    border: 1px solid #e5eaf0;
 }
 
 .product-information {
@@ -115,26 +149,36 @@ body {
 }
 
 .product-type {
-    color: #888;
-    font-size: 11px;
+    display: inline-block;
+    color: #1769aa;
+    background: #edf5fc;
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 10px;
     font-weight: bold;
     letter-spacing: 1px;
 }
 
 .product-information h3 {
-    margin: 5px 0;
+    margin: 7px 0;
     font-size: 19px;
+    color: #202c3b;
 }
 
 .product-information p {
-    color: #999;
+    color: #738195;
     font-size: 13px;
     margin-bottom: 8px;
 }
 
 .product-information strong {
-    font-size: 18px;
+    font-size: 19px;
+    color: #1769aa;
 }
+
+/* =========================================
+   QUANTITY
+========================================= */
 
 .quantity-area {
     display: flex;
@@ -143,12 +187,18 @@ body {
 }
 
 .quantity-area label {
-    color: #bbb;
+    color: #526174;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .quantity-area input {
     width: 110px;
 }
+
+/* =========================================
+   FORM GRID
+========================================= */
 
 .form-grid {
     display: grid;
@@ -168,20 +218,28 @@ body {
 
 .form-group label {
     font-size: 13px;
-    color: #bdbdbd;
+    color: #344458;
+    font-weight: 600;
 }
 
 .form-group input,
 .form-group textarea,
 .quantity-area input {
     width: 100%;
-    background: #0b0b0b;
-    border: 1px solid #333;
+    background: #ffffff;
+    border: 1px solid #dce3eb;
     border-radius: 8px;
-    color: white;
+    color: #202c3b;
     padding: 13px;
     outline: none;
     font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder,
+.quantity-area input::placeholder {
+    color: #a0acba;
 }
 
 .form-group textarea {
@@ -191,14 +249,19 @@ body {
 .form-group input:focus,
 .form-group textarea:focus,
 .quantity-area input:focus {
-    border-color: #666;
+    border-color: #1769aa;
+    box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.10);
 }
+
+/* =========================================
+   PAYMENT PROTECTION
+========================================= */
 
 .payment-notice {
     display: flex;
     gap: 15px;
-    background: #171717;
-    border: 1px solid #303030;
+    background: #edf5fc;
+    border: 1px solid #d6e7f6;
     border-radius: 10px;
     padding: 18px;
     margin-bottom: 20px;
@@ -206,17 +269,18 @@ body {
 
 .payment-notice > i {
     font-size: 22px;
-    color: #7bd98a;
+    color: #1769aa;
     margin-top: 3px;
 }
 
 .payment-notice strong {
     display: block;
     margin-bottom: 5px;
+    color: #174d75;
 }
 
 .payment-notice p {
-    color: #aaa;
+    color: #5c7187;
     font-size: 13px;
 }
 
@@ -224,19 +288,35 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: #181818;
-    border: 1px solid #333;
+    background: #ffffff;
+    border: 1px solid #dce3eb;
     padding: 13px 18px;
     border-radius: 8px;
     cursor: pointer;
+    color: #344458;
+    transition: 0.2s ease;
+}
+
+.payment-method label:hover {
+    border-color: #1769aa;
+    background: #f6faff;
+}
+
+.payment-method input {
+    accent-color: #1769aa;
 }
 
 .payment-method i {
-    color: #7bd98a;
+    color: #1769aa;
 }
 
+/* =========================================
+   ORDER TOTAL
+========================================= */
+
 .order-total {
-    background: #151515;
+    background: #ffffff;
+    border: 1px solid #dce5ef;
 }
 
 .total-row,
@@ -248,23 +328,35 @@ body {
 }
 
 .total-row span {
-    color: #999;
+    color: #738195;
+    font-size: 14px;
+}
+
+.total-row strong {
+    color: #344458;
+    font-size: 14px;
 }
 
 .total-divider {
     height: 1px;
-    background: #303030;
+    background: #e5eaf0;
     margin: 18px 0;
 }
 
 .grand-total span {
     font-size: 18px;
     font-weight: bold;
+    color: #202c3b;
 }
 
 .grand-total strong {
     font-size: 23px;
+    color: #1769aa;
 }
+
+/* =========================================
+   CHECKOUT ACTIONS
+========================================= */
 
 .checkout-actions {
     display: flex;
@@ -274,34 +366,53 @@ body {
 }
 
 .back-shopping {
-    color: #aaa;
+    color: #65758a;
     text-decoration: none;
     padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
 }
 
 .back-shopping:hover {
-    color: white;
+    color: #1769aa;
 }
 
 .pay-button {
     border: none;
     border-radius: 9px;
-    background: #f2f2f2;
-    color: #080808;
-    padding: 15px 25px;
+    background: #1769aa;
+    color: #ffffff;
+    padding: 15px 27px;
     font-weight: bold;
     cursor: pointer;
     font-size: 14px;
+    transition: 0.2s ease;
+    box-shadow: 0 4px 12px rgba(23, 105, 170, 0.18);
 }
 
 .pay-button:hover {
-    background: #d7d7d7;
+    background: #105486;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(23, 105, 170, 0.22);
 }
+
+.pay-button:active {
+    transform: translateY(0);
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
 
 @media (max-width: 700px) {
 
     .checkout-header {
         padding: 15px 4%;
+    }
+
+    .header-left h1 {
+        font-size: 20px;
     }
 
     .secure-label {
@@ -315,6 +426,7 @@ body {
 
     .checkout-card {
         padding: 18px;
+        border-radius: 11px;
     }
 
     .form-grid {
@@ -327,11 +439,20 @@ body {
 
     .product-box {
         align-items: flex-start;
+        gap: 13px;
     }
 
     .product-box img {
         width: 95px;
         height: 80px;
+    }
+
+    .product-information h3 {
+        font-size: 16px;
+    }
+
+    .product-information strong {
+        font-size: 17px;
     }
 
     .checkout-actions {
@@ -345,5 +466,33 @@ body {
 
     .back-shopping {
         text-align: center;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
+
+@media (max-width: 380px) {
+
+    .product-box img {
+        width: 80px;
+        height: 75px;
+    }
+
+    .product-information h3 {
+        font-size: 14px;
+    }
+
+    .product-information strong {
+        font-size: 16px;
+    }
+
+    .checkout-card {
+        padding: 15px;
+    }
+
+    .section-title h2 {
+        font-size: 17px;
     }
 }
