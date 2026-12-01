@@ -4678,17 +4678,33 @@ def checkout(post_id):
         # ONLY SPARE PART / ACCESSORY
         # =========================================
 
-        category = (
+        category_raw = (
             post.get("category")
             or ""
-        ).strip()
+        ).strip().lower()
 
-        if category not in (
-            "spare_part",
+        if category_raw not in (
             "accessorie",
-            "accessory"
+            "accessory",
+            "accessories"
         ):
+             category = "accessorie"
 
+        elif category_raw in (
+            "spare_part",
+            "spare parts",
+            "sparepart",
+            "spareparts"
+        ):
+            
+            category = "spare_part"
+
+        else:
+            category = category_raw
+
+        if category not in ("spare_part", "accessorie"):
+            print("CHECKOUT REJECTED CATEGORY:", repr(post.get("category")))
+            
             flash(
                 "This product is not available through Buy Now.",
                 "error"
