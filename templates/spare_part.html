@@ -1391,13 +1391,21 @@ function createPostCard(post) {
         ` : ""}
     ` : "";
 
+
     /* -----------------------------------------------------
        PHOTO GALLERY
-       Up to 3 photos, with +N for additional photos.
+       Photo counter displayed at bottom-left of image.
     ----------------------------------------------------- */
 
     const visibleImages = images.slice(0, 3);
     const remainingImages = Math.max(0, images.length - 3);
+
+    const photoCountHTML = images.length > 0 ? `
+        <span class="mc-photo-total">
+            <i class="fa-regular fa-images"></i>
+            ${images.length} photo${images.length === 1 ? "" : "s"}
+        </span>
+    ` : "";
 
     let galleryHTML = "";
 
@@ -1408,6 +1416,7 @@ function createPostCard(post) {
                 href="/post/${encodeURIComponent(postId)}"
                 class="mc-part-single-image"
             >
+
                 <img
                     src="${escapeHTML(mainImage)}"
                     alt="${title}"
@@ -1415,6 +1424,9 @@ function createPostCard(post) {
                     decoding="async"
                     onerror="this.onerror=null;this.src='${fallbackImage}';"
                 >
+
+                ${photoCountHTML}
+
             </a>
         `;
 
@@ -1427,6 +1439,7 @@ function createPostCard(post) {
                     href="/post/${encodeURIComponent(postId)}"
                     class="mc-part-gallery-main"
                 >
+
                     <img
                         src="${escapeHTML(visibleImages[0])}"
                         alt="${title}"
@@ -1434,6 +1447,9 @@ function createPostCard(post) {
                         decoding="async"
                         onerror="this.onerror=null;this.src='${fallbackImage}';"
                     >
+
+                    ${photoCountHTML}
+
                 </a>
 
                 <div class="mc-part-gallery-side">
@@ -1447,6 +1463,7 @@ function createPostCard(post) {
                                 href="/post/${encodeURIComponent(postId)}"
                                 class="mc-part-gallery-thumb"
                             >
+
                                 <img
                                     src="${escapeHTML(image)}"
                                     alt="${title} photo ${index + 2}"
@@ -1460,6 +1477,7 @@ function createPostCard(post) {
                                         +${remainingImages}
                                     </span>
                                 ` : ""}
+
                             </a>
                         `;
 
@@ -1471,13 +1489,6 @@ function createPostCard(post) {
         `;
     }
 
-    /* Total photo count — matching the Cars page */
-    const photoCountHTML = `
-        <span class="mc-photo-total">
-            <i class="fa-regular fa-images"></i>
-            ${images.length} photo${images.length === 1 ? "" : "s"}
-        </span>
-    `;
 
     /* -----------------------------------------------------
        BUY NOW + REQUEST MOTTECK
