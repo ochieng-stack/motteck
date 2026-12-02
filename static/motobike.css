@@ -739,19 +739,6 @@ body{
 ========================================================= */
 
 
-/* SPONSORED BADGE */
-
-.badge.sponsored{
-    display:inline-block;
-    align-self:flex-start;
-    margin:10px 12px 0;
-    padding:5px 10px;
-    border-radius:20px;
-    background:#2e7d32;
-    color:#ffffff;
-    font-size:12px;
-    font-weight:600;
-}
 
 
 /* AUTHOR HEADER */
@@ -931,7 +918,6 @@ body{
     color:#555555;
 }
 
-
 /* =========================================
    CONTACT / REQUEST BUTTONS
    ========================================= */
@@ -1003,6 +989,7 @@ body{
         font-size: 12px;
     }
 }
+
 
 /* READ MORE */
 
@@ -1081,14 +1068,6 @@ body{
         font-size:12px;
     }
 
-    .home-comment-input{
-        font-size:13px;
-    }
-
-    .home-comment-submit{
-        font-size:12px;
-    }
-
 }
 /* =========================================================
    ACTUAL USER PROFILE PICTURE
@@ -1152,749 +1131,206 @@ body{
     }
 
 }
+/* =========================================
+   MOTTECK SHARE MENU
+========================================= */
 
-/* =========================================================
-   MOTTECK MOTORBIKE LISTING CARD UPGRADES
-========================================================= */
-
-.mc-bike-card {
-    position: relative;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 14px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-}
-
-.mc-bike-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    padding: 12px 14px 0;
-}
-
-.mc-bike-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-}
-
-.mc-bike-sponsored {
-    background: #171717;
-    color: #fff;
-}
-
-.mc-bike-featured {
-    background: #f3c969;
-    color: #171717;
-}
-
-/* Main photo */
-
-.mc-bike-main-image-link {
-    display: block;
-    overflow: hidden;
-}
-
-.mc-bike-main-image {
-    display: block;
-    width: 100%;
-    height: 260px;
-    object-fit: cover;
-    background: #f2f2f2;
-}
-
-/* Multiple uploaded photos */
-
-.mc-bike-gallery {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: 5px;
-    height: 260px;
-    overflow: hidden;
-    background: #eee;
-}
-
-.mc-bike-gallery-main,
-.mc-bike-gallery-thumb {
-    position: relative;
-    display: block;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-}
-
-.mc-bike-gallery-main img,
-.mc-bike-gallery-thumb img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    transition: transform 0.25s ease;
-}
-
-.mc-bike-gallery-main:hover img,
-.mc-bike-gallery-thumb:hover img {
-    transform: scale(1.035);
-}
-
-.mc-bike-gallery-side {
-    display: grid;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-    min-height: 0;
-}
-
-.mc-bike-more-photos {
-    position: absolute;
+.motteck-share-overlay {
+    position: fixed;
     inset: 0;
+    background: rgba(0, 0, 0, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.62);
-    color: #fff;
-    font-size: 25px;
-    font-weight: 800;
+    padding: 20px;
+    z-index: 99999;
 }
 
-/* Card content */
-
-.mc-bike-content {
-    padding: 15px;
-}
-
-.mc-bike-title-link {
-    color: inherit;
-    text-decoration: none;
-}
-
-.mc-bike-title {
-    margin: 0 0 12px;
-    color: #151515;
-    font-size: 19px;
-    font-weight: 800;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-}
-
-/* Vehicle information */
-
-.mc-bike-details {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-    padding: 12px 0;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
-}
-
-.mc-bike-detail {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-
-.mc-bike-detail-label {
-    color: #777;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.35px;
-}
-
-.mc-bike-detail strong {
-    color: #292929;
-    font-size: 13px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-/* Price */
-
-.mc-bike-price {
-    margin: 14px 0;
-    color: #080808;
-    font-size: 23px;
-    line-height: 1.25;
-    font-weight: 900;
-    overflow-wrap: anywhere;
-}
-
-/* Description toggle */
-
-.mc-bike-description-wrap {
-    margin: 10px 0 4px;
-    color: #555;
-    font-size: 14px;
-    line-height: 1.65;
-    overflow-wrap: anywhere;
-}
-
-.mc-bike-description-wrap.mc-bike-description-collapsed
-.mc-bike-description-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.mc-bike-see-more {
-    display: inline-block;
-    margin: 3px 0 12px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: #111;
-    font-size: 13px;
-    font-weight: 800;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-/* Likes, views and share */
-
-.mc-bike-post-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 13px;
-    padding: 10px 0;
-    border-top: 1px solid #eee;
-}
-
-.mc-bike-post-actions .post-action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 0;
-    border: 0;
-    background: transparent;
-    color: #555;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.mc-bike-post-actions .like-action.liked {
-    color: #d7193f;
-}
-
-.mc-bike-read-more {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    margin: 8px 0 12px;
-    padding: 11px 14px;
-    border: 1px solid #222;
-    border-radius: 7px;
-    color: #171717;
+.motteck-share-box {
+    width: min(420px, 100%);
     background: #fff;
-    font-weight: 800;
-    text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    animation: motteckShareOpen 0.18s ease-out;
 }
 
-.mc-bike-read-more:hover {
-    background: #171717;
-    color: #fff;
+@keyframes motteckShareOpen {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
-/* Contact Seller / Contact Business + Request MOTTECK */
+.motteck-share-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
 
-.mc-bike-sale-actions {
+.motteck-share-header h3 {
+    margin: 0;
+    color: #111;
+    font-size: 18px;
+}
+
+.motteck-share-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #f1f1f1;
+    color: #333;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.motteck-share-close:hover {
+    background: #e5e5e5;
+}
+
+.motteck-share-options {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 9px;
-    margin-top: 10px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
 }
 
-.mc-bike-action {
+.share-option {
+    min-height: 58px;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    background: #fff;
+    color: #222;
+    text-decoration: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 43px;
-    padding: 10px 12px;
-    border: 1px solid #171717;
-    border-radius: 7px;
-    background: #171717;
-    color: #fff;
-    text-align: center;
+    gap: 9px;
     font-size: 13px;
-    font-weight: 800;
-    text-decoration: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
 }
 
-.mc-bike-action:hover {
-    opacity: 0.88;
-    transform: translateY(-1px);
+.share-option:hover {
+    background: #f6f6f6;
+    border-color: #ccc;
 }
 
-.mc-bike-request {
-    border-color: #1746a2;
-    background: #1746a2;
-    color: #fff;
-}
-
-/* Mobile */
-
-@media (max-width: 600px) {
-
-    .mc-bike-main-image,
-    .mc-bike-gallery {
-        height: 220px;
-    }
-
-    .mc-bike-content {
-        padding: 12px;
-    }
-
-    .mc-bike-title {
-        font-size: 17px;
-    }
-
-    .mc-bike-price {
-        font-size: 21px;
-    }
-
-    .mc-bike-details {
-        gap: 10px 8px;
-    }
-
-    .mc-bike-gallery {
-        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    }
+.share-option i {
+    font-size: 20px;
 }
 
 /* =========================================================
-   MOTTECK BIKE CATEGORY
-   Match Cars card proportions on desktop and mobile
-   Keep Contact Seller + Request MOTTECK side by side
-   ========================================================= */
-
-/* DESKTOP: FOUR CARDS PER ROW */
-@media (min-width: 1101px) {
-    .post-container {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        align-items: start;
-        gap: 14px;
-        padding: 20px;
-        width: 100%;
-        box-sizing: border-box;
-    }
-}
-
-/* TABLET / SMALL DESKTOP: THREE CARDS PER ROW */
-@media (min-width: 769px) and (max-width: 1100px) {
-    .post-container {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        align-items: start;
-        gap: 12px;
-        padding: 12px;
-    }
-}
-
-/* COMPACT BIKE CARD */
-.mc-bike-card {
-    min-width: 0;
-    width: 100%;
-    max-width: 100%;
-    height: fit-content;
-    align-self: start;
-    border-radius: 12px;
-    box-sizing: border-box;
-}
-
-/* COMPACT IMAGE GALLERY */
-.mc-bike-gallery {
-    height: 155px;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: 4px;
-}
-
-.mc-bike-main-image {
-    height: 155px;
-}
-
-.mc-bike-gallery-side {
-    gap: 4px;
-}
-
-.mc-bike-badges {
-    gap: 5px;
-    padding: 8px 10px 0;
-}
-
-.mc-bike-badge {
-    padding: 4px 6px;
-    font-size: 9px;
-}
-
-/* AUTHOR HEADER */
-.mc-bike-card .post-author-header {
-    padding: 9px 10px 8px;
-    gap: 6px;
-}
-
-.mc-bike-card .post-author-avatar-link,
-.mc-bike-card .post-author-avatar {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px;
-    min-height: 34px;
-}
-
-.mc-bike-card .post-author-name {
-    font-size: 12px;
-}
-
-.mc-bike-card .post-author-category {
-    font-size: 10px;
-}
-
-.mc-bike-card .post-author-time {
-    font-size: 9px;
-}
-
-.mc-bike-card .follow-btn {
-    padding: 5px 8px;
-    font-size: 10px;
-}
-
-/* CARD CONTENT */
-.mc-bike-content {
-    padding: 9px 10px 10px;
-}
-
-.mc-bike-title {
-    margin-bottom: 7px;
-    font-size: 14px;
-    line-height: 1.35;
-}
-
-.mc-bike-details {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-    padding: 8px 0;
-    margin-bottom: 7px;
-}
-
-.mc-bike-detail-label {
-    font-size: 9px;
-}
-
-.mc-bike-detail strong {
-    font-size: 10px;
-}
-
-.mc-bike-price {
-    margin: 8px 0;
-    font-size: 18px;
-    line-height: 1.3;
-}
-
-.mc-bike-description-wrap {
-    margin: 7px 0 3px;
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.mc-bike-see-more {
-    margin: 3px 0 7px;
-    font-size: 11px;
-}
-
-/* LIKE / VIEW / SHARE */
-.mc-bike-post-actions {
-    gap: 8px;
-    margin-top: 7px;
-    padding: 7px 0;
-}
-
-.mc-bike-post-actions .post-action-btn {
-    gap: 4px;
-    font-size: 11px;
-}
-
-.mc-bike-read-more {
-    margin: 7px 0 8px;
-    padding: 8px 6px;
-    font-size: 11px;
-}
-
-/* CONTACT + REQUEST: SIDE BY SIDE */
-.mc-bike-sale-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 8px;
-}
-
-.mc-bike-action {
-    min-width: 0;
-    min-height: 36px;
-    padding: 7px 4px;
-    gap: 4px;
-    border-radius: 6px;
-    font-size: 10px;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-    white-space: normal;
-}
-
-/* TABLET SIZING */
-@media (min-width: 769px) and (max-width: 1100px) {
-    .mc-bike-gallery,
-    .mc-bike-main-image {
-        height: 145px;
-    }
-
-    .mc-bike-content {
-        padding: 8px;
-    }
-
-    .mc-bike-title {
-        font-size: 13px;
-    }
-
-    .mc-bike-price {
-        font-size: 17px;
-    }
-
-    .mc-bike-action {
-        font-size: 10px;
-        padding: 7px 3px;
-    }
-}
-
-/* MOBILE: ONE CARD PER ROW, SAME COMPACT STYLE */
-@media (max-width: 768px) {
-    .post-container {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-        padding: 10px 12px 20px;
-    }
-
-    .mc-bike-card {
-        width: 100%;
-        max-width: 100%;
-    }
-
-    .mc-bike-gallery,
-    .mc-bike-main-image {
-        height: 180px;
-    }
-
-    .mc-bike-gallery {
-        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    }
-
-    .mc-bike-content {
-        padding: 10px 12px 12px;
-    }
-
-    .mc-bike-title {
-        font-size: 16px;
-    }
-
-    .mc-bike-details {
-        gap: 6px 8px;
-    }
-
-    .mc-bike-detail-label {
-        font-size: 10px;
-    }
-
-    .mc-bike-detail strong {
-        font-size: 11px;
-    }
-
-    .mc-bike-price {
-        font-size: 20px;
-    }
-
-    .mc-bike-description-wrap {
-        font-size: 13px;
-    }
-
-    .mc-bike-post-actions {
-        gap: 8px;
-    }
-
-    .mc-bike-read-more {
-        font-size: 12px;
-    }
-
-    /* Keep both buttons on the same row on mobile too */
-    .mc-bike-sale-actions {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
-    }
-
-    .mc-bike-action {
-        min-height: 40px;
-        padding: 8px 5px;
-        font-size: 11px;
-    }
-}
-
-/* VERY NARROW PHONES */
-@media (max-width: 360px) {
-    .mc-bike-gallery,
-    .mc-bike-main-image {
-        height: 155px;
-    }
-
-    .mc-bike-sale-actions {
-        gap: 5px;
-    }
-
-    .mc-bike-action {
-        padding: 7px 3px;
-        font-size: 10px;
-    }
-}
-
-/* =========================================================
-   MOTTECK BIKES — CARS-STYLE CARD FINISH
-   Append at the very bottom of motobike.css
+   MOTTECK motobike POST CARDS
 ========================================================= */
 
-/* Four cards on desktop */
-@media (min-width: 1101px) {
-    #motobikePost.post-container {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        align-items: start;
-        gap: 14px;
-        padding: 12px 16px 22px;
-        width: 100%;
-    }
-}
-
-/* Three cards on tablet */
-@media (min-width: 769px) and (max-width: 1100px) {
-    #motobikePost.post-container {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        align-items: start;
-        gap: 12px;
-        padding: 12px;
-    }
-}
-
-/* One card per row on mobile */
-@media (max-width: 768px) {
-    #motobikePost.post-container {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-        padding: 10px 12px 20px;
-    }
-}
-
-/* Card */
-#motobikePost .mc-bike-card {
+.mc-motobike-card {
     position: relative;
-    align-self: start;
     min-width: 0;
-    width: 100%;
-    max-width: 100%;
-    height: fit-content;
     overflow: hidden;
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 14px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    color: #111827;
 }
 
-/* Gallery — compact Cars-style proportions */
-#motobikePost .mc-bike-gallery {
+.mc-motobike-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px 12px 0;
+}
+
+.mc-motobike-badges:empty {
+    display: none;
+}
+
+.mc-motobike-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+}
+
+.mc-featured-badge {
+    background: #fff3cd;
+    color: #795600;
+}
+
+.mc-sponsored-badge {
+    background: #e8efff;
+    color: #1746a2;
+}
+
+.mc-motobike-gallery {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 0.8fr);
+    grid-template-columns: minmax(0, 2fr) minmax(75px, 0.8fr);
     gap: 5px;
-    height: 155px;
+    height: 210px;
     margin: 12px 12px 0;
     overflow: hidden;
     border-radius: 10px;
     background: #f3f4f6;
 }
 
-#motobikePost .mc-bike-gallery-main,
-#motobikePost .mc-bike-gallery-thumb {
+.mc-motobike-main-image,
+.mc-motobike-side-image {
     position: relative;
     display: block;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    background: #e5e7eb;
 }
 
-#motobikePost .mc-bike-gallery-main img,
-#motobikePost .mc-bike-gallery-thumb img {
+.mc-motobike-main-image img,
+.mc-motobike-side-image img {
     display: block;
     width: 100%;
     height: 100%;
-    min-height: 0;
     object-fit: cover;
-    border-radius: 0;
-    transition: transform 0.2s ease;
+    transition: transform 0.25s ease;
 }
 
-#motobikePost .mc-bike-gallery-main:hover img,
-#motobikePost .mc-bike-gallery-thumb:hover img {
-    transform: scale(1.025);
+.mc-motobike-main-image:hover img,
+.mc-motobike-side-image:hover img {
+    transform: scale(1.035);
 }
 
-#motobikePost .mc-bike-gallery-side {
+.mc-motobike-side-images {
     display: grid;
     grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 5px;
     min-height: 0;
+    overflow: hidden;
 }
 
-/* Single-photo gallery */
-#motobikePost .mc-bike-gallery-single {
-    display: block;
+.mc-motobike-side-images:has(.mc-photo-count-only) {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
-#motobikePost .mc-bike-gallery-single .mc-bike-gallery-main {
-    width: 100%;
-    height: 100%;
-}
-
-/* Total photo count */
-#motobikePost .mc-bike-photo-total {
-    position: absolute;
-    z-index: 3;
-    left: 8px;
-    bottom: 8px;
-    display: inline-flex;
+.mc-photo-count-only {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    max-width: calc(100% - 16px);
-    padding: 5px 8px;
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.75);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.2;
+    justify-content: center;
+    background: #202124;
 }
 
-/* Additional-photo overlay */
-#motobikePost .mc-bike-more-photos {
+.mc-photo-count {
     position: absolute;
     inset: 0;
     display: flex;
@@ -1902,54 +1338,56 @@ body{
     justify-content: center;
     background: rgba(0, 0, 0, 0.62);
     color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.mc-photo-total {
+    position: absolute;
+    left: 9px;
+    bottom: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.mc-motobike-content {
+    padding: 15px;
+}
+
+.mc-motobike-title-link {
+    display: block;
+    color: #111;
+    text-decoration: none;
+}
+
+.mc-motobike-title {
+    margin: 0 0 12px;
+    color: #111;
     font-size: 20px;
     font-weight: 800;
-}
-
-/* Author header */
-#motobikePost .mc-bike-card .post-author-header {
-    padding: 9px 12px 8px;
-    gap: 8px;
-}
-
-#motobikePost .mc-bike-card .post-author-avatar-link,
-#motobikePost .mc-bike-card .post-author-avatar,
-#motobikePost .mc-bike-card .post-author-avatar-placeholder {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px;
-    min-height: 36px;
-}
-
-/* Content */
-#motobikePost .mc-bike-content {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px 12px 12px;
-}
-
-#motobikePost .mc-bike-title {
-    margin: 0 0 3px;
-    color: #151515;
-    font-size: 15px;
-    font-weight: 800;
-    line-height: 1.4;
+    line-height: 1.35;
     overflow-wrap: anywhere;
 }
 
-/* Pill-shaped bike features */
-#motobikePost .mc-bike-details {
+
+/* VEHICLE DETAILS — COMPACT HOMEPAGE-STYLE PILLS */
+
+.mc-motobike-details {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 7px;
-    margin: 0 0 8px;
-    padding: 0;
-    border: 0;
+    margin: 0 0 12px;
 }
 
-#motobikePost .mc-bike-detail {
+.mc-motobike-detail {
     display: inline-flex;
     flex-direction: row;
     align-items: center;
@@ -1959,169 +1397,581 @@ body{
     padding: 6px 9px;
     background: #f1f3f5;
     border: 1px solid #e7e9ec;
-    border-radius: 999px;
+    border-radius: 7px;
 }
 
-#motobikePost .mc-bike-detail-label {
+.mc-detail-label {
     color: #666;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
-    text-transform: none;
-    letter-spacing: 0;
 }
 
-#motobikePost .mc-bike-detail-value,
-#motobikePost .mc-bike-detail strong {
+.mc-detail-value {
     color: #252525;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     overflow-wrap: anywhere;
 }
 
-/* Price */
-#motobikePost .mc-bike-price {
-    margin: 4px 0 8px;
+
+.mc-motobike-price {
+    margin: 12px 0;
     color: #080808;
-    font-size: 19px;
-    line-height: 1.3;
+    font-size: 23px;
     font-weight: 900;
+    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
-/* Description */
-#motobikePost .mc-bike-description-wrap {
-    margin: 2px 0;
-    color: #555;
-    font-size: 12px;
-    line-height: 1.55;
+.mc-motobike-description {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #525252;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 }
 
-/* Engagement actions */
-#motobikePost .mc-bike-post-actions {
+.mc-motobike-description.mc-expanded {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+}
+
+.mc-motobike-see-more {
+    display: inline-block;
+    margin: 7px 0 13px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #1746a2;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.mc-motobike-engagement {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 4px;
-    padding: 8px 0;
-    border-top: 1px solid #eee;
+    gap: 17px;
+    padding: 12px 0;
+    border-top: 1px solid #eeeeee;
+    border-bottom: 1px solid #eeeeee;
 }
 
-#motobikePost .mc-bike-post-actions .post-action-btn {
+.mc-motobike-engagement-btn {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 3px;
-    background: transparent;
-    border: 0;
-    color: #555;
-    font-size: 12px;
-}
-
-/* View Bike */
-#motobikePost .mc-bike-read-more {
-    display: flex;
-    width: 100%;
     justify-content: center;
-    align-items: center;
-    margin: 4px 0 6px;
-    padding: 9px 10px;
-    border: 1px solid #222;
-    border-radius: 7px;
-    background: #fff;
-    color: #171717;
-    font-size: 12px;
-    font-weight: 800;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #555;
+    font-size: 13px;
+    cursor: pointer;
     text-decoration: none;
 }
 
-#motobikePost .mc-bike-read-more:hover {
-    background: #171717;
-    color: #fff;
+.mc-motobike-engagement-btn:hover {
+    color: #111;
 }
 
-/* Contact + Request buttons */
-#motobikePost .mc-bike-sale-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    margin-top: 4px;
+.mc-motobike-engagement-btn.liked {
+    color: #d62839;
 }
 
-#motobikePost .mc-bike-action {
+.mc-motobike-view-details {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    min-width: 0;
-    min-height: 38px;
-    padding: 7px 5px;
-    border: 1px solid #171717;
+    gap: 8px;
+    margin-top: 13px;
+    padding: 11px 12px;
+    border: 1px solid #d8d8d8;
     border-radius: 7px;
-    background: #171717;
-    color: #fff;
-    font-size: 10px;
+    color: #222;
+    font-size: 13px;
     font-weight: 800;
-    line-height: 1.25;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.mc-motobike-view-details:hover {
+    background: #f5f5f5;
+}
+
+.mc-motobike-sale-actions {
+    display:flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: nowrap;
+}
+
+.mc-motobike-button {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px 8px;
+    border: 1px solid #111;
+    border-radius: 8px;
+    background: #111;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
     text-align: center;
     text-decoration: none;
     overflow-wrap: anywhere;
-    white-space: normal;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-#motobikePost .mc-bike-request {
-    border-color: #1746a2;
+.mc-motobike-button:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+.mc-request-button {
     background: #1746a2;
     color: #fff;
 }
 
-/* Mobile gallery and card spacing */
-@media (max-width: 768px) {
-    #motobikePost .mc-bike-gallery {
+/* Responsive card gallery */
+@media (max-width: 600px) {
+    .mc-motobike-gallery {
         height: 190px;
-        grid-template-columns: minmax(0, 2fr) minmax(0, 0.8fr);
+        grid-template-columns: minmax(0, 1.7fr) minmax(65px, 0.8fr);
+        margin: 10px 10px 0;
     }
 
-    #motobikePost .mc-bike-gallery-single {
-        height: 190px;
+    .mc-motobike-content {
+        padding: 12px;
     }
 
-    #motobikePost .mc-bike-content {
-        padding: 10px 12px 12px;
+    .mc-motobike-title {
+        font-size: 18px;
     }
 
-    #motobikePost .mc-bike-title {
-        font-size: 16px;
+    .mc-motobike-price {
+        font-size: 21px;
     }
 
-    #motobikePost .mc-bike-detail {
-        padding: 6px 8px;
+    .mc-motobike-details {
+        gap: 10px;
     }
 
-    #motobikePost .mc-bike-price {
-        font-size: 20px;
+    .mc-motobike-sale-actions {
+        grid-template-columns: 1fr;
     }
 
-    #motobikePost .mc-bike-action {
-        min-height: 40px;
-        font-size: 11px;
+    .mc-motobike-button {
+        font-size: 13px;
+        padding: 12px;
     }
 }
 
-/* Very narrow phones */
 @media (max-width: 360px) {
-    #motobikePost .mc-bike-gallery,
-    #motobikePost .mc-bike-gallery-single {
-        height: 165px;
+    .mc-motobike-gallery {
+        height: 185px;
     }
 
-    #motobikePost .mc-bike-sale-actions {
-        gap: 5px;
+    .mc-motobike-details {
+        grid-template-columns: 1fr 1fr;
     }
 
-    #motobikePost .mc-bike-action {
-        padding: 7px 3px;
-        font-size: 10px;
+    .mc-motobike-engagement {
+        gap: 11px;
     }
 }
 
+/* =========================================================
+   MOTTECK motobike — CONSOLIDATED CARD LAYOUT
+   Desktop: 4 columns
+   Tablet: 3 columns
+   Mobile: 1 column
+========================================================= */
+
+/* GRID CONTAINER */
+#motobikePost .post-container {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    padding: 12px 16px 22px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    align-items: start !important;
+}
+
+/* CARD */
+#motobikePost .mc-motobike-card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    align-self: start !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+/* IMAGE GALLERY */
+#motobikePost .mc-motobike-gallery {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 155px !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: #eee !important;
+}
+
+/* MAIN IMAGE WRAPPER */
+#motobikePost .mc-motobike-main-image {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+/* IMAGE */
+#motobikePost .mc-motobike-main-image img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+}
+
+/* AUTHOR HEADER */
+#motobikePost .post-author-header {
+    padding: 9px 10px 8px !important;
+    gap: 6px !important;
+}
+
+#motobikePost .post-author-avatar-link,
+#motobikePost .post-author-avatar,
+#motobikePost .post-author-avatar-placeholder {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+}
+
+/* AUTHOR TEXT */
+#motobikePost .post-author-name {
+    font-size: 12px !important;
+}
+
+#motobikePost .post-author-category {
+    font-size: 10px !important;
+}
+
+#motobikePost .post-author-time {
+    font-size: 10px !important;
+}
+
+/* FOLLOW BUTTON */
+#motobikePost .follow-btn {
+    padding: 5px 8px !important;
+    font-size: 10px !important;
+}
+
+/* CONTENT */
+#motobikePost .mc-motobike-content {
+    padding: 10px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* TITLE */
+#motobikePost .mc-motobike-title {
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+    margin-bottom: 8px !important;
+}
+
+/* DETAILS */
+#motobikePost .mc-motobike-details {
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+}
+
+/* PRICE */
+#motobikePost .mc-motobike-price {
+    font-size: 19px !important;
+    margin: 8px 0 !important;
+}
+
+/* ENGAGEMENT */
+#motobikePost .mc-motobike-engagement {
+    gap: 10px !important;
+    padding: 8px 0 !important;
+}
+
+/* SALE BUTTONS */
+#motobikePost .mc-motobike-sale-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-top: 8px !important;
+    align-items: stretch !important;
+}
+
+/* INDIVIDUAL BUTTONS */
+#motobikePost .mc-motobike-button {
+    display: inline-flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 7px 4px !important;
+    box-sizing: border-box !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+}
+
+/* =========================================================
+   TABLET — 3 COLUMNS
+========================================================= */
+@media screen and (max-width: 1100px) and (min-width: 769px) {
+
+    #motobikePost .post-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        padding: 12px !important;
+    }
+
+    #motobikePost .mc-motobike-gallery {
+        height: 145px !important;
+    }
+
+}
+
+/* =========================================================
+   MOBILE — 1 COLUMN
+========================================================= */
+@media screen and (max-width: 768px) {
+
+    #motobikePost .post-container {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px !important;
+        padding: 10px 12px 20px !important;
+    }
+
+    #motobikePost .mc-motobike-card {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    #motobikePost .mc-motobike-gallery {
+        height: 190px !important;
+    }
+
+    #motobikePost .mc-motobike-content {
+        padding: 12px !important;
+    }
+
+    #motobikePost .mc-motobike-title {
+        font-size: 18px !important;
+    }
+
+    #motobikePost .mc-motobike-price {
+        font-size: 21px !important;
+    }
+
+    #motobikePost .mc-motobike-sale-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    #motobikePost .mc-motobike-button {
+        min-height: 40px !important;
+        padding: 9px 8px !important;
+        font-size: 12px !important;
+    }
+
+    #motobikePost .post-author-header {
+        padding: 10px 12px !important;
+    }
+
+    #motobikePost .post-author-avatar-link,
+    #motobikePost .post-author-avatar,
+    #motobikePost .post-author-avatar-placeholder {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        min-height: 40px !important;
+    }
+
+}
+
+/* VERY SMALL MOBILE */
+@media screen and (max-width: 360px) {
+
+    #motobikePost .mc-motobike-gallery {
+        height: 185px !important;
+    }
+
+}
+/* =========================================================
+   motobike GALLERY — MATCH BIKES PHOTO COUNTER
+========================================================= */
+
+#motobikePost .mc-motobike-gallery .mc-motobike-main-image {
+    position: relative !important;
+    display: block;
+}
+
+#motobikePost .mc-motobike-gallery .mc-motobike-main-image .mc-photo-count {
+    position: absolute !important;
+
+    left: 9px !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 8px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    padding: 6px 9px !important;
+
+    background: rgba(0, 0, 0, 0.75) !important;
+    color: #ffffff !important;
+
+    border-radius: 5px !important;
+
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+
+    z-index: 10 !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* Recent motobike Header */
+.recent-heaader {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+/* motobike icon + Title */
+.recent-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.recent-title i {
+    font-size: 34px;
+    color: #0878ee;
+}
+.recent {
+    font-size: 27px;
+    font-weight: 500;
+    color: #101b32;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Horizontal strip */
+.recent-line {
+    flex: 1 1 auto;
+    height: 2px;
+    background: #cbd8e9;
+    min-width: 15px;
+}
+
+/* View All Button */
+.view-all {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-left: 0 !important;
+
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: fit-content;
+
+    padding: 10px 16px;
+    background: #dcecff;
+    color: #0865c9;
+
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    transition: 0.2s ease;
+    order: 3;
+}
+
+.view-all:hover {
+    background: #0878ee;
+    color: white;
+}
+
+.view-all i {
+    font-size: 17px;
+    display: inline-block;
+}
+
+@media (max-width: 600px){
+    .recent-heaader {
+        gap: 9px;
+        margin: 20px 0 15px;
+    }
+
+    .recent-title {
+        gap: 7px;
+    }
+
+    .recent-title i {
+        font-size: 25px;
+    }
+
+    .recent {
+        font-size: 21px;
+        font-weight: 500;
+    }
+
+    .recent-line {
+        min-width: 10px;
+        height: 2px;
+    }
+
+    .view-all {
+        padding: 10px 13px;
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    .view-all i {
+        font-size : 13px;
+    }
+}
