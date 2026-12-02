@@ -604,54 +604,43 @@ function createPostCard(post) {
 
     const postLink = `/post/${encodeURIComponent(postId)}`;
 
+
     const galleryHTML = `
         <div class="mc-gallery">
 
             <a
-                href="${postLink}"
-                class="mc-gallery-link"
-                aria-label="View all photos for ${title}"
-                style="
-                    position:relative;
-                    display:block;
-                    width:100%;
-                    height:190px;
-                    overflow:hidden;
-                    border-radius:10px;
-                "
+               href="${postLink}"
+               class="mc-gallery-link"
+               aria-label="View all photos for ${title}"
             >
-                <img
-                    src="${safeMainImage}"
-                    alt="${title}"
-                    loading="lazy"
-                    decoding="async"
-                    class="mc-main-image"
-                    style="
-                        display:block;
-                        width:100%;
-                        height:100%;
-                        object-fit:cover;
-                    "
-                    onerror="
-                        this.onerror=null;
-                        this.src='/static/images/default.jpg';
-                    "
+               <img
+                   src="${safeMainImage}"
+                   alt="${title}"
+                   loading="lazy"
+                   decoding="async"
+                   class="mc-main-image"
+                   onerror="
+                       this.onerror=null;
+                       this.src='/static/images/default.jpg';
+                   "
                 >
-            </a>
 
-            ${
-                hasUploadedImages
-                    ? `
-                        <div class="mc-photo-count">
-                            <i class="fa-regular fa-images"></i>
-                            ${photoCount} ${photoCount === 1 ? "photo" : "photos"}
-                        </div>
-                    `
-                    : ""
-            }
+                ${
+                    hasUploadedImages
+                        ? `
+                           <div class="mc-photo-count">
+                               <i class="fa-regular fa-images"></i>
+                               ${photoCount} ${photoCount === 1 ? "photo" : "photos"}
+                           </div>
+                        `
+                        : ""
+                }
+
+            </a>
 
         </div>
     `;
+
 
 
 
