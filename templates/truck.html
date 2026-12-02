@@ -372,14 +372,14 @@
 
 
     <a
-        href="{{ url_for('car') }}"
-        class="active"
-    >
+        href="{{ url_for('car') }}" >
         CAR
     </a>
 
 
-    <a href="{{ url_for('truck') }}">
+    <a href="{{ url_for('truck') }}"
+    class="active"
+    >
         TRUCK/BUS
     </a>
 
@@ -2243,7 +2243,7 @@ async function loadCategoryPosts() {
                         post.category || ""
                     ).toLowerCase().trim();
                     
-                    return ["truck", "truckS"].includes(postCategory);
+                    return ["truck", "trucks"].includes(postCategory);
 
                 }
             );
