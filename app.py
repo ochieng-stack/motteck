@@ -1050,6 +1050,7 @@ def approve_submission(submission_id):
             "category": submission.get("category"),
             "description": submission.get("description"),
             "image_url": images[0] if images else None,
+            "image_urls": images,
             "post_type": post_type,
             "sale_method": submission.get("sale_method"),
             "listing_duration": submission.get("listing_duration"),
@@ -4704,7 +4705,7 @@ def checkout(post_id):
 
         if category not in ("spare_part", "accessorie"):
             print("CHECKOUT REJECTED CATEGORY:", repr(post.get("category")))
-            
+
             flash(
                 "This product is not available through Buy Now.",
                 "error"
