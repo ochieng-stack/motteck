@@ -1289,7 +1289,7 @@ function isTruckSalePost(post) {
 
 
 /* Build a truck's specifications */
-function createTruckrDetails(post) {
+function createTruckDetails(post)  {
     const details = [];
 
     const makeModel =
@@ -2402,7 +2402,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     const featuredIds = new Set(
-        featuredtruck.map(post => String(post.id))
+        featuredTruck.map(post => String(post.id))
     );
 
 
@@ -2414,7 +2414,7 @@ function renderPosts(posts, isSearch = false) {
 
         featuredSection.style.display = "";
 
-        featuredContainer.innerHTML = featuredtruck
+        featuredContainer.innerHTML = featuredTruck
             .map(post => createPostCard(post))
             .join("");
 
