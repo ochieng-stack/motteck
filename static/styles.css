@@ -1879,12 +1879,27 @@ body {
 
 /* Compact main feed cards */
 #recent-posts .mc-gallery {
+    display: block;
+    width: 100%;
     height: 155px;
-    grid-template-columns: minmax(0, 1.65fr) minmax(52px, .75fr);
-    gap: 4px;
-    padding: 0 9px;
+    padding: 0;
+    overflow: hidden;
 }
 
+#recent-posts .mc-gallery-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+#recent-posts .mc-gallery-link .mc-main-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 #recent-posts .mc-post-card .post-author-header {
     padding: 9px 10px 8px;
     gap: 6px;
@@ -2062,11 +2077,16 @@ body {
     }
 
     #recent-posts .mc-gallery {
+        display: block;
+        width: 100%;
         height: 180px;
-        grid-template-columns: minmax(0, 1.65fr) minmax(65px, .75fr);
-        padding: 0 10px;
+        padding: 0;
     }
 
+    #recent-posts .mc-gallery-link {
+        width: 100%;
+        height: 100%;
+    }
     #recent-posts .mc-post-card .post-author-header {
         padding: 10px 12px 8px;
     }
@@ -2150,5 +2170,114 @@ body {
     .pagethree .brows {
         padding: 0 12px;
         margin: 16px 0 4px;
+    }
+}
+/* =========================================================
+   HOMEPAGE PHOTO COUNTER
+========================================================= */
+
+.mc-gallery-link {
+    position: relative;
+}
+
+.mc-photo-count {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    z-index: 10;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 9px;
+    border-radius: 5px;
+
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* =========================================================
+   MOTTECK HOMEPAGE - FULL WIDTH LISTING IMAGE
+========================================================= */
+
+/* Main gallery container */
+.mc-gallery {
+    display: block !important;
+    width: 100% !important;
+    height: 190px;
+    padding: 0 !important;
+    margin: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Image link fills the entire gallery */
+.mc-gallery-link {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 0 !important;
+}
+
+/* Main listing image */
+.mc-gallery-link .mc-main-image {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: cover !important;
+    object-position: center;
+    margin: 0;
+    padding: 0;
+}
+
+/* Photo counter positioned over the image */
+.mc-gallery-link .mc-photo-count {
+    position: absolute !important;
+    left: 9px;
+    bottom: 9px;
+    z-index: 10;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    width: auto;
+    padding: 6px 10px;
+
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* Recent cards: compact image */
+#recent-posts .mc-gallery {
+    height: 155px;
+}
+
+/* Mobile recent cards */
+@media (max-width: 768px) {
+    #recent-posts .mc-gallery {
+        height: 180px;
+    }
+}
+
+/* Mobile featured cards */
+@media (max-width: 768px) {
+    #featured-posts .mc-gallery {
+        height: 190px;
     }
 }
