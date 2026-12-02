@@ -906,7 +906,11 @@ function getCategoryLabel(value) {
 
     if (
         categoryValue === "accessorie" ||
-        categoryValue === "accessorie"
+        categoryValue === "accessorie" ||
+        categoryValue === "accessories" ||
+        categoryValue === "accessory" 
+
+
     ) {
         return "Accessorie";
     }
@@ -1268,7 +1272,7 @@ function createPostCard(post) {
 
     if (isFeatured) {
         badges += `
-            <span class="mc-part-badge mc-part-featured">
+            <span class="mc-accessorie-badge mc-accessorie-featured">
                 <i class="fa-solid fa-star"></i> Featured
             </span>
         `;
@@ -1276,7 +1280,7 @@ function createPostCard(post) {
 
     if (isSponsored) {
         badges += `
-            <span class="mc-part-badge mc-part-sponsored">
+            <span class="mc-accessorie-badge mc-accessorie-sponsored">
                 <i class="fa-solid fa-bullhorn"></i> Sponsored
             </span>
         `;
@@ -1302,9 +1306,9 @@ function createPostCard(post) {
     );
 
     const detailsHTML = details.length ? `
-        <div class="mc-part-details">
+        <div class="mc-accessorie-details">
             ${details.map(item => `
-                <div class="mc-part-detail">
+                <div class="mc-accessorie-detail">
                     <span>${escapeHTML(item.label)}</span>
                     <strong>${escapeHTML(item.value)}</strong>
                 </div>
@@ -1353,7 +1357,7 @@ function createPostCard(post) {
         }
 
         priceHTML = `
-            <div class="mc-part-price">
+            <div class="mc-accessorie-price">
                 ${escapeHTML(formattedPrice)}
             </div>
         `;
@@ -1364,7 +1368,7 @@ function createPostCard(post) {
     ----------------------------------------------------- */
 
     const descriptionId =
-        "part-description-" +
+        "accessorie-description-" +
         postId.replace(/[^a-zA-Z0-9_-]/g, "");
 
     const safeDescription =
@@ -1375,9 +1379,9 @@ function createPostCard(post) {
     const descriptionHTML = description.trim() ? `
         <div
             id="${escapeHTML(descriptionId)}"
-            class="mc-part-description-wrap ${needsToggle ? "mc-part-description-collapsed" : ""}"
+            class="mc-accessorie-description-wrap ${needsToggle ? "mc-accessorie-description-collapsed" : ""}"
         >
-            <div class="mc-part-description-text">
+            <div class="mc-accessorie-description-text">
                 ${safeDescription}
             </div>
         </div>
@@ -1385,9 +1389,9 @@ function createPostCard(post) {
         ${needsToggle ? `
             <button
                 type="button"
-                class="mc-part-see-more"
+                class="mc-accessorie-see-more"
                 aria-expanded="false"
-                onclick="togglePartDescription('${escapeHTML(descriptionId)}', this)"
+                onclick="toggleAccessorieDescription('${escapeHTML(descriptionId)}', this)"
             >See more</button>
         ` : ""}
     ` : "";
@@ -1407,7 +1411,7 @@ function createPostCard(post) {
         galleryHTML = `
             <a
                 href="/post/${encodeURIComponent(postId)}"
-                class="mc-part-single-image"
+                class="mc-accessorie-single-image"
             >
                 <img
                     src="${escapeHTML(mainImage)}"
@@ -1422,11 +1426,11 @@ function createPostCard(post) {
     } else {
 
         galleryHTML = `
-            <div class="mc-part-gallery">
+            <div class="mc-accessorie-gallery">
 
                 <a
                     href="/post/${encodeURIComponent(postId)}"
-                    class="mc-part-gallery-main"
+                    class="mc-accessorie-gallery-main"
                 >
                     <img
                         src="${escapeHTML(visibleImages[0])}"
@@ -1437,7 +1441,7 @@ function createPostCard(post) {
                     >
                 </a>
 
-                <div class="mc-part-gallery-side">
+                <div class="mc-accessorie-gallery-side">
 
                     ${visibleImages.slice(1).map((image, index, array) => {
 
@@ -1446,7 +1450,7 @@ function createPostCard(post) {
                         return `
                             <a
                                 href="/post/${encodeURIComponent(postId)}"
-                                class="mc-part-gallery-thumb"
+                                class="mc-accessorie-gallery-thumb"
                             >
                                 <img
                                     src="${escapeHTML(image)}"
@@ -1457,7 +1461,7 @@ function createPostCard(post) {
                                 >
 
                                 ${isLast && remainingImages > 0 ? `
-                                    <span class="mc-part-more-photos">
+                                    <span class="mc-accessorie-more-photos">
                                         +${remainingImages}
                                     </span>
                                 ` : ""}
@@ -1489,11 +1493,11 @@ function createPostCard(post) {
         : `/order-enquiry/${encodeURIComponent(postId)}`;
 
     const buyActions = postId ? `
-        <div class="mc-part-buy-actions">
+        <div class="mc-accessorie-buy-actions">
 
              <a
                 href="${buyNowUrl}"
-                class="mc-part-action mc-part-buy-now"
+                class="mc-accessorie-action mc-accessorie-buy-now"
              >
                 <i class="fa-solid fa-cart-shopping"></i>
                 Buy Now
@@ -1501,7 +1505,7 @@ function createPostCard(post) {
 
              <a
                 href="/post/${encodeURIComponent(postId)}?request=motteck"
-                class="mc-part-action mc-part-request"
+                class="mc-accessorie-action mc-accessorie-request"
              >
                <i class="fa-solid fa-handshake"></i>
                Request MOTTECK
@@ -1517,12 +1521,12 @@ function createPostCard(post) {
 
     return `
         <article
-            class="post-card mc-part-card"
+            class="post-card mc-accessorie-card"
             id="post-${escapeHTML(postId)}"
         >
 
             ${badges ? `
-                <div class="mc-part-badges">
+                <div class="mc-accessorie-badges">
                     ${badges}
                 </div>
             ` : ""}
@@ -1531,13 +1535,13 @@ function createPostCard(post) {
 
             ${galleryHTML}
 
-            <div class="post-content mc-part-content">
+            <div class="post-content mc-accessorie-content">
 
                 <a
                     href="/post/${encodeURIComponent(postId)}"
-                    class="mc-part-title-link"
+                    class="mc-accessorie-title-link"
                 >
-                    <h3 class="post-title mc-part-title">
+                    <h3 class="post-title mc-accessorie-title">
                         ${title}
                     </h3>
                 </a>
@@ -1546,7 +1550,7 @@ function createPostCard(post) {
 
                 ${priceHTML}
 
-                <div class="post-actions mc-part-post-actions">
+                <div class="post-actions mc-accessorie-post-actions">
 
                     <button
                         type="button"
@@ -1582,7 +1586,7 @@ function createPostCard(post) {
 
                 <a
                     href="/post/${encodeURIComponent(postId)}"
-                    class="mc-part-view-details"
+                    class="mc-accessorie-view-details"
                 >
                     View Product Details
                 </a>
