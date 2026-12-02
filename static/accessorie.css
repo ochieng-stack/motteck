@@ -523,11 +523,11 @@ input:focus-visible {
 }
 
 /* =========================================================
-   8. SPARE PARTS POST GRID
+   8. ACCESSORIE POST GRID
    Four columns on wide desktop.
 ========================================================= */
 
-#spare_partPost.post-container {
+#accessoriePost.post-container {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: start;
@@ -540,7 +540,7 @@ input:focus-visible {
     box-sizing: border-box;
 }
 
-#spare_partPost .mc-part-card {
+#accessoriePost .mc-accessorie-card {
     align-self: start;
     width: 100%;
     min-width: 0;
@@ -548,10 +548,10 @@ input:focus-visible {
 }
 
 /* =========================================================
-   9. SPARE PART CARD
+   9. ACCESSORIE CARD
 ========================================================= */
 
-.mc-part-card {
+.mc-accessorie-card {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -572,7 +572,7 @@ input:focus-visible {
         border-color 0.2s ease;
 }
 
-.mc-part-card:hover {
+.mc-accessorie-card:hover {
     border-color: #d5dce5;
     box-shadow: 0 7px 22px rgba(0, 0, 0, 0.09);
 }
@@ -581,7 +581,7 @@ input:focus-visible {
    10. FEATURED AND SPONSORED BADGES
 ========================================================= */
 
-.mc-part-badges {
+.mc-accessorie-badges {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -590,11 +590,11 @@ input:focus-visible {
     padding: 8px 10px 0;
 }
 
-.mc-part-badges:empty {
+.mc-accessorie-badges:empty {
     display: none;
 }
 
-.mc-part-badge {
+.mc-accessorie-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -610,12 +610,12 @@ input:focus-visible {
     overflow-wrap: anywhere;
 }
 
-.mc-part-featured {
+.mc-accessorie-featured {
     background: #fff3cd;
     color: #795600;
 }
 
-.mc-part-sponsored {
+.mc-accessorie-sponsored {
     background: #e8efff;
     color: #1746a2;
 }
@@ -624,7 +624,7 @@ input:focus-visible {
    11. AUTHOR HEADER
 ========================================================= */
 
-.mc-part-card .post-author-header {
+.mc-accessorie-card .post-author-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -774,7 +774,7 @@ input:focus-visible {
    13. SINGLE PRODUCT IMAGE
 ========================================================= */
 
-.mc-part-single-image {
+.mc-accessorie-single-image {
     display: block;
 
     width: calc(100% - 20px);
@@ -786,7 +786,7 @@ input:focus-visible {
     background: #eef0f2;
 }
 
-.mc-part-single-image img {
+.mc-accessorie-single-image img {
     display: block;
     width: 100%;
     height: 100%;
@@ -795,7 +795,7 @@ input:focus-visible {
     transition: transform 0.25s ease;
 }
 
-.mc-part-single-image:hover img {
+.mc-accessorie-single-image:hover img {
     transform: scale(1.035);
 }
 
@@ -803,7 +803,7 @@ input:focus-visible {
    14. MULTI-IMAGE GALLERY
 ========================================================= */
 
-.mc-part-gallery {
+.mc-accessorie-gallery {
     display: grid;
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr);
     gap: 5px;
@@ -817,8 +817,8 @@ input:focus-visible {
     background: #eef0f2;
 }
 
-.mc-part-gallery-main,
-.mc-part-gallery-thumb {
+.mc-accessorie-gallery-main,
+.mc-accessorie-gallery-thumb {
     position: relative;
     display: block;
 
@@ -829,8 +829,8 @@ input:focus-visible {
     background: #e5e7eb;
 }
 
-.mc-part-gallery-main img,
-.mc-part-gallery-thumb img {
+.mc-accessorie-gallery-main img,
+.mc-accessorie-gallery-thumb img {
     display: block;
     width: 100%;
     height: 100%;
@@ -839,12 +839,12 @@ input:focus-visible {
     transition: transform 0.25s ease;
 }
 
-.mc-part-gallery-main:hover img,
-.mc-part-gallery-thumb:hover img {
+.mc-accessorie-gallery-main:hover img,
+.mc-accessorie-gallery-thumb:hover img {
     transform: scale(1.035);
 }
 
-.mc-part-gallery-side {
+.mc-accessorie-gallery-side {
     display: grid;
     grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 5px;
@@ -854,7 +854,7 @@ input:focus-visible {
     overflow: hidden;
 }
 
-.mc-part-more-photos {
+.mc-accessorie-more-photos {
     position: absolute;
     inset: 0;
 
@@ -873,7 +873,7 @@ input:focus-visible {
    15. PRODUCT CONTENT
 ========================================================= */
 
-.mc-part-content {
+.mc-accessorie-content {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -883,7 +883,7 @@ input:focus-visible {
     padding: 10px;
 }
 
-.mc-part-title-link {
+.mc-accessorie-title-link {
     display: block;
     min-width: 0;
     margin-bottom: 7px;
@@ -892,8 +892,8 @@ input:focus-visible {
     text-decoration: none;
 }
 
-.mc-part-title,
-.post-title.mc-part-title {
+.mc-accessorie-title,
+.post-title.mc-accessorie-title {
     margin: 0;
 
     color: #111;
@@ -904,15 +904,15 @@ input:focus-visible {
     overflow-wrap: anywhere;
 }
 
-.mc-part-title-link:hover .mc-part-title {
+.mc-accessorie-title-link:hover .mc-accessorie-title {
     color: var(--mp-blue-dark);
 }
 
 /* =========================================================
-   16. SPARE PART DETAIL PILLS
+   16. ACCESSORIE DETAIL PILLS
 ========================================================= */
 
-.mc-part-details {
+.mc-accessorie-details {
     display: flex;
     align-items: flex-start;
     align-content: flex-start;
@@ -923,7 +923,7 @@ input:focus-visible {
     margin: 0 0 8px;
 }
 
-.mc-part-detail {
+.mc-accessorie-detail {
     display: inline-flex;
     align-items: flex-start;
     flex-wrap: wrap;
@@ -940,14 +940,14 @@ input:focus-visible {
     overflow-wrap: anywhere;
 }
 
-.mc-part-detail span {
+.mc-accessorie-detail span {
     color: #666;
     font-size: 9px;
     font-weight: 600;
     line-height: 1.4;
 }
 
-.mc-part-detail strong {
+.mc-accessorie-detail strong {
     min-width: 0;
     color: #252525;
     font-size: 10px;
@@ -960,7 +960,7 @@ input:focus-visible {
    17. PRICE
 ========================================================= */
 
-.mc-part-price {
+.mc-accessorie-price {
     margin: 2px 0 8px;
 
     color: #080808;
@@ -975,19 +975,19 @@ input:focus-visible {
    18. DESCRIPTION AND SEE MORE
 ========================================================= */
 
-.mc-part-description-wrap {
+.mc-accessorie-description-wrap {
     min-width: 0;
     margin-bottom: 2px;
 }
 
-.mc-part-description-text {
+.mc-accessorie-description-text {
     color: #555;
     font-size: 12px;
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
 
-.mc-part-description-collapsed .mc-part-description-text {
+.mc-accessorie-description-collapsed .mc-accessorie-description-text {
     display: -webkit-box;
     overflow: hidden;
 
@@ -996,7 +996,7 @@ input:focus-visible {
     line-clamp: 3;
 }
 
-.mc-part-see-more {
+.mc-accessorie-see-more {
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
@@ -1013,7 +1013,7 @@ input:focus-visible {
     cursor: pointer;
 }
 
-.mc-part-see-more:hover {
+.mc-accessorie-see-more:hover {
     color: var(--mp-blue);
     text-decoration: underline;
 }
@@ -1022,7 +1022,7 @@ input:focus-visible {
    19. LIKE, SHARE AND VIEWS
 ========================================================= */
 
-.mc-part-post-actions,
+.mc-accessorie-post-actions,
 .post-actions {
     display: flex;
     align-items: center;
@@ -1032,7 +1032,7 @@ input:focus-visible {
     min-width: 0;
 }
 
-.mc-part-post-actions {
+.mc-accessorie-post-actions {
     margin-top: 5px;
     padding: 8px 0;
 
@@ -1093,7 +1093,7 @@ input:focus-visible {
    20. VIEW PRODUCT DETAILS
 ========================================================= */
 
-.mc-part-view-details {
+.mc-accessorie-view-details {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1119,7 +1119,7 @@ input:focus-visible {
         border-color 0.2s ease;
 }
 
-.mc-part-view-details:hover {
+.mc-accessorie-view-details:hover {
     border-color: #c8d5e5;
     background: #f4f7fa;
 }
@@ -1128,7 +1128,7 @@ input:focus-visible {
    21. BUY NOW AND REQUEST MOTTECK
 ========================================================= */
 
-.mc-part-buy-actions {
+.mc-accessorie-buy-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
@@ -1139,7 +1139,7 @@ input:focus-visible {
     margin-top: 7px;
 }
 
-.mc-part-action {
+.mc-accessorie-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1169,35 +1169,35 @@ input:focus-visible {
         transform 0.2s ease;
 }
 
-.mc-part-action i {
+.mc-accessorie-action i {
     flex-shrink: 0;
     font-size: 11px;
 }
 
-.mc-part-action:hover {
+.mc-accessorie-action:hover {
     background: #333;
     border-color: #333;
     transform: translateY(-1px);
 }
 
-.mc-part-buy-now {
+.mc-accessorie-buy-now {
     background: #111;
     color: #fff;
 }
 
-.mc-part-buy-now:hover {
+.mc-accessorie-buy-now:hover {
     background: #333;
 }
 
-.mc-part-action.mc-part-request,
-.mc-part-request {
+.mc-accessorie-action.mc-accessorie-request,
+.mc-accessorie-request {
     border-color: #1746a2;
     background: #1746a2;
     color: #fff;
 }
 
-.mc-part-action.mc-part-request:hover,
-.mc-part-request:hover {
+.mc-accessorie-action.mc-accessorie-request:hover,
+.mc-accessorie-request:hover {
     border-color: #12377f;
     background: #12377f;
 }
@@ -1206,7 +1206,7 @@ input:focus-visible {
    22. EMPTY STATE
 ========================================================= */
 
-#spare_partPost .no-posts {
+#accessoriePost .no-posts {
     grid-column: 1 / -1;
 
     width: 100%;
@@ -1219,13 +1219,13 @@ input:focus-visible {
     text-align: center;
 }
 
-#spare_partPost .no-posts h3 {
+#accessoriePost .no-posts h3 {
     margin-bottom: 8px;
     color: #252525;
     font-size: 19px;
 }
 
-#spare_partPost .no-posts p {
+#accessoriePost .no-posts p {
     color: #777;
     font-size: 14px;
     line-height: 1.6;
@@ -1519,48 +1519,48 @@ input:focus-visible {
 ========================================================= */
 
 @media (max-width: 1100px) and (min-width: 769px) {
-    #spare_partPost.post-container {
+    #accessoriePost.post-container {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
         padding: 12px;
     }
 
-    .mc-part-gallery,
-    .mc-part-single-image {
+    .mc-accessorie-gallery,
+    .mc-accessorie-single-image {
         height: 150px;
     }
 
-    .mc-part-content {
+    .mc-accessorie-content {
         padding: 9px;
     }
 
-    .mc-part-title,
-    .post-title.mc-part-title {
+    .mc-accessorie-title,
+    .post-title.mc-accessorie-title {
         font-size: 13px;
     }
 
-    .mc-part-price {
+    .mc-accessorie-price {
         font-size: 17px;
     }
 
-    .mc-part-detail {
+    .mc-accessorie-detail {
         gap: 3px;
         padding: 5px 6px;
     }
 
-    .mc-part-detail span {
+    .mc-accessorie-detail span {
         font-size: 9px;
     }
 
-    .mc-part-detail strong {
+    .mc-accessorie-detail strong {
         font-size: 10px;
     }
 
-    .mc-part-buy-actions {
+    .mc-accessorie-buy-actions {
         gap: 5px;
     }
 
-    .mc-part-action {
+    .mc-accessorie-action {
         gap: 4px;
         padding: 7px 4px;
         font-size: 10px;
@@ -1653,7 +1653,7 @@ input:focus-visible {
         font-size: 13px;
     }
 
-    #spare_partPost.post-container {
+    #accessoriePost.post-container {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         align-items: start;
@@ -1662,12 +1662,12 @@ input:focus-visible {
         padding: 10px 12px 22px;
     }
 
-    #spare_partPost .mc-part-card {
+    #accessoriePost .mc-accessorie-card {
         width: 100%;
         max-width: 100%;
     }
 
-    .mc-part-card .post-author-header {
+    .mc-accessorie-card .post-author-header {
         padding: 10px 12px;
         gap: 8px;
     }
@@ -1709,75 +1709,75 @@ input:focus-visible {
         font-size: 11px;
     }
 
-    .mc-part-badges {
+    .mc-accessorie-badges {
         padding: 9px 11px 0;
     }
 
-    .mc-part-badge {
+    .mc-accessorie-badge {
         padding: 5px 8px;
         font-size: 10px;
     }
 
-    .mc-part-gallery,
-    .mc-part-single-image {
+    .mc-accessorie-gallery,
+    .mc-accessorie-single-image {
         width: calc(100% - 20px);
         height: 205px;
         margin-right: 10px;
         margin-left: 10px;
     }
 
-    .mc-part-gallery {
+    .mc-accessorie-gallery {
         grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr);
     }
 
-    .mc-part-content {
+    .mc-accessorie-content {
         padding: 12px;
     }
 
-    .mc-part-title,
-    .post-title.mc-part-title {
+    .mc-accessorie-title,
+    .post-title.mc-accessorie-title {
         font-size: 18px;
         line-height: 1.4;
     }
 
-    .mc-part-title-link {
+    .mc-accessorie-title-link {
         margin-bottom: 9px;
     }
 
-    .mc-part-details {
+    .mc-accessorie-details {
         gap: 6px;
         margin-bottom: 9px;
     }
 
-    .mc-part-detail {
+    .mc-accessorie-detail {
         padding: 6px 8px;
         gap: 4px 5px;
     }
 
-    .mc-part-detail span {
+    .mc-accessorie-detail span {
         font-size: 10px;
     }
 
-    .mc-part-detail strong {
+    .mc-accessorie-detail strong {
         font-size: 11px;
     }
 
-    .mc-part-price {
+    .mc-accessorie-price {
         margin: 3px 0 9px;
         font-size: 21px;
     }
 
-    .mc-part-description-text {
+    .mc-accessorie-description-text {
         font-size: 13px;
         line-height: 1.65;
     }
 
-    .mc-part-see-more {
+    .mc-accessorie-see-more {
         margin-top: 6px;
         font-size: 12px;
     }
 
-    .mc-part-post-actions {
+    .mc-accessorie-post-actions {
         gap: 12px;
         padding: 10px 0;
     }
@@ -1792,27 +1792,27 @@ input:focus-visible {
         font-size: 13px;
     }
 
-    .mc-part-view-details {
+    .mc-accessorie-view-details {
         min-height: 39px;
         margin-top: 10px;
         padding: 10px;
         font-size: 12px;
     }
 
-    .mc-part-buy-actions {
+    .mc-accessorie-buy-actions {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         margin-top: 9px;
     }
 
-    .mc-part-action {
+    .mc-accessorie-action {
         min-height: 42px;
         padding: 9px 7px;
         gap: 6px;
         font-size: 12px;
     }
 
-    .mc-part-action i {
+    .mc-accessorie-action i {
         font-size: 12px;
     }
 
@@ -1887,43 +1887,43 @@ input:focus-visible {
         font-size: 10px;
     }
 
-    #spare_partPost.post-container {
+    #accessoriePost.post-container {
         padding-right: 10px;
         padding-left: 10px;
         gap: 11px;
     }
 
-    .mc-part-gallery,
-    .mc-part-single-image {
+    .mc-accessorie-gallery,
+    .mc-accessorie-single-image {
         height: 190px;
     }
 
-    .mc-part-content {
+    .mc-accessorie-content {
         padding: 11px;
     }
 
-    .mc-part-title,
-    .post-title.mc-part-title {
+    .mc-accessorie-title,
+    .post-title.mc-accessorie-title {
         font-size: 16px;
     }
 
-    .mc-part-price {
+    .mc-accessorie-price {
         font-size: 20px;
     }
 
-    .mc-part-details {
+    .mc-accessorie-details {
         gap: 5px;
     }
 
-    .mc-part-detail {
+    .mc-accessorie-detail {
         padding: 5px 7px;
     }
 
-    .mc-part-buy-actions {
+    .mc-accessorie-buy-actions {
         gap: 6px;
     }
 
-    .mc-part-action {
+    .mc-accessorie-action {
         gap: 4px;
         padding: 9px 5px;
         font-size: 11px;
@@ -1957,25 +1957,25 @@ input:focus-visible {
         display: none;
     }
 
-    .mc-part-gallery,
-    .mc-part-single-image {
+    .mc-accessorie-gallery,
+    .mc-accessorie-single-image {
         height: 175px;
     }
 
-    .mc-part-gallery {
+    .mc-accessorie-gallery {
         grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
     }
 
-    .mc-part-buy-actions {
+    .mc-accessorie-buy-actions {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .mc-part-action {
+    .mc-accessorie-action {
         min-height: 40px;
         font-size: 12px;
     }
 
-    .mc-part-post-actions {
+    .mc-accessorie-post-actions {
         gap: 9px;
     }
 }
