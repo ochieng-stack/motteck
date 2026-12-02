@@ -8,7 +8,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title> TRUCK/BUS | MOTTECK</title>
+    <title> TRUCK & BUS | MOTTECK</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='truck.css') }}">
@@ -294,14 +294,16 @@
         About
 
     </a>
+    
 
     <a href="{{ url_for('sell_on_motteck') }}">
 
         <i class="fa-solid fa-store"></i>
 
         Sell on MOTTECK
-        
+
     </a>
+
 
     <a href="{{ url_for('car') }}">
 
@@ -315,7 +317,7 @@
     <a href="{{ url_for('truck') }}">
 
         <i class="fa-solid fa-truck"></i>
-        <i class="fa-solid fa-truck"></i>
+        <i class="fa-solid fa-bus"></i>
 
         Truck/Bus
 
@@ -351,7 +353,7 @@
 
     <a href="{{ url_for('contact') }}">
 
-        <i class="fas fa-envelope"></i>
+        <i class="fas fa-phone"></i>
 
         Contact
 
@@ -370,12 +372,14 @@
 
 
     <a
-        href="{{ url_for('car') }}">
+        href="{{ url_for('car') }}"
+        class="active"
+    >
         CAR
     </a>
 
 
-    <a href="{{ url_for('truck') }}" class="active">
+    <a href="{{ url_for('truck') }}">
         TRUCK/BUS
     </a>
 
@@ -414,15 +418,14 @@
             type="text"
             id="truckSearch"
             class="search-input"
-            placeholder="Search Trucks & Buses only..."
+            placeholder="Search trucks & buses only..."
             autocomplete="off"
         >
 
     </div>
 
-
 <!-- =====================================
-     FEATURED trucks
+     FEATURED TRUCKS
 ===================================== -->
 
 <section
@@ -441,16 +444,22 @@
 
 
 <!-- =====================================
-     RECENT trucks & bus
+     RECENT TRUCKS & BUS
 ===================================== -->
 
 <section
     id="recent-section"
     class="recent-section"
 >
+<div class="recent-header">
+    <div class="recent-title">
+        <i class="fa-solid fa-truck"></i>
+        <h2 class="recent">Recent Trucks</h2>
+    </div>
+</div>
 
-    <h2>Recent trucks & Bus</h2>
-
+<div class="recent-line"></div>
+<a href="truck.html" class="view-all">View All<i class="fasfa-arrow-right"></i></a>
     <div
         id="truckPost"
         class="post-container recent-posts"
@@ -478,7 +487,7 @@
 
 
         <p class="footer-text">
-
+            
             MOTTECK is a Kenyan marketplace and connection platform
             helping customers discover vehicles, products, services and
             businesses while helping businesses reach potential customers.
@@ -580,15 +589,15 @@
             <p>
                 Email: mottecknetwork@gmail.com
             </p>
-            
+
+
             <p>
-                call: +254742022263
+                Call: +254742022263
             </p>
 
             <p>
-                Location: Nairobi,kenya
+                Location: Nairobi,Kenya
             </p>
-
 
             <div class="social-box">
 
@@ -677,7 +686,6 @@
 <!-- =========================================================
      JAVASCRIPT
 ========================================================= -->
-
 
 <script>
 
@@ -897,16 +905,16 @@ function getCategoryLabel(value) {
 
     if (
         categoryValue === "accessorie" ||
-        categoryValue === "accessories"
+        categoryValue === "accessorie"
     ) {
-        return "Accessories";
+        return "Accessorie";
     }
 
     if (
         categoryValue === "spare_part" ||
-        categoryValue === "spare_parts"
+        categoryValue === "spare_part"
     ) {
-        return "spare_parts";
+        return "spare_part";
     }
 
     return value || "";
@@ -1087,6 +1095,7 @@ function createAuthorHeader(post) {
 
     `;
 }
+
 /* =========================================================
    TOGGLE FOR FOLLOW
 ========================================================= */
@@ -1145,17 +1154,21 @@ async function toggleFollow(userId, button) {
 
 
 /* =========================================================
-   CREATE TRUCK / BUS POST CARD
+   CREATE TRUCK POST CARD
 ========================================================= */
 
-function normalizeTruckImage(image) {
+function normalizePostImage(image) {
     if (!image || typeof image !== "string") return "";
 
     image = image.trim();
 
     if (!image) return "";
 
-    if (/^https?:\/\//i.test(image) || image.startsWith("/")) {
+    if (
+        image.startsWith("https://") ||
+        image.startsWith("http://") ||
+        image.startsWith("/")
+    ) {
         return image;
     }
 
@@ -1163,11 +1176,11 @@ function normalizeTruckImage(image) {
 }
 
 
-/* Collect available uploaded photos */
-function getTruckPostImages(post) {
+/* Get all uploaded photos supported by the post data */
+function getPostImages(post) {
     let images = [];
 
-    const fields = [
+    const possibleArrays = [
         post.images,
         post.image_urls,
         post.photos,
@@ -1175,25 +1188,27 @@ function getTruckPostImages(post) {
         post.additional_images
     ];
 
-    fields.forEach(value => {
+    possibleArrays.forEach(value => {
         if (typeof value === "string") {
             try {
                 value = JSON.parse(value);
-            } catch {
+            } catch (error) {
                 value = [value];
             }
         }
 
         if (Array.isArray(value)) {
-            images.push(...value.map(item => {
-                if (typeof item === "string") return item;
+            images = images.concat(
+                value.map(item => {
+                    if (typeof item === "string") return item;
 
-                if (item && typeof item === "object") {
-                    return item.url || item.image_url || item.src || "";
-                }
+                    if (item && typeof item === "object") {
+                        return item.url || item.image_url || item.src || "";
+                    }
 
-                return "";
-            }));
+                    return "";
+                })
+            );
         }
     });
 
@@ -1203,21 +1218,35 @@ function getTruckPostImages(post) {
         post.cover_image ||
         "";
 
-    if (primary) images.unshift(primary);
+    if (primary) {
+        images.unshift(primary);
+    }
 
-    return [...new Set(
-        images.map(normalizeTruckImage).filter(Boolean)
-    )];
+    const uniqueImages = [
+        ...new Set(
+            images
+                .map(normalizePostImage)
+                .filter(Boolean)
+        )
+    ];
+
+    return uniqueImages;
 }
 
 
-/* Format prices in Kenyan shillings */
+/* Format Kenyan shilling prices */
 function formatTruckPrice(value) {
-    if (value === null || value === undefined || String(value).trim() === "") {
+    if (
+        value === null ||
+        value === undefined ||
+        String(value).trim() === ""
+    ) {
         return "";
     }
 
-    const number = Number(String(value).replace(/[,\s]/g, ""));
+    const number = Number(
+        String(value).replace(/[,\s]/g, "")
+    );
 
     if (!Number.isFinite(number)) {
         return escapeHTML(value);
@@ -1229,9 +1258,9 @@ function formatTruckPrice(value) {
 }
 
 
-/* Recognize truck and bus sale listings */
+/* Check whether this is a truck listing for sale */
 function isTruckSalePost(post) {
-    const types = [
+    const values = [
         post.post_type,
         post.type,
         post.listing_type,
@@ -1243,13 +1272,15 @@ function isTruckSalePost(post) {
     .map(value => String(value).toLowerCase().trim());
 
     return (
-        types.some(value => [
-            "sale",
-            "for_sale",
-            "forsale",
-            "listing",
-            "marketplace"
-        ].includes(value)) ||
+        values.some(value =>
+            [
+                "sale",
+                "for_sale",
+                "forsale",
+                "listing",
+                "marketplace"
+            ].includes(value)
+        ) ||
         post.is_for_sale === true ||
         post.for_sale === true ||
         post.is_listing === true
@@ -1257,28 +1288,21 @@ function isTruckSalePost(post) {
 }
 
 
-/* Display specifications relevant to trucks and buses */
-function createTruckDetails(post) {
+/* Build a truck's specifications */
+function createTruckrDetails(post) {
     const details = [];
 
     const makeModel =
         post.make_model ||
         [post.make, post.model].filter(Boolean).join(" ");
 
-    const vehicleType =
-        post.vehicle_type ||
-        post.car_type ||
-        post.truck_type ||
-        post.body_type ||
-        post.bus_type ||
-        "";
-
-    if (vehicleType) {
-        details.push(["Vehicle Type", vehicleType]);
-    }
-
     if (makeModel) {
         details.push(["Make / Model", makeModel]);
+    } else if (post.vehicle_type || post.truck_type) {
+        details.push([
+            "Type",
+            post.vehicle_type || post.truck_type
+        ]);
     }
 
     if (post.vehicle_year) {
@@ -1292,12 +1316,12 @@ function createTruckDetails(post) {
         post.mileage_km;
 
     if (mileage !== null && mileage !== undefined && mileage !== "") {
-        const numericMileage = Number(
+        const mileageNumber = Number(
             String(mileage).replace(/[,\s]/g, "")
         );
 
-        const mileageText = Number.isFinite(numericMileage)
-            ? numericMileage.toLocaleString("en-KE") + " km"
+        const mileageText = Number.isFinite(mileageNumber)
+            ? mileageNumber.toLocaleString("en-KE") + " km"
             : String(mileage) + " km";
 
         details.push(["Mileage", mileageText]);
@@ -1308,45 +1332,35 @@ function createTruckDetails(post) {
     }
 
     if (post.fuel_type || post.fuel) {
-        details.push(["Fuel", post.fuel_type || post.fuel]);
+        details.push([
+            "Fuel",
+            post.fuel_type || post.fuel
+        ]);
     }
 
     if (post.transmission) {
         details.push(["Transmission", post.transmission]);
     }
 
-    if (post.seating_capacity || post.passenger_capacity) {
-        details.push([
-            "Capacity",
-            post.seating_capacity || post.passenger_capacity
-        ]);
-    }
-
-    if (post.load_capacity || post.payload_capacity) {
-        details.push([
-            "Load Capacity",
-            post.load_capacity || post.payload_capacity
-        ]);
-    }
-
-    if (post.axles) {
-        details.push(["Axles", post.axles]);
-    }
-
     if (post.location || post.town) {
-        details.push(["Location", post.location || post.town]);
+        details.push([
+            "Location",
+            post.location || post.town
+        ]);
     }
 
-    if (!details.length) return "";
+    if (!details.length) {
+        return "";
+    }
 
     return `
         <div class="mc-truck-details">
             ${details.map(([label, value]) => `
                 <div class="mc-truck-detail">
-                    <span class="mc-truck-label">
+                    <span class="mc-detail-label">
                         ${escapeHTML(label)}
                     </span>
-                    <span class="mc-truck-value">
+                    <span class="mc-detail-value">
                         ${escapeHTML(value)}
                     </span>
                 </div>
@@ -1356,104 +1370,63 @@ function createTruckDetails(post) {
 }
 
 
-/* Truck / bus photo gallery */
+/* Build the truck photo gallery */
 function createTruckGallery(post, postId, title) {
-    const images = getTruckPostImages(post);
+    const images = getPostImages(post);
 
-    if (!images.length) {
-        images.push("/static/images/default.jpg");
-    }
+    // Count only photos actually uploaded by the seller
+    const photoCount = images.length;
 
-    const url = "/post/" + encodeURIComponent(postId);
-    const sideImages = images.slice(1, 3);
-    const remaining = Math.max(0, images.length - 3);
+    // Use a default image only for display, never for counting
+    const mainImage = photoCount > 0
+        ? images[0]
+        : "/static/images/default.jpg";
+
+    const safeTitle = escapeHTML(title || "truckr for sale");
+    const postURL = "/post/" + encodeURIComponent(postId);
 
     return `
         <div class="mc-truck-gallery">
-
             <a
                 class="mc-truck-main-image"
-                href="${url}"
-                aria-label="View ${escapeHTML(title)}"
+                href="${postURL}"
+                aria-label="View ${safeTitle}"
             >
                 <img
-                    src="${escapeHTML(images[0])}"
-                    alt="${escapeHTML(title)}"
+                    src="${escapeHTML(mainImage)}"
+                    alt="${safeTitle}"
                     loading="lazy"
                     decoding="async"
                     onerror="this.onerror=null;this.src='/static/images/default.jpg';"
                 >
+
+                ${photoCount > 0 ? `
+                    <span class="mc-photo-count">
+                        <i class="fa-regular fa-images"></i>
+                        ${photoCount} photo${photoCount === 1 ? "" : "s"}
+                    </span>
+                ` : ""}
             </a>
-
-            ${sideImages.length ? `
-                <div class="mc-truck-side-images">
-                    ${sideImages.map((image, index) => {
-                        const showCount =
-                            index === sideImages.length - 1 && remaining > 0;
-
-                        return `
-                            <a
-                                class="mc-truck-side-image"
-                                href="${url}"
-                                aria-label="View truck or bus photos"
-                            >
-                                <img
-                                    src="${escapeHTML(image)}"
-                                    alt="${escapeHTML(title)} photo ${index + 2}"
-                                    loading="lazy"
-                                    decoding="async"
-                                    onerror="this.onerror=null;this.style.visibility='hidden';"
-                                >
-
-                                ${showCount ? `
-                                    <span class="mc-truck-photo-count">
-                                        +${remaining}
-                                    </span>
-                                ` : ""}
-                            </a>
-                        `;
-                    }).join("")}
-
-                    ${sideImages.length === 1 && remaining > 0 ? `
-                        <a
-                            class="mc-truck-side-image mc-truck-count-only"
-                            href="${url}"
-                            aria-label="View more photos"
-                        >
-                            <span class="mc-truck-photo-count">
-                                +${remaining}
-                            </span>
-                        </a>
-                    ` : ""}
-                </div>
-            ` : ""}
-
-            <span class="mc-truck-photo-total">
-                <i class="fa-regular fa-images"></i>
-                ${images.length} photo${images.length === 1 ? "" : "s"}
-            </span>
-
         </div>
     `;
 }
 
 
-/* Main truck / bus card */
+/* Main truck card */
 function createPostCard(post) {
     const postId = String(post.id || "");
-    const title = post.title || "Truck listing";
-    const description = String(post.description || "");
+
+    const title = post.title || "Untitled truck listing";
+    const safeTitle = escapeHTML(title);
 
     const sponsored = Boolean(
         post.is_sponsored ||
-        (
-            post.sponsored_until &&
-            new Date(post.sponsored_until) > new Date()
-        )
+        post.sponsored_until && new Date(post.sponsored_until) > new Date()
     );
 
     const featured = Boolean(
-        post.is_featured || post.featured
+        post.is_featured ||
+        post.featured
     );
 
     const salePost = isTruckSalePost(post);
@@ -1463,43 +1436,110 @@ function createPostCard(post) {
             ? "Contact Business"
             : "Contact Seller";
 
-    const price = formatTruckPrice(
-        post.price ?? post.selling_price ?? post.amount
-    );
+    const priceValue =
+        post.price ??
+        post.selling_price ??
+        post.amount;
+
+    const price = formatTruckPrice(priceValue);
 
     const badges = `
         <div class="mc-truck-badges">
             ${featured ? `
-                <span class="mc-truck-badge mc-truck-featured">
+                <span class="mc-truck-badge mc-featured-badge">
                     <i class="fa-solid fa-star"></i> Featured
                 </span>
             ` : ""}
 
             ${sponsored ? `
-                <span class="mc-truck-badge mc-truck-sponsored">
+                <span class="mc-truck-badge mc-sponsored-badge">
                     <i class="fa-solid fa-bullhorn"></i> Sponsored
                 </span>
             ` : ""}
         </div>
     `;
 
-    const saleActions = postId ? `
+    const saleActions =  postId ? `
         <div class="mc-truck-sale-actions">
-            <a
-                href="/post/${encodeURIComponent(postId)}?contact=seller"
-                class="mc-truck-button mc-truck-contact"
-            >
-                <i class="fa-solid fa-phone"></i>
-                ${sellerLabel}
-            </a>
+            <div style="position:relative;display:inline-flex;flex:0 0 auto;align-self:flex-start;height:auto;">
 
-            <a
-                href="/post/${encodeURIComponent(postId)}?request=motteck"
-                class="mc-truck-button mc-truck-request"
-            >
-                <i class="fa-solid fa-handshake"></i>
-                Request MOTTECK
-            </a>
+                  <button
+                      type="button"
+                      class="mc-truck-button mc-contact-button"
+                      onclick="openSellerContactMenu(event, this)"
+                      data-phone="${escapeHTML(
+                          post.phone ||
+                          post.business_phone ||
+                          post.seller_phone ||
+                          post.contact_phone ||
+                          post.whatsapp_number ||
+                          post.whatsapp ||
+                          ''
+                       )}"
+                    >
+                       <i class="fa-solid fa-phone"></i>
+                       ${sellerLabel}
+                    </button>
+
+                    <div
+                        class="mc-contact-dropdown"
+                        style="
+                            display:none;
+                            position:fixed;
+                            top:calc(100% + 4px);
+                            left:0;
+                            width:180px;
+                            background:#fff;
+                            border:1px solid #ddd;
+                            border-radius:8px;
+                            box-shadow:0 4px 12px rgba(0,0,0,0.15);
+                            z-index:9999;
+                            padding:6px 0;
+                            height:auto;
+                        "
+                    >
+
+                        <a
+                           href="#"
+                           onclick="event.preventDefault();"
+                           class="mc-contact-call"
+                           style="
+                               display:block;
+                               padding:12px;
+                               color:#222;
+                               text-decoration:none;
+                            "
+                        >
+                            <i class="fa-solid fa-phone"></i>
+                            Call
+                        </a>
+
+                        <a
+                           href="#"
+                           onclick="event.preventDefault();"
+                           class="mc-contact-whatsapp"
+                           style="
+                               display:block;
+                               padding:12px;
+                               color:#222;
+                               text-decoration:none;
+                           "
+                        >
+                           <i class="fa-brands fa-whatsapp"></i>
+                           WhatsApp
+                        </a>
+
+                    </div>
+
+                </div>
+                
+                <a
+                   href="/post/${encodeURIComponent(postId)}?request=motteck"
+                        class="mc-truck-button mc-request-button"
+                >
+                  <i class="fa-solid fa-handshake"></i>
+                          Request MOTTECK
+                </a>
         </div>
     ` : "";
 
@@ -1523,7 +1563,7 @@ function createPostCard(post) {
                     class="mc-truck-title-link"
                 >
                     <h3 class="mc-truck-title">
-                        ${escapeHTML(title)}
+                        ${safeTitle}
                     </h3>
                 </a>
 
@@ -1542,7 +1582,7 @@ function createPostCard(post) {
                         id="like-btn-${escapeHTML(postId)}"
                         class="post-action-btn like-action mc-truck-engagement-btn"
                         onclick="likePost('${escapeHTML(postId)}')"
-                        aria-label="Like listing"
+                        aria-label="Like truck listing"
                     >
                         <i class="fa-regular fa-heart"></i>
                         <span id="like-count-${escapeHTML(postId)}">
@@ -1561,8 +1601,8 @@ function createPostCard(post) {
                     <button
                         type="button"
                         class="post-action-btn share-action mc-truck-engagement-btn"
-                        onclick="sharePost('${escapeHTML(postId)}')"
-                        aria-label="Share listing"
+                        onclick="sharePost('${escapeHTML(postId)}', '${escapeHTML(title).replace(/'/g, "\\'")}')"
+                        aria-label="Share truck listing"
                     >
                         <i class="fa-solid fa-share-nodes"></i>
                         <span>Share</span>
@@ -1574,19 +1614,113 @@ function createPostCard(post) {
                     href="/post/${encodeURIComponent(postId)}"
                     class="mc-truck-view-details"
                 >
-                    View Truck Details
+                    View truck Details
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
 
                 ${saleActions}
 
             </div>
+
         </article>
     `;
 }
 
+/* ==============================================
+CONTROL CONTACT SELLER
+=============================================*/
 
+function openSellerContactMenu(event, button) {
 
+    event.stopPropagation();
+
+    // Close any existing menu
+    const existingMenu = document.getElementById("sellerContactFloatingMenu");
+
+    if (existingMenu) {
+        if (existingMenu._triggerButton === button) {
+            existingMenu.remove();
+            return;
+        }
+
+        existingMenu.remove();
+    }
+
+    // Create dropdown menu
+    const menu = document.createElement("div");
+
+    menu.id = "sellerContactFloatingMenu";
+    menu._triggerButton = button;
+
+    menu.style.cssText = `
+        position:fixed;
+        background:#fff;
+        border:1px solid #ddd;
+        border-radius:8px;
+        box-shadow:0 6px 20px rgba(0,0,0,0.20);
+        z-index:999999;
+        width:180px;
+        padding:6px 0;
+        font-family:inherit;
+    `;
+
+    menu.innerHTML = `
+        <div style="padding:12px;color:#222;cursor:pointer;">
+            <i class="fa-solid fa-phone"></i> Call
+        </div>
+
+        <div style="padding:12px;color:#222;cursor:pointer;">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </div>
+    `;
+
+    document.body.appendChild(menu);
+
+    // Position menu beneath the clicked button
+    const rect = button.getBoundingClientRect();
+
+    menu.style.left = rect.left + "px";
+    menu.style.top = rect.bottom + "px";
+
+    // Prevent menu from going outside the screen
+    const menuRect = menu.getBoundingClientRect();
+
+    if (menuRect.right > window.innerWidth) {
+        menu.style.left = (window.innerWidth - menuRect.width - 10) + "px";
+    }
+
+    if (menuRect.bottom > window.innerHeight) {
+        menu.style.top = (rect.top - menuRect.height) + "px";
+    }
+
+    // Close menu and remove listeners
+    function closeMenu() {
+        menu.remove();
+
+        document.removeEventListener("click", outsideClick);
+        window.removeEventListener("scroll", closeMenu, true);
+        window.removeEventListener("resize", closeMenu);
+    }
+
+    // Close when clicking outside
+    function outsideClick(e) {
+        if (!menu.contains(e.target) && !button.contains(e.target)) {
+            closeMenu();
+        }
+    }
+
+    // Close immediately when scrolling
+    window.addEventListener("scroll", closeMenu, true);
+
+    // Close if screen size changes
+    window.addEventListener("resize", closeMenu);
+
+    // Detect outside clicks
+    setTimeout(() => {
+        document.addEventListener("click", outsideClick);
+    }, 0);
+
+}
 
 /* =========================================================
    FOLLOW
@@ -2104,11 +2238,12 @@ async function loadCategoryPosts() {
         const categoryPosts =
             posts.filter(
                 post => {
-
-                    return String(
+                    
+                    const postCategory = String(
                         post.category || ""
-                    ).toLowerCase()
-                    === category;
+                    ).toLowerCase().trim();
+                    
+                    return ["truck", "truckS"].includes(postCategory);
 
                 }
             );
@@ -2166,8 +2301,9 @@ async function loadCategoryPosts() {
 
 }
 
+
 /* =========================================================
-   FEATURED AND RECENT Trucks & Bus
+   FEATURED AND RECENT truck
 ========================================================= */
 
 function isFeaturedTruckPost(post) {
@@ -2224,7 +2360,7 @@ function renderPosts(posts, isSearch = false) {
 
                 <p>
                     There are no published
-                    posts in the truck & bus category yet.
+                    posts in the TruckS & Bus category yet.
                 </p>
 
             </div>
@@ -2256,7 +2392,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       GET FEATURED Truck & Bus
+       GET FEATURED truck
        MAXIMUM 4
     ===================================== */
 
@@ -2266,7 +2402,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     const featuredIds = new Set(
-        featuredTruck.map(post => String(post.id))
+        featuredtruck.map(post => String(post.id))
     );
 
 
@@ -2278,7 +2414,7 @@ function renderPosts(posts, isSearch = false) {
 
         featuredSection.style.display = "";
 
-        featuredContainer.innerHTML = featuredTruck
+        featuredContainer.innerHTML = featuredtruck
             .map(post => createPostCard(post))
             .join("");
 
@@ -2292,8 +2428,8 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       REMOVE DISPLAYED FEATURED Truck & Bus
-       FROM RECENT Truck & Bus
+       REMOVE DISPLAYED FEATURED truck
+       FROM RECENT truck
     ===================================== */
 
     const remainingTruck = posts.filter(post => {
@@ -2323,7 +2459,7 @@ function renderPosts(posts, isSearch = false) {
 
     /* =====================================
        INSERT SPONSORED AFTER EVERY
-       3 REGULAR Truck & Bus
+       3 REGULAR truck
     ===================================== */
 
     const recentTruck = [];
@@ -2352,7 +2488,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       DISPLAY RECENT TRUCK &Bus
+       DISPLAY RECENT truck
     ===================================== */
 
     if (recentTruck.length === 0) {
@@ -2364,7 +2500,7 @@ function renderPosts(posts, isSearch = false) {
                 <h3>No recent Truck & Bus yet</h3>
 
                 <p>
-                    Check back later for more truck & bus  listings.
+                    Check back later for more Truck & Bus listings.
                 </p>
 
             </div>
@@ -2387,6 +2523,7 @@ function renderPosts(posts, isSearch = false) {
     initLikes();
 
 }
+
 
 /* =========================================================
    SEARCH
@@ -2416,7 +2553,7 @@ function searchCategoryPosts(query) {
 
 
     /* =====================================
-       SEARCH Truck & Bus
+       SEARCH truck & BUS
     ===================================== */
 
     const results = motteckCategoryPosts.filter(post => {
@@ -2473,7 +2610,7 @@ function searchCategoryPosts(query) {
                 <h3>No results found</h3>
 
                 <p>
-                    We couldn't find a car matching
+                    We couldn't find a truck & bus matching
                     "${escapeHTML(query)}".
                 </p>
 
@@ -2502,6 +2639,7 @@ document
         searchCategoryPosts(this.value);
 
     });
+
 
 /* =========================================================
    START

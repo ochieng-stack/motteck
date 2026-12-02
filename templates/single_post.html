@@ -594,35 +594,89 @@
 
 
         <!-- PHOTO GALLERY -->
+
+        <!-- =========================================================
+              PHOTO GALLERY
+        ========================================================= -->
+
         <div class="post-photo-gallery">
 
-            <!-- NEW IMAGE ARRAY -->
-            {% if post.image_urls %}
+             <!-- MULTIPLE IMAGES -->
+             {% if post.image_urls %}
 
-                {% for image in post.image_urls %}
+                 {% for image in post.image_urls %}
 
-                    {% if image %}
+                     {% if image %}
 
-                    <div class="post-photo">
+                     <div class="post-photo">
 
-                        <img src="{{ image }}"
-                             alt="{{ post.title or 'MOTTECK Post Image' }}"
-                             {% if loop.first %}
-                             loading="eager"
-                             fetchpriority="high"
-                             {% else %}
-                             loading="lazy"
-                             {% endif %}
-                             decoding="async">
+                         <img src="{{ image }}"
+                              alt="{{ post.title or 'MOTTECK Post Image' }}"
+                              {% if loop.first %}
+                              loading="eager"
+                              fetchpriority="high"
+                              {% else %}
+                              loading="lazy"
+                              {% endif %}
+                              decoding="async">
 
-                    </div>
+                      </div>
 
-                    {% endif %}
+                      {% endif %}
 
-                {% endfor %}
-            <!-- =========================================
-                   IMAGE LIGHTBOX
-            ========================================= -->
+                   {% endfor %}
+
+               <!-- SINGLE IMAGE FALLBACK -->
+               {% elif post.image_url %}
+
+                  <div class="post-photo">
+
+                      <img src="{{ post.image_url }}"
+                           alt="{{ post.title or 'MOTTECK Post Image' }}"
+                           loading="eager"
+                           fetchpriority="high"
+                           decoding="async">
+
+                  </div>
+
+             {% endif %}
+
+             <!-- OLD ADDITIONAL IMAGES STORED IN DESCRIPTION -->
+             {% if not post.image_urls and post.description %}
+
+                 {% for paragraph in post.description.split('\n') %}
+
+                     {% set line = paragraph.strip() %}
+
+                     {% if line and (
+                         line.endswith('.jpg')
+                         or line.endswith('.jpeg')
+                         or line.endswith('.png')
+                         or line.endswith('.gif')
+                         or line.endswith('.webp')
+                      ) %}
+
+                          <div class="post-photo">
+
+                              <img src="{{ line }}"
+                                   alt="{{ post.title or 'MOTTECK Post Image' }}"
+                                   loading="lazy"
+                                   decoding="async">
+
+                          </div>
+
+                     {% endif %}
+
+                 {% endfor %}
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =========================================================
+             IMAGE LIGHTBOX
+         ========================================================= -->
 
         <div class="post-lightbox"
              id="postLightbox"
@@ -635,82 +689,31 @@
                      id="lightboxClose"
                      aria-label="Close image viewer">
                  &times;
-              </button>
+             </button>
 
-              <button type="button"
-                      class="lightbox-prev"
-                      id="lightboxPrev"
-                      aria-label="Previous image">
-                 &#10094;
-              </button>
+             <button type="button"
+                     class="lightbox-prev"
+                     id="lightboxPrev"
+                     aria-label="Previous image">
+                &#10094;
+             </button>
 
-              <img src=""
-                   alt="Expanded MOTTECK post image"
-                   class="post-lightbox-image"
-                   id="lightboxImage">
+          <img src=""
+                  alt="Expanded MOTTECK post image"
+                  class="post-lightbox-image"
+                  id="lightboxImage">
 
-               <button type="button"
-                       class="lightbox-next"
-                       id="lightboxNext"
-                       aria-label="Next image">
-                   &#10095;
-                </button>
+          <button type="button"
+                  class="lightbox-next"
+                  id="lightboxNext"
+                  aria-label="Next image">
+              &#10095;
+           </button>
 
-                <div class="lightbox-counter" id="lightboxCounter"></div>
-
-            </div>
-            <!-- OLD POSTS FALLBACK -->
-            {% elif post.image_url %}
-
-            <div class="post-photo">
-
-                <img src="{{ post.image_url }}"
-                     alt="{{ post.title or 'MOTTECK Post Image' }}"
-                     loading="eager"
-                     fetchpriority="high"
-                     decoding="async">
-
-            </div>
-
-            {% endif %}
-
-
-            <!-- OLD ADDITIONAL IMAGES STORED IN DESCRIPTION -->
-            {% if not post.image_urls and post.description %}
-
-                {% for paragraph in post.description.split('\n') %}
-
-                    {% set line = paragraph.strip() %}
-
-                    {% if line %}
-
-                        {% if (
-                            line.endswith('.jpg')
-                            or line.endswith('.jpeg')
-                            or line.endswith('.png')
-                            or line.endswith('.gif')
-                            or line.endswith('.webp')
-                        ) %}
-
-                        <div class="post-photo">
-
-                            <img src="{{ line }}"
-                                 alt="{{ post.title or 'MOTTECK Post Image' }}"
-                                 loading="lazy"
-                                 decoding="async">
-
-                        </div>
-
-                        {% endif %}
-
-                    {% endif %}
-
-                {% endfor %}
-
-            {% endif %}
+            <div class="lightbox-counter" id="lightboxCounter"></div>
 
         </div>
-
+         
 
         <!-- ENGAGEMENT -->
         <div class="post-engagement">
