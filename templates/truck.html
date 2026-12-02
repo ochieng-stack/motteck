@@ -920,6 +920,7 @@ function getCategoryLabel(value) {
     return value || "";
 
 }
+
 /* =========================================================
    CREATE AUTHORHEADER
 ========================================================= */
@@ -1382,7 +1383,7 @@ function createTruckGallery(post, postId, title) {
         ? images[0]
         : "/static/images/default.jpg";
 
-    const safeTitle = escapeHTML(title || "truckr for sale");
+    const safeTitle = escapeHTML(title || "truck for sale");
     const postURL = "/post/" + encodeURIComponent(postId);
 
     return `

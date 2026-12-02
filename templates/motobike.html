@@ -11,7 +11,7 @@
     <title> MOTOBIKE | MOTTECK</title>
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='motobike.css') }}">
+          href="{{ url_for('static', filename='MOTOBIKE.css') }}">
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
@@ -124,7 +124,7 @@
                     </span>
 
                 </a>
-                
+
                 <a
                     href="{{ url_for('public_profile', user_id=session.get('user_id')) }}"
                     class="profile-menu-item"
@@ -294,12 +294,16 @@
         About
 
     </a>
+    
 
     <a href="{{ url_for('sell_on_motteck') }}">
 
         <i class="fa-solid fa-store"></i>
+
         Sell on MOTTECK
+
     </a>
+
 
     <a href="{{ url_for('car') }}">
 
@@ -315,7 +319,7 @@
         <i class="fa-solid fa-truck"></i>
         <i class="fa-solid fa-bus"></i>
 
-        Truck / Bus
+        Truck/Bus
 
     </a>
 
@@ -349,7 +353,7 @@
 
     <a href="{{ url_for('contact') }}">
 
-        <i class="fas fa-envelope"></i>
+        <i class="fas fa-phone"></i>
 
         Contact
 
@@ -368,22 +372,24 @@
 
 
     <a
-        href="{{ url_for('car') }}">
+        href="{{ url_for('car') }}" >
         CAR
     </a>
 
 
     <a href="{{ url_for('truck') }}" >
-        TRUCK/Bus
+        TRUCK/BUS
     </a>
 
 
-    <a href="{{ url_for('motobike') }}" class="active">
+    <a href="{{ url_for('motobike') }}"
+    class="active"
+    >
         BIKES
     </a>
 
 
-    <a href="{{ url_for('accessorie') }}" >
+    <a href="{{ url_for('accessorie') }}">
         ACCESSORIE
     </a>
 
@@ -412,17 +418,14 @@
             type="text"
             id="motobikeSearch"
             class="search-input"
-            placeholder="Search motobike only..."
+            placeholder="Search motobikes only..."
             autocomplete="off"
         >
 
     </div>
 
-
-    <!-- POSTS -->
-
 <!-- =====================================
-     FEATURED Bike
+     FEATURED motobike
 ===================================== -->
 
 <section
@@ -430,7 +433,7 @@
     class="featured-section"
 >
 
-    <h2>Featured Bike</h2>
+    <h2>Featured motobike</h2>
 
     <div
         id="featured-posts"
@@ -441,16 +444,22 @@
 
 
 <!-- =====================================
-     RECENT CARS
+     RECENT motobike
 ===================================== -->
 
 <section
     id="recent-section"
     class="recent-section"
 >
+<div class="recent-header">
+    <div class="recent-title">
+        <i class="fa-solid fa-motorcycle"></i>
+        <h2 class="recent">Recent Motobike</h2>
+    </div>
+</div>
 
-    <h2>Recent Bike</h2>
-
+<div class="recent-line"></div>
+<a href="motobike.html" class="view-all">View All<i class="fasfa-arrow-right"></i></a>
     <div
         id="motobikePost"
         class="post-container recent-posts"
@@ -478,7 +487,7 @@
 
 
         <p class="footer-text">
-
+            
             MOTTECK is a Kenyan marketplace and connection platform
             helping customers discover vehicles, products, services and
             businesses while helping businesses reach potential customers.
@@ -587,7 +596,7 @@
             </p>
 
             <p>
-                Location: Niarobi,Kenya
+                Location: Nairobi,Kenya
             </p>
 
             <div class="social-box">
@@ -911,6 +920,7 @@ function getCategoryLabel(value) {
     return value || "";
 
 }
+
 /* =========================================================
    CREATE AUTHORHEADER
 ========================================================= */
@@ -1086,6 +1096,7 @@ function createAuthorHeader(post) {
 
     `;
 }
+
 /* =========================================================
    TOGGLE FOR FOLLOW
 ========================================================= */
@@ -1144,82 +1155,113 @@ async function toggleFollow(userId, button) {
 
 
 /* =========================================================
-   CREATE MOTOBIKE POST CARD
+   CREATE motobike POST CARD
 ========================================================= */
 
-function createPostCard(post) {
+function normalizePostImage(image) {
+    if (!image || typeof image !== "string") return "";
 
-    const postId = String(post.id || "");
+    image = image.trim();
 
-    const title = escapeHTML(post.title || "Untitled Bike");
+    if (!image) return "";
 
-    const description = String(post.description || "");
-
-    const safeDescription = escapeHTML(description).replace(/\n/g, "<br>");
-
-    /* -----------------------------------------------------
-       COLLECT ALL UPLOADED IMAGES
-       Supports common image field names.
-    ----------------------------------------------------- */
-
-    function parseImageList(value) {
-        if (Array.isArray(value)) return value;
-
-        if (typeof value === "string" && value.trim()) {
-            try {
-                const parsed = JSON.parse(value);
-                if (Array.isArray(parsed)) return parsed;
-            } catch (error) {
-                // A normal image URL is handled below.
-            }
-
-            return [value];
-        }
-
-        return [];
+    if (
+        image.startsWith("https://") ||
+        image.startsWith("http://") ||
+        image.startsWith("/")
+    ) {
+        return image;
     }
 
-    const imageCandidates = [
-        post.image,
-        post.image_url,
-        post.cover_image,
-        ...parseImageList(post.images),
-        ...parseImageList(post.image_urls),
-        ...parseImageList(post.photos),
-        ...parseImageList(post.gallery),
-        ...parseImageList(post.additional_images)
+    return "/static/" + image.replace(/^\/+/, "");
+}
+
+
+/* Get all uploaded photos supported by the post data */
+function getPostImages(post) {
+    let images = [];
+
+    const possibleArrays = [
+        post.images,
+        post.image_urls,
+        post.photos,
+        post.gallery,
+        post.additional_images
     ];
 
-    function normalizeImage(value) {
-        if (!value || typeof value !== "string") return "";
-
-        let url = value.trim();
-
-        if (!url) return "";
-
-        if (!url.startsWith("http://") &&
-            !url.startsWith("https://") &&
-            !url.startsWith("/")) {
-            url = "/static/" + url.replace(/^static\//, "");
+    possibleArrays.forEach(value => {
+        if (typeof value === "string") {
+            try {
+                value = JSON.parse(value);
+            } catch (error) {
+                value = [value];
+            }
         }
 
-        return url;
+        if (Array.isArray(value)) {
+            images = images.concat(
+                value.map(item => {
+                    if (typeof item === "string") return item;
+
+                    if (item && typeof item === "object") {
+                        return item.url || item.image_url || item.src || "";
+                    }
+
+                    return "";
+                })
+            );
+        }
+    });
+
+    const primary =
+        post.image_url ||
+        post.image ||
+        post.cover_image ||
+        "";
+
+    if (primary) {
+        images.unshift(primary);
     }
 
-    const images = [...new Set(
-        imageCandidates
-            .map(normalizeImage)
-            .filter(Boolean)
-    )];
+    const uniqueImages = [
+        ...new Set(
+            images
+                .map(normalizePostImage)
+                .filter(Boolean)
+        )
+    ];
 
-    const fallbackImage = "/static/images/default.jpg";
-    const mainImage = images[0] || fallbackImage;
+    return uniqueImages;
+}
 
-    /* -----------------------------------------------------
-       SPONSORED / FEATURED BADGES
-    ----------------------------------------------------- */
 
-    const postTypes = [
+/* Format Kenyan shilling prices */
+function formatMotobikePrice(value) {
+    if (
+        value === null ||
+        value === undefined ||
+        String(value).trim() === ""
+    ) {
+        return "";
+    }
+
+    const number = Number(
+        String(value).replace(/[,\s]/g, "")
+    );
+
+    if (!Number.isFinite(number)) {
+        return escapeHTML(value);
+    }
+
+    return "KSh " + number.toLocaleString("en-KE", {
+        maximumFractionDigits: 2
+    });
+}
+
+
+/* Check whether this is a Motobike listing for sale */
+function isMotobikeSalePost(post) {
+    const values = [
         post.post_type,
         post.type,
         post.listing_type,
@@ -1230,163 +1272,8 @@ function createPostCard(post) {
     .filter(Boolean)
     .map(value => String(value).toLowerCase().trim());
 
-    const isSponsored =
-        post.is_sponsored === true ||
-        post.is_sponsored === 1 ||
-        postTypes.includes("sponsored");
-
-    const isFeatured =
-        post.is_featured === true ||
-        post.is_featured === 1 ||
-        postTypes.includes("featured");
-
-    let badges = "";
-
-    if (isFeatured) {
-        badges += `
-            <span class="mc-bike-badge mc-bike-featured">
-                <i class="fa-solid fa-star"></i> Featured
-            </span>
-        `;
-    }
-
-    if (isSponsored) {
-        badges += `
-            <span class="mc-bike-badge mc-bike-sponsored">
-                <i class="fa-solid fa-bullhorn"></i> Sponsored
-            </span>
-        `;
-    }
-
-    /* -----------------------------------------------------
-       BIKE DETAILS
-    ----------------------------------------------------- */
-
-    const details = [];
-
-    const bikeType =
-        post.vehicle_type ||
-        post.bike_type ||
-        post.motorbike_type ||
-        post.body_type;
-
-    const vehicle_year = post.vehicle_year;
-
-    const mileage =
-        post.mileage ??
-        post.mileage_km ??
-        post.kilometers ??
-        post.kms;
-
-    const condition = post.condition;
-
-    const fuel =
-        post.fuel_type ||
-        post.fuel;
-
-    const transmission =
-        post.transmission ||
-        post.gearbox;
-
-    const engineCapacity =
-        post.engine_capacity ||
-        post.engine_cc ||
-        post.cc;
-
-    if (bikeType) {
-        details.push(["Bike Type", bikeType]);
-    }
-
-    if (vehicle_year) {
-        details.push(["vehicle_year", vehicle_year]);
-    }
-
-    if (mileage !== undefined && mileage !== null && mileage !== "") {
-        details.push([
-            "Mileage",
-            Number.isFinite(Number(mileage))
-                ? Number(mileage).toLocaleString("en-KE") + " km"
-                : mileage
-        ]);
-    }
-
-    if (condition) {
-        details.push(["Condition", condition]);
-    }
-
-    if (engineCapacity) {
-        const ccText = String(engineCapacity).toLowerCase().includes("cc")
-            ? engineCapacity
-            : engineCapacity + " cc";
-
-        details.push(["Engine", ccText]);
-    }
-
-    if (fuel) {
-        details.push(["Fuel", fuel]);
-    }
-
-    if (transmission) {
-        details.push(["Transmission", transmission]);
-    }
-    
-    const detailsHTML = details.length
-        ? `
-            <div class="mc-bike-details">
-                ${details.map(([label, value]) => `
-                    <div class="mc-bike-detail">
-                         <span class="mc-bike-detail-label">
-                             ${escapeHTML(label)}
-                         </span>
-                         <strong class="mc-bike-detail-value">
-                             ${escapeHTML(value)}
-                         </strong>
-                     </div>
-                 `).join("")}
-             </div>
-        `
-        : "";
-    /* -----------------------------------------------------
-       PRICE
-    ----------------------------------------------------- */
-
-    const rawPrice =
-        post.price ??
-        post.selling_price ??
-        post.amount;
-
-    let priceHTML = "";
-
-    if (rawPrice !== undefined && rawPrice !== null && rawPrice !== "") {
-        let formattedPrice = String(rawPrice).trim();
-
-        if (typeof rawPrice === "number" ||
-            (typeof rawPrice === "string" &&
-             /^[\d,]+(?:\.\d+)?$/.test(formattedPrice))) {
-
-            const numericPrice = Number(formattedPrice.replace(/,/g, ""));
-
-            if (Number.isFinite(numericPrice)) {
-                formattedPrice = "KSh " +
-                    numericPrice.toLocaleString("en-KE", {
-                        maximumFractionDigits: 2
-                    });
-            }
-        }
-
-        priceHTML = `
-            <div class="mc-bike-price">
-                ${escapeHTML(formattedPrice)}
-            </div>
-        `;
-    }
-
-    /* -----------------------------------------------------
-       SALE ACTIONS
-    ----------------------------------------------------- */
-
-    const salePost =
-        postTypes.some(value =>
+    return (
+        values.some(value =>
             [
                 "sale",
                 "for_sale",
@@ -1397,171 +1284,306 @@ function createPostCard(post) {
         ) ||
         post.is_for_sale === true ||
         post.for_sale === true ||
-        post.is_listing === true;
+        post.is_listing === true
+    );
+}
+
+
+/* Build a Motobike's specifications */
+function createMotobikeDetails(post)  {
+    const details = [];
+
+    const makeModel =
+        post.make_model ||
+        [post.make, post.model].filter(Boolean).join(" ");
+
+    if (makeModel) {
+        details.push(["Make / Model", makeModel]);
+    } else if (post.vehicle_type || post.motobike_type) {
+        details.push([
+            "Type",
+            post.vehicle_type || post.motobike_type
+        ]);
+    }
+
+    if (post.vehicle_year) {
+        details.push(["vehicle_year", post.vehicle_year]);
+    }
+
+    const mileage =
+        post.mileage ??
+        post.kilometers ??
+        post.kilometres ??
+        post.mileage_km;
+
+    if (mileage !== null && mileage !== undefined && mileage !== "") {
+        const mileageNumber = Number(
+            String(mileage).replace(/[,\s]/g, "")
+        );
+
+        const mileageText = Number.isFinite(mileageNumber)
+            ? mileageNumber.toLocaleString("en-KE") + " km"
+            : String(mileage) + " km";
+
+        details.push(["Mileage", mileageText]);
+    }
+
+    if (post.condition) {
+        details.push(["Condition", post.condition]);
+    }
+
+    if (post.fuel_type || post.fuel) {
+        details.push([
+            "Fuel",
+            post.fuel_type || post.fuel
+        ]);
+    }
+
+    if (post.transmission) {
+        details.push(["Transmission", post.transmission]);
+    }
+
+    if (post.location || post.town) {
+        details.push([
+            "Location",
+            post.location || post.town
+        ]);
+    }
+
+    if (!details.length) {
+        return "";
+    }
+
+    return `
+        <div class="mc-motobike-details">
+            ${details.map(([label, value]) => `
+                <div class="mc-motobike-detail">
+                    <span class="mc-detail-label">
+                        ${escapeHTML(label)}
+                    </span>
+                    <span class="mc-detail-value">
+                        ${escapeHTML(value)}
+                    </span>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+
+/* Build the Motobike photo gallery */
+function createMotobikeGallery(post, postId, title) {
+    const images = getPostImages(post);
+
+    // Count only photos actually uploaded by the seller
+    const photoCount = images.length;
+
+    // Use a default image only for display, never for counting
+    const mainImage = photoCount > 0
+        ? images[0]
+        : "/static/images/default.jpg";
+
+    const safeTitle = escapeHTML(title || "Motobike for sale");
+    const postURL = "/post/" + encodeURIComponent(postId);
+
+    return `
+        <div class="mc-motobike-gallery">
+            <a
+                class="mc-motobike-main-image"
+                href="${postURL}"
+                aria-label="View ${safeTitle}"
+            >
+                <img
+                    src="${escapeHTML(mainImage)}"
+                    alt="${safeTitle}"
+                    loading="lazy"
+                    decoding="async"
+                    onerror="this.onerror=null;this.src='/static/images/default.jpg';"
+                >
+
+                ${photoCount > 0 ? `
+                    <span class="mc-photo-count">
+                        <i class="fa-regular fa-images"></i>
+                        ${photoCount} photo${photoCount === 1 ? "" : "s"}
+                    </span>
+                ` : ""}
+            </a>
+        </div>
+    `;
+}
+
+
+/* Main Motobike card */
+function createPostCard(post) {
+    const postId = String(post.id || "");
+
+    const title = post.title || "Untitled motobike listing";
+    const safeTitle = escapeHTML(title);
+
+    const sponsored = Boolean(
+        post.is_sponsored ||
+        post.sponsored_until && new Date(post.sponsored_until) > new Date()
+    );
+
+    const featured = Boolean(
+        post.is_featured ||
+        post.featured
+    );
+
+    const salePost = isMotobikeSalePost(post);
 
     const sellerLabel =
         String(post.account_type || "").toLowerCase() === "business"
             ? "Contact Business"
             : "Contact Seller";
 
-    const saleActions = postId ? `
-        <div class="mc-bike-sale-actions">
+    const priceValue =
+        post.price ??
+        post.selling_price ??
+        post.amount;
 
-            <a
-                href="/post/${encodeURIComponent(postId)}?contact=seller"
-                class="mc-bike-action mc-bike-contact"
-            >
-                <i class="fa-solid fa-phone"></i>
-                ${sellerLabel}
-            </a>
+    const price = formatMotobikePrice(priceValue);
 
-            <a
-                href="/post/${encodeURIComponent(postId)}?request=motteck"
-                class="mc-bike-action mc-bike-request"
-            >
-                <i class="fa-solid fa-handshake"></i>
-                Request MOTTECK
-            </a>
+    const badges = `
+        <div class="mc-motobike-badges">
+            ${featured ? `
+                <span class="mc-motobike-badge mc-featured-badge">
+                    <i class="fa-solid fa-star"></i> Featured
+                </span>
+            ` : ""}
 
+            ${sponsored ? `
+                <span class="mc-motobike-badge mc-sponsored-badge">
+                    <i class="fa-solid fa-bullhorn"></i> Sponsored
+                </span>
+            ` : ""}
+        </div>
+    `;
+
+    const saleActions =  postId ? `
+        <div class="mc-motobike-sale-actions">
+            <div style="position:relative;display:inline-flex;flex:0 0 auto;align-self:flex-start;height:auto;">
+
+                  <button
+                      type="button"
+                      class="mc-motobike-button mc-contact-button"
+                      onclick="openSellerContactMenu(event, this)"
+                      data-phone="${escapeHTML(
+                          post.phone ||
+                          post.business_phone ||
+                          post.seller_phone ||
+                          post.contact_phone ||
+                          post.whatsapp_number ||
+                          post.whatsapp ||
+                          ''
+                       )}"
+                    >
+                       <i class="fa-solid fa-phone"></i>
+                       ${sellerLabel}
+                    </button>
+
+                    <div
+                        class="mc-contact-dropdown"
+                        style="
+                            display:none;
+                            position:fixed;
+                            top:calc(100% + 4px);
+                            left:0;
+                            width:180px;
+                            background:#fff;
+                            border:1px solid #ddd;
+                            border-radius:8px;
+                            box-shadow:0 4px 12px rgba(0,0,0,0.15);
+                            z-index:9999;
+                            padding:6px 0;
+                            height:auto;
+                        "
+                    >
+
+                        <a
+                           href="#"
+                           onclick="event.preventDefault();"
+                           class="mc-contact-call"
+                           style="
+                               display:block;
+                               padding:12px;
+                               color:#222;
+                               text-decoration:none;
+                            "
+                        >
+                            <i class="fa-solid fa-phone"></i>
+                            Call
+                        </a>
+
+                        <a
+                           href="#"
+                           onclick="event.preventDefault();"
+                           class="mc-contact-whatsapp"
+                           style="
+                               display:block;
+                               padding:12px;
+                               color:#222;
+                               text-decoration:none;
+                           "
+                        >
+                           <i class="fa-brands fa-whatsapp"></i>
+                           WhatsApp
+                        </a>
+
+                    </div>
+
+                </div>
+                
+                <a
+                   href="/post/${encodeURIComponent(postId)}?request=motteck"
+                        class="mc-motobike-button mc-request-button"
+                >
+                  <i class="fa-solid fa-handshake"></i>
+                          Request MOTTECK
+                </a>
         </div>
     ` : "";
- 
-
-    /* -----------------------------------------------------
-       IMAGE GALLERY
-       Show up to 10 photos. The overlay shows how many
-       additional photos are available beyond those shown.
-    ----------------------------------------------------- */
-
-    const visibleImages = images.slice(0, 10);
-    const remainingImages = Math.max(0, images.length - 10);
-
-    const photoCountHTML = images.length
-        ? `
-            <span class="mc-bike-photo-total">
-                <i class="fa-regular fa-images"></i>
-                ${images.length} photo${images.length === 1 ? "" : "s"}
-            </span>
-        `
-        : "";
-
-     let galleryHTML = "";
-
-     if (visibleImages.length <= 1) {
-
-         galleryHTML = `
-             <div class="mc-bike-gallery mc-bike-gallery-single">
-
-                 <a
-                    href="/post/${encodeURIComponent(postId)}"
-                    class="mc-bike-gallery-main"
-                 >
-                    <img
-                        src="${escapeHTML(mainImage)}"
-                        alt="${title}"
-                        loading="lazy"
-                        decoding="async"
-                        onerror="this.onerror=null;this.src='${fallbackImage}';"
-                    >
-                 </a>
-
-                 ${photoCountHTML}
-
-             </div>
-        `;
-
-     } else {
-
-         galleryHTML = `
-             <div class="mc-bike-gallery">
-
-                 <a
-                     href="/post/${encodeURIComponent(postId)}"
-                     class="mc-bike-gallery-main"
-                 >
-                     <img
-                         src="${escapeHTML(visibleImages[0])}"
-                         alt="${title}"
-                         loading="lazy"
-                         decoding="async"
-                         onerror="this.onerror=null;this.src='${fallbackImage}';"
-                     >
-                 </a>
-
-                 <div class="mc-bike-gallery-side">
-
-                     ${visibleImages.slice(1).map((image, index) => {
-
-                         const isLastVisible =
-                             index === visibleImages.slice(1).length - 1;
-
-                         return `
-                             <a
-                                 href="/post/${encodeURIComponent(postId)}"
-                                 class="mc-bike-gallery-thumb"
-                             >
-                                 <img
-                                     src="${escapeHTML(image)}"
-                                     alt="${title} photo ${index + 2}"
-                                     loading="lazy"
-                                     decoding="async"
-                                     onerror="this.onerror=null;this.src='${fallbackImage}';"
-                                 >
-
-                                 ${isLastVisible && remainingImages > 0 ? `
-                                     <span class="mc-bike-more-photos">
-                                         +${remainingImages}
-                                     </span>
-                                 ` : ""}
-                              </a>
-                         `;
-                     }).join("")}
-
-                 </div>
-
-                 ${photoCountHTML}
-
-             </div>
-        `;
-    }
-    /* -----------------------------------------------------
-       COMPLETE CARD
-    ----------------------------------------------------- */
 
     return `
         <article
-            class="post-card mc-bike-card ${salePost ? "sale-post" : "normal-post"}"
+            class="post-card mc-motobike-card ${salePost ? "sale-post" : "normal-post"}"
             id="post-${escapeHTML(postId)}"
             data-post-type="${salePost ? "sale" : "normal"}"
         >
 
-            ${badges ? `<div class="mc-bike-badges">${badges}</div>` : ""}
+            ${badges}
 
             ${createAuthorHeader(post)}
 
-            ${galleryHTML}
+            ${createMotobikeGallery(post, postId, title)}
 
-            <div class="post-content mc-bike-content">
+            <div class="mc-motobike-content">
 
                 <a
                     href="/post/${encodeURIComponent(postId)}"
-                    class="mc-bike-title-link"
+                    class="mc-motobike-title-link"
                 >
-                    <h3 class="post-title mc-bike-title">${title}</h3>
+                    <h3 class="mc-motobike-title">
+                        ${safeTitle}
+                    </h3>
                 </a>
 
-                ${detailsHTML}
+                ${createMotobikeDetails(post)}
 
-                ${priceHTML}
+                ${price ? `
+                    <div class="mc-motobike-price">
+                        ${price}
+                    </div>
+                ` : ""}
 
-                <div class="post-actions mc-bike-post-actions">
+                <div class="mc-motobike-engagement">
 
                     <button
                         type="button"
                         id="like-btn-${escapeHTML(postId)}"
-                        class="post-action-btn like-action"
+                        class="post-action-btn like-action mc-motobike-engagement-btn"
                         onclick="likePost('${escapeHTML(postId)}')"
-                        aria-label="Like post"
+                        aria-label="Like motobike listing"
                     >
                         <i class="fa-regular fa-heart"></i>
                         <span id="like-count-${escapeHTML(postId)}">
@@ -1569,30 +1591,32 @@ function createPostCard(post) {
                         </span>
                     </button>
 
+                    <span class="post-action-btn mc-motobike-engagement-btn">
+                        <i class="fa-regular fa-eye"></i>
+                        <span id="view-count-${escapeHTML(postId)}">
+                            ${Number(post.views || 0)}
+                        </span>
+                        <span>Views</span>
+                    </span>
+
                     <button
                         type="button"
-                        class="post-action-btn share-action"
-                        onclick="sharePost('${escapeHTML(postId)}', '${escapeHTML(post.title || "MOTTECK Bike").replace(/'/g, "&#039;")}')"
-                        aria-label="Share post"
+                        class="post-action-btn share-action mc-motobike-engagement-btn"
+                        onclick="sharePost('${escapeHTML(postId)}', '${escapeHTML(title).replace(/'/g, "\\'")}')"
+                        aria-label="Share motobike listing"
                     >
                         <i class="fa-solid fa-share-nodes"></i>
                         <span>Share</span>
                     </button>
 
-                    <span class="views post-action-btn">
-                        <i class="fa-regular fa-eye"></i>
-                        <span id="view-count-${escapeHTML(postId)}">
-                            ${Number(post.views || 0)}
-                        </span>
-                    </span>
-
                 </div>
 
                 <a
                     href="/post/${encodeURIComponent(postId)}"
-                    class="see-more-btn mc-bike-read-more"
+                    class="mc-motobike-view-details"
                 >
-                    View Bike
+                    View motobike Details
+                    <i class="fa-solid fa-arrow-right"></i>
                 </a>
 
                 ${saleActions}
@@ -1603,31 +1627,101 @@ function createPostCard(post) {
     `;
 }
 
+/* ==============================================
+CONTROL CONTACT SELLER
+=============================================*/
 
-/* =========================================================
-   DESCRIPTION SEE MORE / SEE LESS
-========================================================= */
+function openSellerContactMenu(event, button) {
 
-function toggleBikeDescription(descriptionId, button) {
+    event.stopPropagation();
 
-    const description = document.getElementById(descriptionId);
+    // Close any existing menu
+    const existingMenu = document.getElementById("sellerContactFloatingMenu");
 
-    if (!description || !button) return;
+    if (existingMenu) {
+        if (existingMenu._triggerButton === button) {
+            existingMenu.remove();
+            return;
+        }
 
-    const expanded = description.classList.toggle(
-        "mc-bike-description-collapsed"
-    );
+        existingMenu.remove();
+    }
 
-    /*
-       The collapsed class is removed when expanded.
-       Update the button to match the current state.
-    */
+    // Create dropdown menu
+    const menu = document.createElement("div");
 
-    button.textContent = expanded ? "See more" : "See less";
-    button.setAttribute("aria-expanded", String(!expanded));
+    menu.id = "sellerContactFloatingMenu";
+    menu._triggerButton = button;
+
+    menu.style.cssText = `
+        position:fixed;
+        background:#fff;
+        border:1px solid #ddd;
+        border-radius:8px;
+        box-shadow:0 6px 20px rgba(0,0,0,0.20);
+        z-index:999999;
+        width:180px;
+        padding:6px 0;
+        font-family:inherit;
+    `;
+
+    menu.innerHTML = `
+        <div style="padding:12px;color:#222;cursor:pointer;">
+            <i class="fa-solid fa-phone"></i> Call
+        </div>
+
+        <div style="padding:12px;color:#222;cursor:pointer;">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </div>
+    `;
+
+    document.body.appendChild(menu);
+
+    // Position menu beneath the clicked button
+    const rect = button.getBoundingClientRect();
+
+    menu.style.left = rect.left + "px";
+    menu.style.top = rect.bottom + "px";
+
+    // Prevent menu from going outside the screen
+    const menuRect = menu.getBoundingClientRect();
+
+    if (menuRect.right > window.innerWidth) {
+        menu.style.left = (window.innerWidth - menuRect.width - 10) + "px";
+    }
+
+    if (menuRect.bottom > window.innerHeight) {
+        menu.style.top = (rect.top - menuRect.height) + "px";
+    }
+
+    // Close menu and remove listeners
+    function closeMenu() {
+        menu.remove();
+
+        document.removeEventListener("click", outsideClick);
+        window.removeEventListener("scroll", closeMenu, true);
+        window.removeEventListener("resize", closeMenu);
+    }
+
+    // Close when clicking outside
+    function outsideClick(e) {
+        if (!menu.contains(e.target) && !button.contains(e.target)) {
+            closeMenu();
+        }
+    }
+
+    // Close immediately when scrolling
+    window.addEventListener("scroll", closeMenu, true);
+
+    // Close if screen size changes
+    window.addEventListener("resize", closeMenu);
+
+    // Detect outside clicks
+    setTimeout(() => {
+        document.addEventListener("click", outsideClick);
+    }, 0);
+
 }
-
-
 
 /* =========================================================
    FOLLOW
@@ -2045,31 +2139,62 @@ async function copyPostLink(url) {
 
 async function loadCategoryPosts() {
 
-    const saved = localStorage.getItem(CACHE_KEY);
-    const savedTime = localStorage.getItem(CACHE_TIME_KEY);
+
+    const saved =
+        localStorage.getItem(
+            CACHE_KEY
+        );
+
+
+    const savedTime =
+        localStorage.getItem(
+            CACHE_TIME_KEY
+        );
+
 
     /*
        Show cached posts first.
     */
 
-    if (saved && savedTime) {
+    if (
+        saved &&
+        savedTime
+    ) {
 
-        const age = Date.now() - parseInt(savedTime, 10);
 
-        if (age < CACHE_MINUTES * 60 * 1000) {
+        const age =
+            Date.now() -
+            parseInt(savedTime);
+
+
+        if (
+            age <
+            CACHE_MINUTES *
+            60 *
+            1000
+        ) {
+
 
             try {
-                const cachedPosts = JSON.parse(saved);
 
+                const cachedPosts = JSON.parse(saved);
                 motteckCategoryPosts = cachedPosts;
                 renderPosts(cachedPosts);
 
             } catch (error) {
-                console.error("Cache error:", error);
+
+                console.error(
+                    "Cache error:",
+                    error
+                );
+
             }
 
         }
+
     }
+
+
 
     /*
        Get latest posts from database.
@@ -2077,80 +2202,107 @@ async function loadCategoryPosts() {
 
     try {
 
-        const response = await fetch("/get_posts", {
-            credentials: "same-origin"
-        });
+
+        const response =
+            await fetch(
+                "/get_posts",
+                {
+                    credentials:
+                        "same-origin"
+                }
+            );
+
 
         if (!response.ok) {
-            throw new Error("Failed to load posts");
+
+            throw new Error(
+                "Failed to load posts"
+            );
+
         }
 
-        const data = await response.json();
 
-        const posts = Array.isArray(data)
-            ? data
-            : (data.posts || data.data || []);
+        const data =
+            await response.json();
 
-        /*
-           Filter bike and motorbike posts.
-        */
 
-        const categoryPosts = posts.filter(post => {
+        const posts =
+            Array.isArray(data)
+                ? data
+                : (
+                    data.posts ||
+                    data.data ||
+                    []
+                );
 
-            const postCategory = String(post.category || "")
-                .trim()
-                .toLowerCase()
-                .replace(/[\s-]+/g, "_");
 
-            return [
-                "bike",
-                "bikes",
-                "motobike",
-                "motobikes",
-                "motorbike",
-                "motorbikes",
-                "motorbike_bike"
-            ].includes(postCategory);
+        const categoryPosts =
+            posts.filter(
+                post => {
+                    
+                    const postCategory = String(
+                        post.category || ""
+                    ).toLowerCase().trim();
+                    
+                    return [
+                             "bike",
+                             "bikes",
+                             "motobike",
+                             "motobikes",
+                             "motorbike",
+                             "motorbikes",
+                             "motorbike_bike"
+                            ]
+                            .includes(postCategory);
 
-        });
+                }
+            );
 
-        /*
-           Update posts and display them.
-        */
 
         motteckCategoryPosts = categoryPosts;
-
         renderPosts(categoryPosts);
 
-        /*
-           Save the filtered posts to cache.
-        */
 
         localStorage.setItem(
             CACHE_KEY,
-            JSON.stringify(categoryPosts)
+            JSON.stringify(
+                categoryPosts
+            )
         );
+
 
         localStorage.setItem(
             CACHE_TIME_KEY,
-            Date.now().toString()
+            Date.now()
         );
+
 
     } catch (error) {
 
-        console.error("Category load error:", error);
 
-        if (!postContainer.innerHTML.trim()) {
+        console.error(
+            "Category load error:",
+            error
+        );
+
+
+        if (
+            !postContainer.innerHTML.trim()
+        ) {
 
             postContainer.innerHTML = `
+
                 <p style="
-                    grid-column: 1 / -1;
-                    text-align: center;
-                    padding: 40px;
-                    color: #777;
+                    grid-column:1/-1;
+                    text-align:center;
+                    padding:40px;
+                    color:#777;
                 ">
+
                     Unable to load posts right now.
+
                 </p>
+
             `;
 
         }
@@ -2160,10 +2312,8 @@ async function loadCategoryPosts() {
 }
 
 
-
-
 /* =========================================================
-   FEATURED AND RECENT Motobike
+   FEATURED AND RECENT motobike
 ========================================================= */
 
 function isFeaturedMotobikePost(post) {
@@ -2220,7 +2370,7 @@ function renderPosts(posts, isSearch = false) {
 
                 <p>
                     There are no published
-                    posts in the Motobike category yet.
+                    posts in the motobikes category yet.
                 </p>
 
             </div>
@@ -2252,7 +2402,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       GET FEATURED MOTOBIKE
+       GET FEATURED motobike
        MAXIMUM 4
     ===================================== */
 
@@ -2288,7 +2438,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       REMOVE DISPLAYED FEATURED motobike
+       REMOVE DISPLAYED FEATURED Motobike
        FROM RECENT Motobike
     ===================================== */
 
@@ -2336,7 +2486,7 @@ function renderPosts(posts, isSearch = false) {
             sponsoredIndex < sponsoredMotobike.length
         ) {
 
-            recentmotobike.push(
+            recentMotobike.push(
                 sponsoredMotobike[sponsoredIndex]
             );
 
@@ -2348,19 +2498,19 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       DISPLAY RECENT motobike
+       DISPLAY RECENT Motobike
     ===================================== */
 
-    if (recentCars.length === 0) {
+    if (recentMotobike.length === 0) {
 
         postContainer.innerHTML = `
 
             <div class="no-posts">
 
-                <h3>No recent bikes yet</h3>
+                <h3>No recent Motobike yet</h3>
 
                 <p>
-                    Check back later for more bike listings.
+                    Check back later for more Motobike listings.
                 </p>
 
             </div>
@@ -2369,7 +2519,7 @@ function renderPosts(posts, isSearch = false) {
 
     } else {
 
-        postContainer.innerHTML = recentmotobike
+        postContainer.innerHTML = recentMotobike
             .map(post => createPostCard(post))
             .join("");
 
@@ -2413,7 +2563,7 @@ function searchCategoryPosts(query) {
 
 
     /* =====================================
-       SEARCH MOTOBIKE
+       SEARCH Motobike
     ===================================== */
 
     const results = motteckCategoryPosts.filter(post => {
@@ -2470,7 +2620,7 @@ function searchCategoryPosts(query) {
                 <h3>No results found</h3>
 
                 <p>
-                    We couldn't find a motobike matching
+                    We couldn't find a Motobike matching
                     "${escapeHTML(query)}".
                 </p>
 
@@ -2493,7 +2643,7 @@ function searchCategoryPosts(query) {
 
 
 document
-    .getElementById("motobikeSearch")
+    .getElementById("MotobikeSearch")
     ?.addEventListener("input", function() {
 
         searchCategoryPosts(this.value);
