@@ -352,12 +352,11 @@ body{
 }
 
 /* POSTS DESKTOP ONLY */
-.post-container {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: start;
-    gap: 14px;
-    padding: 12px 16px 22px;
+.post-container{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:22px;
+    padding:20px;
 }
 
 /* CARD */
@@ -740,19 +739,6 @@ body{
 ========================================================= */
 
 
-/* SPONSORED BADGE */
-
-.badge.sponsored{
-    display:inline-block;
-    align-self:flex-start;
-    margin:10px 12px 0;
-    padding:5px 10px;
-    border-radius:20px;
-    background:#2e7d32;
-    color:#ffffff;
-    font-size:12px;
-    font-weight:600;
-}
 
 
 /* AUTHOR HEADER */
@@ -931,6 +917,7 @@ body{
     background:transparent;
     color:#555555;
 }
+
 /* =========================================
    CONTACT / REQUEST BUTTONS
    ========================================= */
@@ -1002,7 +989,6 @@ body{
         font-size: 12px;
     }
 }
-
 
 
 /* READ MORE */
@@ -1082,14 +1068,6 @@ body{
         font-size:12px;
     }
 
-    .home-comment-input{
-        font-size:13px;
-    }
-
-    .home-comment-submit{
-        font-size:12px;
-    }
-
 }
 /* =========================================================
    ACTUAL USER PROFILE PICTURE
@@ -1153,20 +1131,116 @@ body{
     }
 
 }
+/* =========================================
+   MOTTECK SHARE MENU
+========================================= */
+
+.motteck-share-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 99999;
+}
+
+.motteck-share-box {
+    width: min(420px, 100%);
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    animation: motteckShareOpen 0.18s ease-out;
+}
+
+@keyframes motteckShareOpen {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.motteck-share-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.motteck-share-header h3 {
+    margin: 0;
+    color: #111;
+    font-size: 18px;
+}
+
+.motteck-share-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #f1f1f1;
+    color: #333;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.motteck-share-close:hover {
+    background: #e5e5e5;
+}
+
+.motteck-share-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.share-option {
+    min-height: 58px;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    background: #fff;
+    color: #222;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.share-option:hover {
+    background: #f6f6f6;
+    border-color: #ccc;
+}
+
+.share-option i {
+    font-size: 20px;
+}
 
 /* =========================================================
-   MOTTECK TRUCK / BUS CARDS
+   MOTTECK truck POST CARDS
 ========================================================= */
 
 .mc-truck-card {
+    position: relative;
     min-width: 0;
     overflow: hidden;
-    position: relative;
-    color: #111;
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 14px;
-    box-shadow: 0 4px 16px rgba(0,0,0,.06);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    color: #111827;
 }
 
 .mc-truck-badges {
@@ -1188,24 +1262,25 @@ body{
     border-radius: 5px;
     font-size: 11px;
     font-weight: 800;
+    letter-spacing: 0.3px;
 }
 
-.mc-truck-featured {
-    color: #795600;
+.mc-featured-badge {
     background: #fff3cd;
+    color: #795600;
 }
 
-.mc-truck-sponsored {
-    color: #1746a2;
+.mc-sponsored-badge {
     background: #e8efff;
+    color: #1746a2;
 }
 
 .mc-truck-gallery {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0,2fr) minmax(75px,.8fr);
+    grid-template-columns: minmax(0, 2fr) minmax(75px, 0.8fr);
     gap: 5px;
-    height: 260px;
+    height: 210px;
     margin: 12px 12px 0;
     overflow: hidden;
     border-radius: 10px;
@@ -1228,7 +1303,7 @@ body{
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform .25s ease;
+    transition: transform 0.25s ease;
 }
 
 .mc-truck-main-image:hover img,
@@ -1238,39 +1313,46 @@ body{
 
 .mc-truck-side-images {
     display: grid;
-    grid-template-rows: repeat(2,minmax(0,1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 5px;
     min-height: 0;
     overflow: hidden;
 }
 
-.mc-truck-count-only {
+.mc-truck-side-images:has(.mc-photo-count-only) {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.mc-photo-count-only {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: #202124;
 }
 
-.mc-truck-photo-count {
+.mc-photo-count {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: rgba(0, 0, 0, 0.62);
     color: #fff;
-    background: rgba(0,0,0,.65);
     font-size: 22px;
     font-weight: 800;
 }
 
-.mc-truck-photo-total {
+.mc-photo-total {
     position: absolute;
     left: 9px;
     bottom: 9px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 6px 9px;
     border-radius: 6px;
+    background: rgba(0, 0, 0, 0.72);
     color: #fff;
-    background: rgba(0,0,0,.72);
     font-size: 11px;
     font-weight: 700;
 }
@@ -1280,44 +1362,57 @@ body{
 }
 
 .mc-truck-title-link {
+    display: block;
     color: #111;
     text-decoration: none;
 }
 
 .mc-truck-title {
     margin: 0 0 12px;
+    color: #111;
     font-size: 20px;
     font-weight: 800;
     line-height: 1.35;
     overflow-wrap: anywhere;
 }
 
+
+/* VEHICLE DETAILS — COMPACT HOMEPAGE-STYLE PILLS */
+
 .mc-truck-details {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 10px 12px;
-    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 12px;
 }
 
 .mc-truck-detail {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
     min-width: 0;
+    max-width: 100%;
+    padding: 6px 9px;
+    background: #f1f3f5;
+    border: 1px solid #e7e9ec;
+    border-radius: 7px;
 }
 
-.mc-truck-label {
-    color: #737373;
+.mc-detail-label {
+    color: #666;
     font-size: 11px;
     font-weight: 600;
 }
 
-.mc-truck-value {
+.mc-detail-value {
     color: #252525;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     overflow-wrap: anywhere;
 }
+
 
 .mc-truck-price {
     margin: 12px 0;
@@ -1339,7 +1434,7 @@ body{
     -webkit-line-clamp: 3;
 }
 
-.mc-truck-description.mc-truck-expanded {
+.mc-truck-description.mc-expanded {
     display: block;
     overflow: visible;
     -webkit-line-clamp: unset;
@@ -1350,8 +1445,8 @@ body{
     margin: 7px 0 13px;
     padding: 0;
     border: 0;
-    color: #1746a2;
     background: transparent;
+    color: #1746a2;
     font-size: 13px;
     font-weight: 800;
     cursor: pointer;
@@ -1363,8 +1458,8 @@ body{
     flex-wrap: wrap;
     gap: 17px;
     padding: 12px 0;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
+    border-top: 1px solid #eeeeee;
+    border-bottom: 1px solid #eeeeee;
 }
 
 .mc-truck-engagement-btn {
@@ -1374,11 +1469,11 @@ body{
     gap: 6px;
     padding: 0;
     border: 0;
-    color: #555;
     background: transparent;
+    color: #555;
     font-size: 13px;
-    text-decoration: none;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .mc-truck-engagement-btn:hover {
@@ -1402,6 +1497,7 @@ body{
     font-size: 13px;
     font-weight: 800;
     text-decoration: none;
+    transition: background 0.2s ease;
 }
 
 .mc-truck-view-details:hover {
@@ -1409,44 +1505,50 @@ body{
 }
 
 .mc-truck-sale-actions {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 9px;
+    display:flex;
+    align-items: stretch;
+    gap: 8px;
     margin-top: 10px;
+    flex-wrap: nowrap;
 }
 
 .mc-truck-button {
-    display: flex;
+    display: inline-flex;
+    flex: 1 1 0;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 6px;
     min-width: 0;
-    padding: 12px 9px;
-    border: 0;
-    border-radius: 7px;
-    color: #fff;
+    padding: 10px 8px;
+    border: 1px solid #111;
+    border-radius: 8px;
     background: #111;
+    color: #fff;
     font-size: 12px;
-    font-weight: 800;
-    line-height: 1.35;
+    font-weight: 700;
+    line-height: 1.3;
     text-align: center;
     text-decoration: none;
     overflow-wrap: anywhere;
     cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .mc-truck-button:hover {
-    opacity: .88;
+    opacity: 0.88;
+    transform: translateY(-1px);
 }
 
-.mc-truck-request {
+.mc-request-button {
     background: #1746a2;
+    color: #fff;
 }
 
+/* Responsive card gallery */
 @media (max-width: 600px) {
     .mc-truck-gallery {
-        height: 220px;
-        grid-template-columns: minmax(0,1.7fr) minmax(65px,.8fr);
+        height: 190px;
+        grid-template-columns: minmax(0, 1.7fr) minmax(65px, 0.8fr);
         margin: 10px 10px 0;
     }
 
@@ -1460,6 +1562,10 @@ body{
 
     .mc-truck-price {
         font-size: 21px;
+    }
+
+    .mc-truck-details {
+        gap: 10px;
     }
 
     .mc-truck-sale-actions {
@@ -1468,6 +1574,7 @@ body{
 
     .mc-truck-button {
         font-size: 13px;
+        padding: 12px;
     }
 }
 
@@ -1476,192 +1583,395 @@ body{
         height: 185px;
     }
 
+    .mc-truck-details {
+        grid-template-columns: 1fr 1fr;
+    }
+
     .mc-truck-engagement {
         gap: 11px;
     }
 }
 
 /* =========================================================
-   MOTTECK TRUCK / BUS — MATCH CARS CATEGORY
+   MOTTECK truck — CONSOLIDATED CARD LAYOUT
+   Desktop: 4 columns
+   Tablet: 3 columns
+   Mobile: 1 column
 ========================================================= */
 
-/* DESKTOP: FOUR COLUMNS */
-.post-container {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: start;
-    gap: 14px;
-    padding: 12px 16px 22px;
+/* GRID CONTAINER */
+#truckPost .post-container {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    padding: 12px 16px 22px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    align-items: start !important;
 }
 
-.mc-truck-card {
+/* CARD */
+#truckPost .mc-truck-card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    align-self: start !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+/* IMAGE GALLERY */
+#truckPost .mc-truck-gallery {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 155px !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: #eee !important;
+}
+
+/* MAIN IMAGE WRAPPER */
+#truckPost .mc-truck-main-image {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+/* IMAGE */
+#truckPost .mc-truck-main-image img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+}
+
+/* AUTHOR HEADER */
+#truckPost .post-author-header {
+    padding: 9px 10px 8px !important;
+    gap: 6px !important;
+}
+
+#truckPost .post-author-avatar-link,
+#truckPost .post-author-avatar,
+#truckPost .post-author-avatar-placeholder {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+}
+
+/* AUTHOR TEXT */
+#truckPost .post-author-name {
+    font-size: 12px !important;
+}
+
+#truckPost .post-author-category {
+    font-size: 10px !important;
+}
+
+#truckPost .post-author-time {
+    font-size: 10px !important;
+}
+
+/* FOLLOW BUTTON */
+#truckPost .follow-btn {
+    padding: 5px 8px !important;
+    font-size: 10px !important;
+}
+
+/* CONTENT */
+#truckPost .mc-truck-content {
+    padding: 10px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* TITLE */
+#truckPost .mc-truck-title {
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+    margin-bottom: 8px !important;
+}
+
+/* DETAILS */
+#truckPost .mc-truck-details {
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+}
+
+/* PRICE */
+#truckPost .mc-truck-price {
+    font-size: 19px !important;
+    margin: 8px 0 !important;
+}
+
+/* ENGAGEMENT */
+#truckPost .mc-truck-engagement {
+    gap: 10px !important;
+    padding: 8px 0 !important;
+}
+
+/* SALE BUTTONS */
+#truckPost .mc-truck-sale-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-top: 8px !important;
+    align-items: stretch !important;
+}
+
+/* INDIVIDUAL BUTTONS */
+#truckPost .mc-truck-button {
+    display: inline-flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 7px 4px !important;
+    box-sizing: border-box !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+}
+
+/* =========================================================
+   TABLET — 3 COLUMNS
+========================================================= */
+@media screen and (max-width: 1100px) and (min-width: 769px) {
+
+    #truckPost .post-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        padding: 12px !important;
+    }
+
+    #truckPost .mc-truck-gallery {
+        height: 145px !important;
+    }
+
+}
+
+/* =========================================================
+   MOBILE — 1 COLUMN
+========================================================= */
+@media screen and (max-width: 768px) {
+
+    #truckPost .post-container {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px !important;
+        padding: 10px 12px 20px !important;
+    }
+
+    #truckPost .mc-truck-card {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    #truckPost .mc-truck-gallery {
+        height: 190px !important;
+    }
+
+    #truckPost .mc-truck-content {
+        padding: 12px !important;
+    }
+
+    #truckPost .mc-truck-title {
+        font-size: 18px !important;
+    }
+
+    #truckPost .mc-truck-price {
+        font-size: 21px !important;
+    }
+
+    #truckPost .mc-truck-sale-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    #truckPost .mc-truck-button {
+        min-height: 40px !important;
+        padding: 9px 8px !important;
+        font-size: 12px !important;
+    }
+
+    #truckPost .post-author-header {
+        padding: 10px 12px !important;
+    }
+
+    #truckPost .post-author-avatar-link,
+    #truckPost .post-author-avatar,
+    #truckPost .post-author-avatar-placeholder {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        min-height: 40px !important;
+    }
+
+}
+
+/* VERY SMALL MOBILE */
+@media screen and (max-width: 360px) {
+
+    #truckPost .mc-truck-gallery {
+        height: 185px !important;
+    }
+
+}
+/* =========================================================
+   truck GALLERY — MATCH BIKES PHOTO COUNTER
+========================================================= */
+
+#truckPost .mc-truck-gallery .mc-truck-main-image {
+    position: relative !important;
+    display: block;
+}
+
+#truckPost .mc-truck-gallery .mc-truck-main-image .mc-photo-count {
+    position: absolute !important;
+
+    left: 9px !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 8px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    padding: 6px 9px !important;
+
+    background: rgba(0, 0, 0, 0.75) !important;
+    color: #ffffff !important;
+
+    border-radius: 5px !important;
+
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+
+    z-index: 10 !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* Recent truck Header */
+.recent-heaader {
+    display: flex;
+    align-items: center;
+    gap: 15px;
     width: 100%;
-    min-width: 0;
-    height: auto;
-    align-self: start;
-    box-sizing: border-box;
+    margin-bottom: 20px;
 }
 
-/* Compact gallery */
-.mc-truck-gallery {
-    height: 155px;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 0.8fr);
-    gap: 5px;
-    margin: 12px 12px 0;
+/* truck icon + Title */
+.recent-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
 }
 
-/* Compact card content */
-.mc-truck-content {
-    padding: 9px 10px 10px;
+.recent-title i {
+    font-size: 34px;
+    color: #0878ee;
+}
+.recent {
+    font-size: 27px;
+    font-weight: 500;
+    color: #101b32;
+    margin: 0;
+    white-space: nowrap;
 }
 
-.mc-truck-title {
-    font-size: 14px;
-    line-height: 1.35;
-    margin-bottom: 7px;
+/* Horizontal strip */
+.recent-line {
+    flex: 1 1 auto;
+    height: 2px;
+    background: #cbd8e9;
+    min-width: 15px;
 }
 
-.mc-truck-details {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-    margin-bottom: 8px;
-}
-
-.mc-truck-detail {
-    min-width: 0;
-    padding: 5px 6px;
-    background: #f1f3f5;
-    border: 1px solid #e7e9ec;
-    border-radius: 7px;
-    gap: 4px;
-}
-
-.mc-truck-label {
-    font-size: 9px;
-}
-
-.mc-truck-value {
-    font-size: 10px;
-}
-
-.mc-truck-price {
-    font-size: 18px;
-    margin: 3px 0 8px;
-}
-
-.mc-truck-description {
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.mc-truck-see-more {
-    font-size: 11px;
-    margin: 7px 0 8px;
-}
-
-/* Engagement */
-.mc-truck-engagement {
+/* View All Button */
+.view-all {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 7px 0;
+    margin-left: 0 !important;
+
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: fit-content;
+
+    padding: 10px 16px;
+    background: #dcecff;
+    color: #0865c9;
+
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    transition: 0.2s ease;
+    order: 3;
 }
 
-.mc-truck-engagement-btn {
-    font-size: 11px;
+.view-all:hover {
+    background: #0878ee;
+    color: white;
 }
 
-.mc-truck-view-details {
-    margin-top: 8px;
-    padding: 9px 6px;
-    font-size: 11px;
+.view-all i {
+    font-size: 17px;
+    display: inline-block;
 }
 
-/* Both action buttons side by side */
-.mc-truck-sale-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 8px;
-}
-
-.mc-truck-button {
-    width: 100%;
-    min-width: 0;
-    min-height: 36px;
-    padding: 7px 4px;
-    font-size: 10px;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-    box-sizing: border-box;
-}
-
-/* TABLET: THREE COLUMNS */
-@media (max-width: 1100px) and (min-width: 769px) {
-    .post-container {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        padding: 12px;
+@media (max-width: 600px){
+    .recent-heaader {
+        gap: 9px;
+        margin: 20px 0 15px;
     }
 
-    .mc-truck-gallery {
-        height: 145px;
-    }
-}
-
-/* MOBILE: ONE CARD PER ROW, BUTTONS SIDE BY SIDE */
-@media (max-width: 768px) {
-    .post-container {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-        padding: 10px 12px 20px;
+    .recent-title {
+        gap: 7px;
     }
 
-    .mc-truck-card {
-        width: 100%;
-        max-width: 100%;
+    .recent-title i {
+        font-size: 25px;
     }
 
-    .mc-truck-gallery {
-        height: 190px;
-        grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr);
-        margin: 10px 10px 0;
-    }
-
-    .mc-truck-content {
-        padding: 12px;
-    }
-
-    .mc-truck-title {
-        font-size: 18px;
-    }
-
-    .mc-truck-price {
+    .recent {
         font-size: 21px;
+        font-weight: 500;
     }
 
-    .mc-truck-sale-actions {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+    .recent-line {
+        min-width: 10px;
+        height: 2px;
     }
 
-    .mc-truck-button {
-        min-height: 40px;
-        padding: 8px 4px;
-        font-size: 11px;
-    }
-}
-
-/* VERY SMALL MOBILE SCREENS */
-@media (max-width: 360px) {
-    .mc-truck-gallery {
-        height: 175px;
+    .view-all {
+        padding: 10px 13px;
+        gap: 6px;
+        font-size: 13px;
     }
 
-    .mc-truck-engagement {
-        gap: 8px;
-    }
-
-    .mc-truck-button {
-        font-size: 10px;
-        padding: 7px 2px;
+    .view-all i {
+        font-size : 13px;
     }
 }
