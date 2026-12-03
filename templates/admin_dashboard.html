@@ -4079,6 +4079,29 @@ function renderMotteckRequests() {
                             </div>
                         ` : ""}
 
+                        ${item.payment_status === "disabled" ? `
+
+                             <div class="mreq-actions">
+
+                                 <strong>Request Payment</strong>
+
+                                 <p>
+                                     Search fee:
+                                     KSh ${Number(item.search_fee_kes || 50).toLocaleString("en-KE")}
+                                 </p>
+
+                                 <button
+                                     type="button"
+                                     class="mreq-save-status"
+                                     data-mreq-action="activate-payment"
+                                     data-request-number="${mreqEscape(requestNumber)}"
+                                 >
+                                     Activate Payment & Generate Invoice
+                                 </button>
+
+                             </div>
+
+                        ` : ""}
 
                         <!-- STATUS MANAGEMENT -->
 
@@ -4139,7 +4162,72 @@ function renderMotteckRequests() {
     list.innerHTML = html;
 
 }
+/* =========================================================
+   ACTIVATE REQUEST PAYMENT AND GENERATE INVOICE
+========================================================= */
 
+async function activateMotteckRequestPayment(
+    requestNumber,
+    button
+) {
+
+    if (!confirm(
+        "Activate payment for this MOTTECK request and generate its invoice?"
+    )) {
+        return;
+    }
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Activating...";
+
+    try {
+
+        const response = await fetch(
+            "/admin/motteck-request-enable-payment",
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    request_number: requestNumber
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error || "Unable to activate payment."
+            );
+        }
+
+        alert(
+            "Payment activated successfully. The invoice has been generated."
+        );
+
+        await loadMotteckRequests();
+
+    } catch (error) {
+
+        console.error(
+            "ACTIVATE REQUEST PAYMENT ERROR:",
+            error
+        );
+
+        alert(error.message);
+
+        button.disabled = false;
+        button.textContent = originalText;
+
+    }
+
+}
 
 /* =========================================================
    EXPAND / COLLAPSE REQUEST DETAILS
