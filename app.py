@@ -4793,7 +4793,7 @@ def checkout(post_id):
             or ""
         ).strip().lower()
 
-        if category_raw not in (
+        if category_raw  in (
             "accessorie",
             "accessory",
             "accessories"
@@ -5369,7 +5369,7 @@ def order_payment(order_number):
                 "category": (
                     "spare_part"
                     if order.get("product_type") == "spare_part"
-                    else "Accessorie"
+                    else "accessorie"
                 ),
                 "product_name": order.get(
                     "product_name"
