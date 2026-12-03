@@ -5782,7 +5782,7 @@ def admin_motteck_requests():
             posts_response = (
                 supabase
                 .table("posts")
-                .select("id,title,image")
+                .select("id,title,image_url")
                 .in_("id", post_ids)
                 .execute()
             )
@@ -5804,7 +5804,7 @@ def admin_motteck_requests():
                 "title", "Listing unavailable"
             )
 
-            item["post_image"] = post.get("image")
+            item["post_image"] = post.get("image_url")
 
         summary = {
             "total": len(requests_data),
