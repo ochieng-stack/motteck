@@ -4732,7 +4732,39 @@ def order_enquiry(post_id):
     return redirect(
         url_for("order_enquiry", post_id=post_id)
     )
+@app.route("/admin/checkout-orders", methods=["GET"])
+def admin_checkout_orders():
 
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 401
+
+    try:
+
+        response = (
+            supabase
+            .table("orders")
+            .select("*")
+            .order("created_at", desc=True)
+            .limit(500)
+            .execute()
+        )
+
+        return jsonify({
+            "success": True,
+            "orders": response.data or []
+        })
+
+    except Exception as e:
+
+        print("ADMIN CHECKOUT ORDERS ERROR:", repr(e))
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to load checkout orders."
+        }), 500
 
  # =========================================================
 # CHECKOUT
