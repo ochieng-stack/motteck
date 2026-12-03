@@ -4235,66 +4235,6 @@ def admin_update_order_enquiry_status():
             "error": "Unable to update enquiry status."
         }), 500
 
-
-# =========================================================
-# MOTTECK ADMIN - UPDATE ENQUIRY STATUS
-# =========================================================
-
-@app.route("/admin/order-enquiry-status", methods=["POST"])
-def admin_update_order_enquiry_status():
-
-    if not session.get("logged_in"):
-        return jsonify({"error": "Unauthorized"}), 401
-
-    data = request.get_json(silent=True) or {}
-
-    enquiry_id = data.get("id")
-    status = (data.get("status") or "").strip().lower()
-
-    allowed_statuses = [
-        "new",
-        "contacted",
-        "completed"
-    ]
-
-    if not enquiry_id or status not in allowed_statuses:
-        return jsonify({
-            "success": False,
-            "error": "Invalid enquiry ID or status."
-        }), 400
-
-    try:
-
-        response = (
-            supabase
-            .table("order_enquiries")
-            .update({"status": status})
-            .eq("id", enquiry_id)
-            .execute()
-        )
-
-        if not response.data:
-            return jsonify({
-                "success": False,
-                "error": "Order enquiry not found."
-            }), 404
-
-        return jsonify({
-            "success": True,
-            "message": "Enquiry status updated.",
-            "enquiry": response.data[0]
-        })
-
-    except Exception as e:
-
-        print("ADMIN ORDER ENQUIRY STATUS ERROR:", e)
-
-        return jsonify({
-            "success": False,
-            "error": "Unable to update enquiry status."
-        }), 500
-
-
 # =========================================================
 # GUEST ORDER ENQUIRY ROUTE
 # =========================================================
