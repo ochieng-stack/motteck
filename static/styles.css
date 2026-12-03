@@ -2281,3 +2281,37 @@ body {
         height: 190px;
     }
 }
+/* =========================================================
+   MOTTECK BANNER ADVERTISEMENT CARD
+========================================================= */
+
+.mc-banner-ad {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    box-sizing: border-box;
+    align-self: start;
+}
+
+.mc-banner-ad-link {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+    line-height: 0;
+}
+
+.mc-banner-ad-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center;
+}
+
+.mc-banner-ad-image:not([src]) {
+    display: none;
+}
