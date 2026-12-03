@@ -636,354 +636,8 @@ def admin_submissions():
         return jsonify({
             "error": "Unable to load submissions."
         }), 500
-# =========================================================
-# ADMIN - MOTTECK LEADS
-# =========================================================
 
-@app.route("/admin/leads")
-def admin_leads():
 
-    if not session.get("logged_in"):
-
-        return jsonify({
-            "error": "Unauthorized"
-        }), 403
-
-    try:
-
-        # =========================================
-        # GET LEADS
-        # =========================================
-
-        response = (
-            supabase
-            .table("leads")
-            .select("*")
-            .order("created_at", desc=True)
-            .execute()
-        )
-
-        leads = response.data or []
-
-        # =========================================
-        # ENRICH LEADS
-        # =========================================
-
-        for lead in leads:
-
-            # -------------------------------------
-            # GET POST
-            # -------------------------------------
-
-            post_id = lead.get("post_id")
-
-            if post_id:
-
-                try:
-
-                    post_response = (
-                        supabase
-                        .table("posts")
-                        .select(
-                            "id,title,user_id"
-                        )
-                        .eq("id", post_id)
-                        .single()
-                        .execute()
-                    )
-
-                    post = (
-                        post_response.data
-                        or {}
-                    )
-
-                    lead["post_title"] = (
-                        post.get("title")
-                        or "Untitled post"
-                    )
-
-                except Exception:
-
-                    lead["post_title"] = (
-                        "Post unavailable"
-                    )
-
-            else:
-
-                lead["post_title"] = (
-                    "Unknown post"
-                )
-
-            # -------------------------------------
-            # SELLER / BUSINESS
-            # -------------------------------------
-
-            seller_id = lead.get(
-                "seller_id"
-            )
-
-            if seller_id:
-
-                try:
-
-                    seller_response = (
-                        supabase
-                        .table("profiles")
-                        .select(
-                            "id,full_name,email,"
-                            "account_type,business_name"
-                        )
-                        .eq("id", seller_id)
-                        .single()
-                        .execute()
-                    )
-
-                    seller = (
-                        seller_response.data
-                        or {}
-                    )
-
-                    lead["seller_name"] = (
-                        seller.get("business_name")
-                        or seller.get("full_name")
-                        or "Unknown seller"
-                    )
-
-                    lead["seller_email"] = (
-                        seller.get("email")
-                        or ""
-                    )
-
-                    lead["seller_account_type"] = (
-                        seller.get("account_type")
-                        or "individual"
-                    )
-
-                except Exception:
-
-                    lead["seller_name"] = (
-                        "Unknown seller"
-                    )
-
-                    lead["seller_email"] = ""
-                    lead["seller_account_type"] = ""
-
-            else:
-
-                lead["seller_name"] = (
-                    "Unknown seller"
-                )
-
-                lead["seller_email"] = ""
-                lead["seller_account_type"] = ""
-
-            # -------------------------------------
-            # INTERESTED USER
-            # -------------------------------------
-
-            interested_user_id = lead.get(
-                "interested_user_id"
-            )
-
-            if interested_user_id:
-
-                try:
-
-                    interested_response = (
-                        supabase
-                        .table("profiles")
-                        .select(
-                            "id,full_name,email,"
-                            "account_type"
-                        )
-                        .eq(
-                            "id",
-                            interested_user_id
-                        )
-                        .single()
-                        .execute()
-                    )
-
-                    interested_user = (
-                        interested_response.data
-                        or {}
-                    )
-
-                    lead["interested_user_name"] = (
-                        interested_user.get(
-                            "full_name"
-                        )
-                        or "Unknown user"
-                    )
-
-                    lead["interested_user_email"] = (
-                        interested_user.get(
-                            "email"
-                        )
-                        or ""
-                    )
-
-                except Exception:
-
-                    lead["interested_user_name"] = (
-                        "Unknown user"
-                    )
-
-                    lead["interested_user_email"] = ""
-
-            else:
-
-                lead["interested_user_name"] = (
-                    "Unknown user"
-                )
-
-                lead["interested_user_email"] = ""
-
-        # =========================================
-        # SUMMARY
-        # =========================================
-
-        total = len(leads)
-
-        seller_leads = sum(
-            1
-            for lead in leads
-            if lead.get("lead_type")
-            == "contact_seller"
-        )
-
-        business_leads = sum(
-            1
-            for lead in leads
-            if lead.get("lead_type")
-            == "contact_business"
-        )
-
-        motteck_requests = sum(
-            1
-            for lead in leads
-            if lead.get("lead_type")
-            == "request_motteck"
-        )
-
-        new_leads = sum(
-            1
-            for lead in leads
-            if lead.get("status", "new")
-            == "new"
-        )
-
-        return jsonify({
-
-            "success": True,
-
-            "leads": leads,
-
-            "summary": {
-
-                "total": total,
-
-                "contact_seller":
-                    seller_leads,
-
-                "contact_business":
-                    business_leads,
-
-                "request_motteck":
-                    motteck_requests,
-
-                "new":
-                    new_leads
-            }
-        })
-
-    except Exception as e:
-
-        print(
-            "ADMIN LEADS ERROR:",
-            repr(e)
-        )
-
-        return jsonify({
-            "error": str(e)
-        }), 500
-
-# =========================================================
-# ADMIN - UPDATE LEAD STATUS
-# =========================================================
-
-@app.route(
-    "/admin/leads/<int:lead_id>/status",
-    methods=["POST"]
-)
-def update_lead_status(lead_id):
-
-    if not session.get("logged_in"):
-
-        return jsonify({
-            "success": False,
-            "error": "Unauthorized"
-        }), 403
-
-    try:
-
-        data = request.get_json(
-            silent=True
-        ) or {}
-
-        status = (
-            data.get("status")
-            or ""
-        ).strip().lower()
-
-        allowed_statuses = [
-            "new",
-            "contacted",
-            "converted",
-            "closed"
-        ]
-
-        if status not in allowed_statuses:
-
-            return jsonify({
-                "success": False,
-                "error": "Invalid lead status."
-            }), 400
-
-        response = (
-            supabase
-            .table("leads")
-            .update({
-                "status": status
-            })
-            .eq("id", lead_id)
-            .execute()
-        )
-
-        if not response.data:
-
-            return jsonify({
-                "success": False,
-                "error": "Lead not found."
-            }), 404
-
-        return jsonify({
-            "success": True,
-            "message": "Lead status updated."
-        })
-
-    except Exception as e:
-
-        print(
-            "UPDATE LEAD STATUS ERROR:",
-            repr(e)
-        )
-
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
-    
 # ================= ADMIN: APPROVE SUBMISSION =================
 
 @app.route(
@@ -2185,7 +1839,434 @@ def choose_account_type():
             return redirect(url_for("choose_account_type"))
 
     return render_template("choose_account_type.html")
+# =========================================================
+# MOTTECK BANNER ADVERTISEMENTS
+# =========================================================
 
+import os
+import requests
+
+from datetime import date
+
+
+# =========================================================
+# ALLOWED BANNER PLACEMENTS
+# =========================================================
+
+BANNER_PLACEMENTS = {
+    "homepage",
+    "car",
+    "motorbike",
+    "truck",
+    "spare_part",
+    "accessorie"
+}
+
+
+# =========================================================
+# CREATE BANNER ADVERTISEMENT
+# =========================================================
+
+@app.route(
+    "/admin/banners/create",
+    methods=["POST"]
+)
+def create_banner():
+
+    # ADMIN AUTHENTICATION
+    if not session.get("logged_in"):
+        return redirect(url_for("login"))
+
+    try:
+
+        # -----------------------------------------
+        # GET FORM INFORMATION
+        # -----------------------------------------
+
+        business_name = request.form.get(
+            "business_name", ""
+        ).strip()
+
+        business_category = request.form.get(
+            "business_category", ""
+        ).strip()
+
+        title = request.form.get(
+            "title", ""
+        ).strip()
+
+        description = request.form.get(
+            "description", ""
+        ).strip()
+
+        button_text = request.form.get(
+            "button_text", "Learn More"
+        ).strip()
+
+        business_phone = request.form.get(
+            "business_phone", ""
+        ).strip()
+
+        destination_url = request.form.get(
+            "destination_url", ""
+        ).strip()
+
+        whatsapp_number = request.form.get(
+            "whatsapp_number", ""
+        ).strip()
+
+        start_date = request.form.get(
+            "start_date", ""
+        ).strip()
+
+        expiry_date = request.form.get(
+            "expiry_date", ""
+        ).strip()
+
+        status = request.form.get(
+            "status", "draft"
+        ).strip().lower()
+
+        image_file = request.files.get("image")
+
+        # -----------------------------------------
+        # VALIDATE REQUIRED FIELDS
+        # -----------------------------------------
+
+        if not all([
+            business_name,
+            business_category,
+            title,
+            description,
+            start_date,
+            expiry_date
+        ]):
+
+            flash(
+                "Please complete all required banner fields.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        if not image_file or not image_file.filename:
+
+            flash(
+                "Please upload a banner image.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        if not image_file.mimetype or not image_file.mimetype.startswith("image/"):
+
+            flash(
+                "Please upload a valid image.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        # -----------------------------------------
+        # VALIDATE PLACEMENTS
+        # -----------------------------------------
+
+        placements = [
+            value.strip().lower()
+            for value in request.form.getlist("placements")
+            if value.strip()
+        ]
+
+        # Normalize possible older form values.
+        placements = [
+            "accessorie" if value == "accessories" else value
+            for value in placements
+        ]
+
+        placements = list(dict.fromkeys(placements))
+
+        if not placements:
+
+            flash(
+                "Select at least one advertisement placement.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        invalid_placements = [
+            value for value in placements
+            if value not in BANNER_PLACEMENTS
+        ]
+
+        if invalid_placements:
+
+            flash(
+                "One or more selected banner placements are invalid.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        # -----------------------------------------
+        # VALIDATE CAMPAIGN DATES
+        # -----------------------------------------
+
+        try:
+
+            start = date.fromisoformat(start_date)
+            expiry = date.fromisoformat(expiry_date)
+
+        except ValueError:
+
+            flash(
+                "Please enter valid campaign dates.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        if expiry < start:
+
+            flash(
+                "Expiry date cannot be earlier than start date.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        # -----------------------------------------
+        # VALIDATE STATUS
+        # -----------------------------------------
+
+        if status not in ["draft", "active"]:
+
+            status = "draft"
+
+        # -----------------------------------------
+        # VALIDATE DESTINATION URL
+        # -----------------------------------------
+
+        if destination_url and not destination_url.startswith(
+            ("http://", "https://")
+        ):
+
+            flash(
+                "Enter a valid advertisement destination URL.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        # -----------------------------------------
+        # CLOUDFLARE IMAGES CONFIGURATION
+        # -----------------------------------------
+
+        cloudflare_account_id = os.getenv(
+            "CLOUDFLARE_ACCOUNT_ID"
+        )
+
+        cloudflare_api_token = os.getenv(
+            "CLOUDFLARE_IMAGES_API_TOKEN"
+        )
+
+        delivery_url = os.getenv(
+            "CLOUDFLARE_IMAGES_DELIVERY_URL"
+        )
+
+        if not all([
+            cloudflare_account_id,
+            cloudflare_api_token,
+            delivery_url
+        ]):
+
+            flash(
+                "Cloudflare Images is not configured.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        # -----------------------------------------
+        # UPLOAD BANNER IMAGE
+        # -----------------------------------------
+
+        upload_url = (
+            "https://api.cloudflare.com/client/v4/accounts/"
+            f"{cloudflare_account_id}/images/v1"
+        )
+
+        headers = {
+            "Authorization": f"Bearer {cloudflare_api_token}"
+        }
+
+        upload_response = requests.post(
+            upload_url,
+            headers=headers,
+            files={
+                "file": (
+                    image_file.filename,
+                    image_file.stream,
+                    image_file.mimetype
+                )
+            },
+            timeout=60
+        )
+
+        upload_response.raise_for_status()
+
+        upload_result = upload_response.json()
+
+        if not upload_result.get("success"):
+
+            app.logger.error(
+                "BANNER CLOUDFLARE ERROR: %s",
+                upload_result.get("errors")
+            )
+
+            flash(
+                "Banner image upload failed.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        image_id = upload_result["result"]["id"]
+
+        image_url = (
+            f"{delivery_url.rstrip('/')}/{image_id}"
+        )
+
+        # -----------------------------------------
+        # SAVE BANNER IN SUPABASE
+        # -----------------------------------------
+
+        banner_data = {
+
+            "business_name": business_name,
+
+            "business_category": business_category,
+
+            "title": title,
+
+            "description": description,
+
+            "image_url": image_url,
+
+            "image_id": image_id,
+
+            "placements": placements,
+
+            "button_text": button_text,
+
+            "business_phone": business_phone or None,
+
+            "destination_url": destination_url or None,
+
+            "whatsapp_number": whatsapp_number or None,
+
+            "start_date": start_date,
+
+            "expiry_date": expiry_date,
+
+            "status": status
+
+        }
+
+        response = (
+            supabase
+            .table("banner_ads")
+            .insert(banner_data)
+            .execute()
+        )
+
+        if not response.data:
+
+            flash(
+                "Banner could not be saved. Please try again.",
+                "error"
+            )
+
+            return redirect(url_for("admin_dashboard"))
+
+        flash(
+            "Banner advertisement created successfully!",
+            "success"
+        )
+
+        return redirect(url_for("admin_dashboard"))
+
+    except Exception as e:
+
+        app.logger.exception(
+            "CREATE BANNER ERROR: %s",
+            e
+        )
+
+        flash(
+            "Unable to create banner advertisement. Please try again.",
+            "error"
+        )
+
+        return redirect(url_for("admin_dashboard"))
+
+
+# =========================================================
+# GET ACTIVE BANNERS BY PLACEMENT
+# =========================================================
+
+@app.route(
+    "/get_banners/<placement>",
+    methods=["GET"]
+)
+def get_banners(placement):
+
+    try:
+
+        placement = placement.strip().lower()
+
+        if placement not in BANNER_PLACEMENTS:
+
+            return jsonify({
+                "success": False,
+                "error": "Invalid banner placement.",
+                "banners": []
+            }), 400
+
+        today = date.today().isoformat()
+
+        response = (
+            supabase
+            .table("banner_ads")
+            .select(
+                "id,title,image_url,destination_url,placements"
+            )
+            .eq("status", "active")
+            .lte("start_date", today)
+            .gte("expiry_date", today)
+            .contains("placements", [placement])
+            .order("created_at", desc=True)
+            .execute()
+        )
+
+        banners = response.data or []
+
+        return jsonify({
+            "success": True,
+            "banners": banners
+        })
+
+    except Exception as e:
+
+        app.logger.exception(
+            "GET BANNERS ERROR: %s",
+            e
+        )
+
+        return jsonify({
+            "success": False,
+            "banners": []
+        }), 500
 
 # ================= SUBMIT POST =================
 
