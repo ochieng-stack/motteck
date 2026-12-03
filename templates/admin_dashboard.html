@@ -41,7 +41,12 @@ function openAdminPanel(id){
     if (id === 'orders-page') {
        loadCheckoutOrders(true);
        loadOrderEnquiries(true);
-}
+    }
+
+    // Load invoices   
+    if (id === 'invoices-page') {
+    loadInvoices();
+    }
 
 }
 
@@ -4335,48 +4340,382 @@ if (document.readyState === "loading") {
 }
 
 
-/* =========================================
-   INVOICE REGISTER FILTERS
-========================================= */
+/* =========================================================
+   MOTTECK INVOICE MANAGEMENT
+========================================================= */
 
-let activeInvoiceSource = "all";
+let motteckInvoices = [];
+let activeInvoiceSource = 'all';
+
+
+/* ESCAPE HTML */
+
+function escapeInvoiceHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[character]);
+
+}
+
+
+/* NORMALISE PAYMENT STATUS */
+
+function getInvoiceStatus(invoice) {
+
+    const status = String(
+        invoice.payment_status || 'unpaid'
+    ).toLowerCase();
+
+    if (status === 'paid') {
+        return 'paid';
+    }
+
+    if (
+        invoice.due_date &&
+        new Date(invoice.due_date) < new Date() &&
+        status !== 'paid'
+    ) {
+        return 'overdue';
+    }
+
+    if (status === 'pending') {
+        return 'unpaid';
+    }
+
+    return status;
+}
+
+
+/* STATUS LABEL */
+
+function invoiceStatusLabel(status) {
+
+    const labels = {
+        paid: 'Paid',
+        unpaid: 'Unpaid',
+        pending: 'Pending',
+        overdue: 'Overdue'
+    };
+
+    return labels[status] || status || '—';
+
+}
+
+
+/* SOURCE LABEL */
+
+function invoiceSourceLabel(source) {
+
+    const labels = {
+        buy_now: 'Buy Now',
+        post_paid: 'Post-Paid',
+        motteck_request: 'Request MOTTECK'
+    };
+
+    return labels[source] || source || '—';
+
+}
+
+
+/* DATE FORMAT */
+
+function formatInvoiceDate(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return '—';
+
+    return date.toLocaleString('en-KE', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+}
+
+
+/* MONEY FORMAT */
+
+function formatInvoiceMoney(value) {
+
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) {
+        return 'KSh 0.00';
+    }
+
+    return 'KSh ' + amount.toLocaleString('en-KE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+}
+
+
+/* =========================================================
+   LOAD INVOICES FROM FLASK
+========================================================= */
+
+async function loadInvoices() {
+
+    const tableBody = document.getElementById(
+        'invoiceTableBody'
+    );
+
+    if (!tableBody) return;
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="8" style="text-align:center;padding:25px;">
+                Loading invoices...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch('/admin/invoices', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.error || 'Unable to load invoices.'
+            );
+
+        }
+
+        motteckInvoices = result.invoices || [];
+
+        renderInvoices();
+
+        updateInvoiceStats();
+
+    } catch (error) {
+
+        console.error('LOAD INVOICES ERROR:', error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="8"
+                    style="text-align:center;padding:25px;color:#c0392b;">
+                    ${escapeInvoiceHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+/* =========================================================
+   RENDER INVOICE TABLE
+========================================================= */
+
+function renderInvoices() {
+
+    const tableBody = document.getElementById(
+        'invoiceTableBody'
+    );
+
+    if (!tableBody) return;
+
+    if (!motteckInvoices.length) {
+
+        tableBody.innerHTML = `
+            <tr class="inv-empty-row">
+                <td colspan="8">
+                    <div class="inv-empty">
+                        <span>▤</span>
+                        <strong>No invoices found</strong>
+                        <p>
+                            New Buy Now checkout invoices will
+                            appear here automatically.
+                        </p>
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    tableBody.innerHTML = motteckInvoices.map(invoice => {
+
+        const status = getInvoiceStatus(invoice);
+
+        const description = [
+            invoice.product_name,
+            invoice.quantity ? 'Qty: ' + invoice.quantity : ''
+        ].filter(Boolean).join(' · ');
+
+        return `
+            <tr
+                data-source="${escapeInvoiceHTML(invoice.source)}"
+                data-status="${escapeInvoiceHTML(status)}"
+            >
+
+                <td>
+                    <strong>
+                        ${escapeInvoiceHTML(invoice.invoice_number)}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escapeInvoiceHTML(invoice.customer_name)}
+                    <br>
+                    <small>
+                        ${escapeInvoiceHTML(invoice.customer_phone)}
+                    </small>
+                </td>
+
+                <td>
+                    ${escapeInvoiceHTML(
+                        invoiceSourceLabel(invoice.source)
+                    )}
+                </td>
+
+                <td>
+                    ${escapeInvoiceHTML(description || '—')}
+                </td>
+
+                <td>
+                    <strong>
+                        ${escapeInvoiceHTML(
+                            formatInvoiceMoney(invoice.total_amount)
+                        )}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escapeInvoiceHTML(
+                        invoiceStatusLabel(status)
+                    )}
+                </td>
+
+                <td>
+                    ${escapeInvoiceHTML(
+                        formatInvoiceDate(invoice.created_at)
+                    )}
+                </td>
+
+                <td>
+                    <button
+                        type="button"
+                        onclick="viewInvoice('${escapeInvoiceHTML(invoice.invoice_number)}')"
+                    >
+                        View
+                    </button>
+                </td>
+
+            </tr>
+        `;
+
+    }).join('');
+
+    filterInvoiceRows();
+
+}
+
+
+/* =========================================================
+   UPDATE INVOICE STATISTICS
+========================================================= */
+
+function updateInvoiceStats() {
+
+    const total = motteckInvoices.length;
+
+    const paid = motteckInvoices.filter(
+        invoice => getInvoiceStatus(invoice) === 'paid'
+    ).length;
+
+    const overdue = motteckInvoices.filter(
+        invoice => getInvoiceStatus(invoice) === 'overdue'
+    ).length;
+
+    const unpaid = motteckInvoices.filter(
+        invoice => {
+            const status = getInvoiceStatus(invoice);
+            return status === 'unpaid' || status === 'pending';
+        }
+    ).length;
+
+    document.getElementById('invTotal').textContent = total;
+
+    document.getElementById('invPaid').textContent = paid;
+
+    document.getElementById('invUnpaid').textContent = unpaid;
+
+    document.getElementById('invOverdue').textContent = overdue;
+
+}
+
+
+/* =========================================================
+   FILTER INVOICES BY SOURCE
+========================================================= */
 
 function filterInvoices(source, button) {
 
     activeInvoiceSource = source;
 
-    document.querySelectorAll(".inv-source")
-        .forEach(item => item.classList.remove("active"));
+    document.querySelectorAll('.inv-source')
+        .forEach(item => item.classList.remove('active'));
 
     if (button) {
-        button.classList.add("active");
+        button.classList.add('active');
     }
 
     filterInvoiceRows();
+
 }
+
+
+/* =========================================================
+   SEARCH AND FILTER INVOICES
+========================================================= */
 
 function filterInvoiceRows() {
 
     const search = (
-        document.getElementById("invoiceSearch")?.value || ""
+        document.getElementById('invoiceSearch')?.value || ''
     ).toLowerCase().trim();
 
     const status = (
-        document.getElementById("invoiceStatus")?.value || ""
+        document.getElementById('invoiceStatus')?.value || ''
     ).toLowerCase();
 
     const rows = document.querySelectorAll(
-        "#invoiceTableBody tr[data-source]"
+        '#invoiceTableBody tr[data-source]'
     );
 
     rows.forEach(row => {
 
-        const source = row.dataset.source || "";
-        const rowStatus = row.dataset.status || "";
+        const source = row.dataset.source || '';
+        const rowStatus = row.dataset.status || '';
         const text = row.textContent.toLowerCase();
 
         const matchesSource =
-            activeInvoiceSource === "all" ||
+            activeInvoiceSource === 'all' ||
             source === activeInvoiceSource;
 
         const matchesStatus =
@@ -4387,9 +4726,88 @@ function filterInvoiceRows() {
 
         row.style.display =
             matchesSource && matchesStatus && matchesSearch
-                ? ""
-                : "none";
+                ? ''
+                : 'none';
+
     });
+
+}
+
+
+/* =========================================================
+   VIEW INVOICE DETAILS
+========================================================= */
+
+function viewInvoice(invoiceNumber) {
+
+    const invoice = motteckInvoices.find(
+        item => item.invoice_number === invoiceNumber
+    );
+
+    if (!invoice) return;
+
+    const details = [
+
+        ['Invoice Number', invoice.invoice_number],
+        ['Order ID', invoice.order_id],
+        ['Source', invoiceSourceLabel(invoice.source)],
+
+        ['Customer', invoice.customer_name],
+        ['Email', invoice.customer_email],
+        ['Phone', invoice.customer_phone],
+
+        ['Product', invoice.product_name],
+        ['Product Type', invoice.product_type],
+        ['Quantity', invoice.quantity],
+
+        ['Unit Price', formatInvoiceMoney(invoice.unit_price)],
+        ['Total Amount', formatInvoiceMoney(invoice.total_amount)],
+
+        ['Payment Status', invoiceStatusLabel(
+            getInvoiceStatus(invoice)
+        )],
+
+        ['Payment Reference', invoice.payment_reference],
+        ['Date Created', formatInvoiceDate(invoice.created_at)],
+        ['Date Paid', formatInvoiceDate(invoice.paid_at)]
+
+    ];
+
+    const html = details.map(([label, value]) => {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === ''
+        ) {
+            return '';
+        }
+
+        return `
+            <p>
+                <strong>${escapeInvoiceHTML(label)}:</strong>
+                ${escapeInvoiceHTML(value)}
+            </p>
+        `;
+
+    }).join('');
+
+    if (typeof openAdminOrderModal === 'function') {
+
+        openAdminOrderModal(html);
+
+    } else {
+
+        alert(
+            'Invoice: ' + invoice.invoice_number +
+            '\nAmount: ' + formatInvoiceMoney(invoice.total_amount) +
+            '\nPayment: ' + invoiceStatusLabel(
+                getInvoiceStatus(invoice)
+            )
+        );
+
+    }
+
 }
 
 /* =====================================================
