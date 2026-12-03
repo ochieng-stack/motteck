@@ -9,6 +9,7 @@
 </head>
 <body>
 <script>
+
 function openAdminPanel(id){
 
     document.querySelectorAll(
@@ -26,11 +27,18 @@ function openAdminPanel(id){
         behavior:'smooth'
     });
 
+    // Load MOTTECK requests
     if(id === 'leads-page'){
         loadMotteckRequests();
     }
 
+    // Load guest order enquiries
+    if(id === 'orders-page'){
+        loadOrderEnquiries(true);
+    }
+
 }
+
 function backToAdminHome(){document.querySelectorAll('.admin-panel').forEach(el=>el.style.display='none');document.getElementById('admin-home').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
 function updateAdminHubCounts(){const p=document.getElementById('pendingCount');const l=document.getElementById('leadCount');const hp=document.getElementById('hubPendingCount');const hl=document.getElementById('hubLeadCount');if(p&&hp)hp.textContent=p.textContent||'0';if(l&&hl)hl.textContent=l.textContent||'0';}
 const hubObserver=new MutationObserver(updateAdminHubCounts);document.addEventListener('DOMContentLoaded',()=>{const p=document.getElementById('pendingCount');const l=document.getElementById('leadCount');if(p)hubObserver.observe(p,{childList:true,characterData:true,subtree:true});if(l)hubObserver.observe(l,{childList:true,characterData:true,subtree:true});updateAdminHubCounts();});
@@ -443,6 +451,500 @@ document.addEventListener('click', function(event) {
     }
 
 });
+
+/* =========================================================
+   MOTTECK ORDERS - SWITCH BETWEEN SECTIONS
+========================================================= */
+
+function showOrderSection(sectionId, button) {
+
+    document.querySelectorAll('#orders-page .orders-section')
+        .forEach(section => section.classList.remove('active'));
+
+    document.querySelectorAll('#orders-page .orders-tab')
+        .forEach(tab => tab.classList.remove('active'));
+
+    const section = document.getElementById(sectionId);
+
+    if (section) {
+        section.classList.add('active');
+    }
+
+    if (button) {
+        button.classList.add('active');
+    }
+
+    // Load guest enquiries whenever their section is opened
+    if (sectionId === 'order-enquiries') {
+        loadOrderEnquiries(true);
+    }
+}
+
+
+/* =========================================================
+   GUEST ENQUIRY DATA
+========================================================= */
+
+let motteckOrderEnquiries = [];
+let currentOrderEnquiryId = null;
+
+
+function escapeEnquiryHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[character]);
+}
+
+
+function enquiryStatusLabel(status) {
+
+    const labels = {
+        pending: 'New',
+        awaiting_confirmation: 'Awaiting Confirmation',
+        awaiting_payment: 'Awaiting Payment',
+        converted: 'Converted to Order',
+        cancelled: 'Cancelled'
+    };
+
+    return labels[status] || status;
+}
+
+
+function formatEnquiryDate(dateValue) {
+
+    if (!dateValue) return '—';
+
+    const date = new Date(dateValue);
+
+    if (isNaN(date.getTime())) return '—';
+
+    return date.toLocaleString('en-KE', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+
+/* =========================================================
+   LOAD GUEST ENQUIRIES FROM FLASK / SUPABASE
+========================================================= */
+
+async function loadOrderEnquiries(forceReload = false) {
+
+    const tableBody = document.getElementById('orderEnquiriesBody');
+
+    if (!tableBody) return;
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="8" style="text-align:center;padding:25px;">
+                Loading guest enquiries...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch('/admin/order-enquiries', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.error || 'Unable to load guest enquiries.'
+            );
+        }
+
+        motteckOrderEnquiries = result.enquiries || [];
+
+        renderOrderEnquiries();
+
+        updateOrderEnquiryStats();
+
+    } catch (error) {
+
+        console.error('LOAD ORDER ENQUIRIES ERROR:', error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align:center;padding:25px;color:#c0392b;">
+                    ${escapeEnquiryHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+    }
+}
+
+
+/* =========================================================
+   DISPLAY ENQUIRIES IN THE TABLE
+========================================================= */
+
+function renderOrderEnquiries() {
+
+    const tableBody = document.getElementById('orderEnquiriesBody');
+
+    if (!tableBody) return;
+
+    if (!motteckOrderEnquiries.length) {
+
+        tableBody.innerHTML = `
+            <tr class="orders-empty-row">
+                <td colspan="8">
+                    <div class="orders-empty">
+                        <span>📩</span>
+                        <strong>No guest enquiries yet</strong>
+                        <p>Guest Buy Now enquiries will appear here.</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tableBody.innerHTML = motteckOrderEnquiries.map(enquiry => {
+
+        const id = Number(enquiry.id);
+
+        return `
+            <tr data-status="${escapeEnquiryHTML(enquiry.status)}">
+
+                <td>#${escapeEnquiryHTML(enquiry.id)}</td>
+
+                <td>${escapeEnquiryHTML(enquiry.full_name)}</td>
+
+                <td>${escapeEnquiryHTML(enquiry.phone)}</td>
+
+                <td>
+                    ${escapeEnquiryHTML(enquiry.product_name)}
+                </td>
+
+                <td>${escapeEnquiryHTML(enquiry.quantity)}</td>
+
+                <td>
+                    ${escapeEnquiryHTML(enquiryStatusLabel(enquiry.status))}
+                </td>
+
+                <td>
+                    ${escapeEnquiryHTML(formatEnquiryDate(enquiry.created_at))}
+                </td>
+
+                <td>
+                    <button type="button"
+                            onclick="viewOrderEnquiry(${id})">
+                        View
+                    </button>
+                </td>
+
+            </tr>
+        `;
+
+    }).join('');
+
+    filterAdminOrders('enquiries');
+}
+
+
+/* =========================================================
+   UPDATE ENQUIRY STATISTICS
+========================================================= */
+
+function updateOrderEnquiryStats() {
+
+    const counts = {
+        pending: 0,
+        awaiting_confirmation: 0,
+        awaiting_payment: 0,
+        converted: 0,
+        cancelled: 0
+    };
+
+    motteckOrderEnquiries.forEach(enquiry => {
+
+        if (Object.prototype.hasOwnProperty.call(counts, enquiry.status)) {
+            counts[enquiry.status]++;
+        }
+
+    });
+
+    document.getElementById('newOrderEnquiries').textContent =
+        counts.pending;
+
+    document.getElementById('awaitingCustomerConfirmation').textContent =
+        counts.awaiting_confirmation;
+
+    document.getElementById('enquiriesAwaitingPayment').textContent =
+        counts.awaiting_payment;
+
+    document.getElementById('convertedOrderEnquiries').textContent =
+        counts.converted;
+}
+
+
+/* =========================================================
+   VIEW GUEST ENQUIRY DETAILS
+========================================================= */
+
+function viewOrderEnquiry(enquiryId) {
+
+    const enquiry = motteckOrderEnquiries.find(
+        item => Number(item.id) === Number(enquiryId)
+    );
+
+    if (!enquiry) return;
+
+    currentOrderEnquiryId = enquiry.id;
+
+    const details = [
+
+        ['Enquiry ID', enquiry.id],
+        ['Customer Name', enquiry.full_name],
+        ['Phone', enquiry.phone],
+        ['Email', enquiry.email],
+        ['Product', enquiry.product_name],
+        ['Category', enquiry.product_category],
+        ['Quantity', enquiry.quantity],
+        ['County', enquiry.county],
+        ['Town', enquiry.town],
+        ['Delivery Address', enquiry.delivery_address],
+        ['Preferred Size', enquiry.preferred_size],
+        ['Preferred Colour', enquiry.preferred_colour],
+        ['Vehicle Type', enquiry.vehicle_type],
+        ['Vehicle Make', enquiry.vehicle_make],
+        ['Vehicle Model', enquiry.vehicle_model],
+        ['Vehicle Year', enquiry.vehicle_year],
+        ['Engine Details', enquiry.engine_details],
+        ['Part Number', enquiry.part_number],
+        ['Chassis Number', enquiry.chassis_number],
+        ['Customer Message', enquiry.message],
+        ['Date Submitted', formatEnquiryDate(enquiry.created_at)]
+
+    ];
+
+    let html = details.map(([label, value]) => {
+
+        if (value === null || value === undefined || value === '') {
+            return '';
+        }
+
+        return `
+            <p>
+                <strong>${escapeEnquiryHTML(label)}:</strong>
+                ${escapeEnquiryHTML(value)}
+            </p>
+        `;
+
+    }).join('');
+
+    html += `
+        <hr>
+
+        <h4>Update Enquiry Status</h4>
+
+        <select id="adminEnquiryNewStatus">
+
+            <option value="pending"
+                ${enquiry.status === 'pending' ? 'selected' : ''}>
+                New
+            </option>
+
+            <option value="awaiting_confirmation"
+                ${enquiry.status === 'awaiting_confirmation' ? 'selected' : ''}>
+                Awaiting Customer Confirmation
+            </option>
+
+            <option value="awaiting_payment"
+                ${enquiry.status === 'awaiting_payment' ? 'selected' : ''}>
+                Awaiting Payment
+            </option>
+
+            <option value="converted"
+                ${enquiry.status === 'converted' ? 'selected' : ''}>
+                Converted to Order
+            </option>
+
+            <option value="cancelled"
+                ${enquiry.status === 'cancelled' ? 'selected' : ''}>
+                Cancelled
+            </option>
+
+        </select>
+
+        <button type="button"
+                onclick="updateOrderEnquiryStatus()">
+            Save Status
+        </button>
+    `;
+
+    openAdminOrderModal(html);
+}
+
+
+/* =========================================================
+   SAVE ENQUIRY STATUS THROUGH FLASK
+========================================================= */
+
+async function updateOrderEnquiryStatus() {
+
+    if (!currentOrderEnquiryId) return;
+
+    const statusSelect = document.getElementById(
+        'adminEnquiryNewStatus'
+    );
+
+    if (!statusSelect) return;
+
+    const newStatus = statusSelect.value;
+
+    try {
+
+        const response = await fetch('/admin/order-enquiry-status', {
+
+            method: 'POST',
+
+            credentials: 'same-origin',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+
+            body: JSON.stringify({
+                id: currentOrderEnquiryId,
+                status: newStatus
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.error || 'Unable to update enquiry status.'
+            );
+        }
+
+        alert('Enquiry status updated successfully.');
+
+        closeAdminOrderModal();
+
+        await loadOrderEnquiries(true);
+
+    } catch (error) {
+
+        console.error('UPDATE ENQUIRY STATUS ERROR:', error);
+
+        alert(error.message);
+
+    }
+}
+
+
+/* =========================================================
+   SEARCH AND FILTER BOTH ORDER TABLES
+========================================================= */
+
+function filterAdminOrders(type) {
+
+    const isCheckout = type === 'checkout';
+
+    const searchInput = document.getElementById(
+        isCheckout ? 'checkoutOrderSearch' : 'orderEnquirySearch'
+    );
+
+    const statusSelect = document.getElementById(
+        isCheckout ? 'checkoutOrderStatus' : 'orderEnquiryStatus'
+    );
+
+    const tableBody = document.getElementById(
+        isCheckout ? 'checkoutOrdersBody' : 'orderEnquiriesBody'
+    );
+
+    if (!searchInput || !statusSelect || !tableBody) return;
+
+    const search = searchInput.value.toLowerCase().trim();
+    const status = statusSelect.value.toLowerCase();
+
+    tableBody.querySelectorAll('tr:not(.orders-empty-row)').forEach(row => {
+
+        const rowText = row.textContent.toLowerCase();
+        const rowStatus = (row.dataset.status || '').toLowerCase();
+
+        const matchesSearch = rowText.includes(search);
+        const matchesStatus = !status || rowStatus === status;
+
+        row.style.display =
+            matchesSearch && matchesStatus ? '' : 'none';
+
+    });
+}
+
+
+/* =========================================================
+   ORDER DETAILS MODAL
+========================================================= */
+
+function openAdminOrderModal(html) {
+
+    document.getElementById('adminOrderDetails').innerHTML = html;
+
+    document.getElementById('adminOrderModal')
+        .classList.add('show');
+}
+
+
+function closeAdminOrderModal() {
+
+    document.getElementById('adminOrderModal')
+        .classList.remove('show');
+
+    currentOrderEnquiryId = null;
+}
+
+
+document.addEventListener('click', function(event) {
+
+    const modal = document.getElementById('adminOrderModal');
+
+    if (event.target === modal) {
+        closeAdminOrderModal();
+    }
+
+});
+
+
+/* =========================================================
+   LOAD IF ENQUIRY SECTION IS ALREADY ACTIVE
+========================================================= */
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const enquirySection = document.getElementById('order-enquiries');
+
+    if (enquirySection && enquirySection.classList.contains('active')) {
+        loadOrderEnquiries();
+    }
+
+});
+
 </script>
 
 <!-- =========================================
