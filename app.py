@@ -4162,10 +4162,7 @@ limiter = Limiter(
     default_limits=[]
 )
 
-ORDER_ENQUIRY_DB = os.path.join(
-    app.instance_path,
-    "order_enquiries.sqlite3"
-)
+
 
 
 # =========================================================
@@ -4236,6 +4233,138 @@ def init_order_enquiry_db():
 # Initialize database
 with app.app_context():
     init_order_enquiry_db()
+
+
+
+# =========================================================
+# MOTTECK ADMIN - UPDATE GUEST ORDER ENQUIRY STATUS
+# =========================================================
+
+@app.route("/admin/order-enquiry-status", methods=["POST"])
+def admin_update_order_enquiry_status():
+
+    if not session.get("logged_in"):
+        return jsonify({"error": "Unauthorized"}), 401
+
+    data = request.get_json(silent=True) or {}
+
+    enquiry_id = data.get("id")
+    new_status = data.get("status")
+
+    allowed_statuses = {
+        "pending",
+        "awaiting_confirmation",
+        "awaiting_payment",
+        "converted",
+        "cancelled"
+    }
+
+    try:
+        enquiry_id = int(enquiry_id)
+
+        if enquiry_id < 1:
+            raise ValueError
+
+    except (ValueError, TypeError):
+        return jsonify({
+            "success": False,
+            "error": "Invalid enquiry ID."
+        }), 400
+
+    if new_status not in allowed_statuses:
+        return jsonify({
+            "success": False,
+            "error": "Invalid enquiry status."
+        }), 400
+
+    try:
+        response = (
+            supabase
+            .table("order_enquiries")
+            .update({"status": new_status})
+            .eq("id", enquiry_id)
+            .execute()
+        )
+
+        if not response.data:
+            return jsonify({
+                "success": False,
+                "error": "Order enquiry not found."
+            }), 404
+
+        return jsonify({
+            "success": True,
+            "message": "Enquiry status updated successfully.",
+            "enquiry": response.data[0]
+        })
+
+    except Exception as e:
+
+        print("ADMIN ORDER ENQUIRY STATUS ERROR:", e)
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to update enquiry status."
+        }), 500
+
+
+# =========================================================
+# MOTTECK ADMIN - UPDATE ENQUIRY STATUS
+# =========================================================
+
+@app.route("/admin/order-enquiry-status", methods=["POST"])
+def admin_update_order_enquiry_status():
+
+    if not session.get("logged_in"):
+        return jsonify({"error": "Unauthorized"}), 401
+
+    data = request.get_json(silent=True) or {}
+
+    enquiry_id = data.get("id")
+    status = (data.get("status") or "").strip().lower()
+
+    allowed_statuses = [
+        "new",
+        "contacted",
+        "completed"
+    ]
+
+    if not enquiry_id or status not in allowed_statuses:
+        return jsonify({
+            "success": False,
+            "error": "Invalid enquiry ID or status."
+        }), 400
+
+    try:
+
+        response = (
+            supabase
+            .table("order_enquiries")
+            .update({"status": status})
+            .eq("id", enquiry_id)
+            .execute()
+        )
+
+        if not response.data:
+            return jsonify({
+                "success": False,
+                "error": "Order enquiry not found."
+            }), 404
+
+        return jsonify({
+            "success": True,
+            "message": "Enquiry status updated.",
+            "enquiry": response.data[0]
+        })
+
+    except Exception as e:
+
+        print("ADMIN ORDER ENQUIRY STATUS ERROR:", e)
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to update enquiry status."
+        }), 500
 
 
 # =========================================================
@@ -4603,82 +4732,74 @@ def order_enquiry(post_id):
         abort(400)
 
 
+
     # =====================================================
-    # SAVE ENQUIRY
+    # SAVE ENQUIRY TO SUPABASE
     # =====================================================
 
     try:
 
-        with sqlite3.connect(ORDER_ENQUIRY_DB) as connection:
+        enquiry_data = {
+            "submission_token": submission_token,
 
-            connection.execute("""
-                INSERT INTO order_enquiries (
-                    submission_token,
-                    product_id,
-                    full_name,
-                    phone,
-                    email,
-                    county,
-                    town,
-                    delivery_address,
-                    message,
-                    quantity,
-                    preferred_size,
-                    preferred_colour,
-                    vehicle_type,
-                    vehicle_make,
-                    vehicle_model,
-                    vehicle_year,
-                    engine_details,
-                    part_number,
-                    chassis_number,
-                    product_category
-                )
-                VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-                )
-            """, (
-                submission_token,
-                str(post_id),
-                full_name,
-                phone,
-                email,
-                county,
-                town,
-                delivery_address,
-                message,
-                quantity,
-                preferred_size,
-                preferred_colour,
-                vehicle_type,
-                vehicle_make,
-                vehicle_model,
-                vehicle_year,
-                engine_details,
-                part_number,
-                chassis_number,
-                product_category
-            ))
+            "product_id": post_id,
+            "product_name": product_name,
+            "product_category": product_category,
 
-            connection.commit()
+            "full_name": full_name,
+            "phone": phone,
+            "email": email,
 
+            "county": county,
+            "town": town,
+            "delivery_address": delivery_address,
+            "message": message,
 
-    except sqlite3.IntegrityError:
+            "quantity": quantity,
 
-        flash(
-            "This enquiry has already been received.",
-            "success"
-        )
+            "preferred_size": preferred_size,
+            "preferred_colour": preferred_colour,
 
-        return redirect(
-            url_for("order_enquiry", post_id=post_id)
-        )
+            "vehicle_type": vehicle_type,
+            "vehicle_make": vehicle_make,
+            "vehicle_model": vehicle_model,
+            "vehicle_year": vehicle_year,
+            "engine_details": engine_details,
+            "part_number": part_number,
+            "chassis_number": chassis_number,
+
+            "status": "pending"
+        }
+
+        supabase.table("order_enquiries").insert(
+            enquiry_data
+        ).execute()
 
 
     except Exception as e:
 
-        print("ORDER ENQUIRY SAVE ERROR:", e)
+        error_message = str(e)
+
+        # ---------------------------------------------
+        # PREVENT DUPLICATE SUBMISSIONS
+        # ---------------------------------------------
+
+        if (
+            "23505" in error_message
+            or "duplicate key" in error_message.lower()
+            or "unique constraint" in error_message.lower()
+        ):
+
+            flash(
+                "This enquiry has already been received.",
+                "success"
+            )
+
+            return redirect(
+                url_for("order_enquiry", post_id=post_id)
+            )
+
+        print("ORDER ENQUIRY SUPABASE ERROR:", e)
 
         flash(
             "We could not submit your enquiry. Please try again.",
@@ -4688,6 +4809,7 @@ def order_enquiry(post_id):
         return redirect(
             url_for("order_enquiry", post_id=post_id)
         )
+
 
 
     # ---------------------------------------------
