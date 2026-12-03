@@ -4236,6 +4236,44 @@ def admin_update_order_enquiry_status():
         }), 500
 
 # =========================================================
+# MOTTECK ADMIN - LOAD GUEST ORDER ENQUIRIES
+# =========================================================
+
+@app.route("/admin/order-enquiries", methods=["GET"])
+def admin_order_enquiries():
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 401
+
+    try:
+        response = (
+            supabase
+            .table("order_enquiries")
+            .select("*")
+            .order("created_at", desc=True)
+            .limit(500)
+            .execute()
+        )
+
+        return jsonify({
+            "success": True,
+            "enquiries": response.data or []
+        })
+
+    except Exception as e:
+
+        print("ADMIN ORDER ENQUIRIES ERROR:", e)
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to load order enquiries."
+        }), 500
+
+
+# =========================================================
 # GUEST ORDER ENQUIRY ROUTE
 # =========================================================
 
