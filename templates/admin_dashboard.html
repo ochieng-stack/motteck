@@ -1260,7 +1260,7 @@ document.addEventListener('click', function(event) {
             <p>Publish advertising campaigns for automotive businesses.</p>
         </div>
 
-        <form enctype="multipart/form-data" id="bannerForm">
+        <form id="bannerForm" method="POST" action="{{ url_for('create_banner') }}" enctype="multipart/form-data">
 
             <div class="banner-notice">
                 <strong>📢 Business Advertising</strong>

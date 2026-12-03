@@ -1158,7 +1158,109 @@ async function toggleFollow(userId, button) {
         button.disabled = false;
     }
 }
+/* =========================================================
+   Accessorie BANNER ADVERTISEMENTS
+========================================================= */
 
+let motteckAccessorieBanners = [];
+
+
+function createBannerCard(banner) {
+
+    if (!banner || !banner.image_url) {
+        return "";
+    }
+
+    const imageURL = String(banner.image_url).trim();
+
+    // Only allow secure HTTP/HTTPS image addresses
+    if (!/^https?:\/\//i.test(imageURL)) {
+        return "";
+    }
+
+    const safeImage = escapeHTML(imageURL);
+
+    const destination = String(
+        banner.destination_url || ""
+    ).trim();
+
+    const safeDestination =
+        /^https?:\/\//i.test(destination)
+            ? escapeHTML(destination)
+            : "";
+
+    const imageHTML = `
+        <img
+            src="${safeImage}"
+            alt="Advertisement"
+            class="mc-banner-ad-image"
+            loading="lazy"
+            decoding="async"
+            onerror="this.closest('.mc-banner-ad')?.remove();"
+        >
+    `;
+
+    return `
+        <article class="mc-banner-ad">
+
+            ${
+                safeDestination
+                    ? `
+                        <a
+                            href="${safeDestination}"
+                            class="mc-banner-ad-link"
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            aria-label="View advertisement"
+                        >
+                            ${imageHTML}
+                        </a>
+                    `
+                    : imageHTML
+            }
+
+        </article>
+    `;
+}
+
+
+/* Load advertisements assigned to Accessorie */
+
+async function loadAccessorieBanners() {
+
+    try {
+
+        const response = await fetch(
+            "/get_banners/accessorie",
+            {
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load accessorie banners");
+        }
+
+        const data = await response.json();
+
+        motteckCarBanners =
+            Array.isArray(data.banners)
+                ? data.banners
+                : [];
+
+    } catch (error) {
+
+        console.error(
+            "Accessorie banner loading error:",
+            error
+        );
+
+        motteckAccessorieBanners = [];
+
+    }
+
+}
 
 
 /* =========================================================
@@ -2143,6 +2245,11 @@ async function loadCategoryPosts() {
 
 
         motteckCategoryPosts = categoryPosts;
+
+        // Load current Accessorie advertisements
+        await loadAccessorieBanners();
+        
+        // Render accessorie together with their banners
         renderPosts(categoryPosts);
 
 
@@ -2268,6 +2375,7 @@ function renderPosts(posts, isSearch = false) {
 
     /* =====================================
        SEARCH RESULTS
+       No banner advertisements in search
     ===================================== */
 
     if (isSearch) {
@@ -2296,7 +2404,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     const featuredIds = new Set(
-        featuredAccessorie.map(post => String(post.id))
+        featuredCars.map(post => String(post.id))
     );
 
 
@@ -2322,7 +2430,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       REMOVE DISPLAYED FEATURED Accessorie
+       REMOVE FEATURED Accessorie
        FROM RECENT Accessorie
     ===================================== */
 
@@ -2352,29 +2460,48 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       INSERT SPONSORED AFTER EVERY
-       3 REGULAR Accessorie
+       BUILD RECENT ACCESSORIE FEED
     ===================================== */
 
-    const recentAccessorie= [];
+    let recentHTML = "";
 
     let sponsoredIndex = 0;
 
-    regularAccessorie.forEach((post, index) => {
-
-        recentAccessorie.push(post);
+    let bannerIndex = 0;
 
 
-        if (
-            (index + 1) % 3 === 0 &&
-            sponsoredIndex < sponsoredAccessorie.length
-        ) {
+    regularCars.forEach((post, index) => {
 
-            recentAccessorie.push(
-                sponsoredAccessorie[sponsoredIndex]
-            );
+        // Display regular Accessorie
+        recentHTML += createPostCard(post);
 
-            sponsoredIndex++;
+
+        // After every 3 regular Accessorie
+        if ((index + 1) % 3 === 0) {
+
+
+            // Preserve your existing sponsored-post position
+            if (sponsoredIndex < sponsoredAccessorie.length) {
+
+                recentHTML += createPostCard(
+                    sponsoredAccessorie[sponsoredIndex]
+                );
+
+                sponsoredIndex++;
+
+            }
+
+
+            // Insert one banner after the sponsored post
+            if (bannerIndex < motteckAccessorieBanners.length) {
+
+                recentHTML += createBannerCard(
+                    motteckAccessorieBanners[bannerIndex]
+                );
+
+                bannerIndex++;
+
+            }
 
         }
 
@@ -2385,7 +2512,7 @@ function renderPosts(posts, isSearch = false) {
        DISPLAY RECENT ACCESSORIE
     ===================================== */
 
-    if (recentAccessorie.length === 0) {
+    if (!recentHTML.trim()) {
 
         postContainer.innerHTML = `
 
@@ -2403,9 +2530,7 @@ function renderPosts(posts, isSearch = false) {
 
     } else {
 
-        postContainer.innerHTML = recentAccessorie
-            .map(post => createPostCard(post))
-            .join("");
+        postContainer.innerHTML = recentHTML;
 
     }
 
@@ -2417,7 +2542,6 @@ function renderPosts(posts, isSearch = false) {
     initLikes();
 
 }
-
 
 
 /* =========================================================

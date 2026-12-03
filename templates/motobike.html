@@ -1152,6 +1152,109 @@ async function toggleFollow(userId, button) {
     }
 }
 
+/* =========================================================
+   MOTOBIKE BANNER ADVERTISEMENTS
+========================================================= */
+
+let motteckMotobikeBanners = [];
+
+
+function createBannerCard(banner) {
+
+    if (!banner || !banner.image_url) {
+        return "";
+    }
+
+    const imageURL = String(banner.image_url).trim();
+
+    // Only allow secure HTTP/HTTPS image addresses
+    if (!/^https?:\/\//i.test(imageURL)) {
+        return "";
+    }
+
+    const safeImage = escapeHTML(imageURL);
+
+    const destination = String(
+        banner.destination_url || ""
+    ).trim();
+
+    const safeDestination =
+        /^https?:\/\//i.test(destination)
+            ? escapeHTML(destination)
+            : "";
+
+    const imageHTML = `
+        <img
+            src="${safeImage}"
+            alt="Advertisement"
+            class="mc-banner-ad-image"
+            loading="lazy"
+            decoding="async"
+            onerror="this.closest('.mc-banner-ad')?.remove();"
+        >
+    `;
+
+    return `
+        <article class="mc-banner-ad">
+
+            ${
+                safeDestination
+                    ? `
+                        <a
+                            href="${safeDestination}"
+                            class="mc-banner-ad-link"
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            aria-label="View advertisement"
+                        >
+                            ${imageHTML}
+                        </a>
+                    `
+                    : imageHTML
+            }
+
+        </article>
+    `;
+}
+
+
+/* Load advertisements assigned to Motobike */
+
+async function loadMotobikeBanners() {
+
+    try {
+
+        const response = await fetch(
+            "/get_banners/motobike",
+            {
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load motobike banners");
+        }
+
+        const data = await response.json();
+
+        motteckMotobikeBanners =
+            Array.isArray(data.banners)
+                ? data.banners
+                : [];
+
+    } catch (error) {
+
+        console.error(
+            "Motobike banner loading error:",
+            error
+        );
+
+        motteckMotobikeBanners = [];
+
+    }
+
+}
 
 
 /* =========================================================
@@ -2260,6 +2363,11 @@ async function loadCategoryPosts() {
 
 
         motteckCategoryPosts = categoryPosts;
+
+        // Load current motobike advertisements
+        await loadMotobikeBanners();
+
+        // Render motobike together with their banners
         renderPosts(categoryPosts);
 
 
@@ -2370,7 +2478,7 @@ function renderPosts(posts, isSearch = false) {
 
                 <p>
                     There are no published
-                    posts in the motobikes category yet.
+                    posts in the Cars category yet.
                 </p>
 
             </div>
@@ -2384,6 +2492,7 @@ function renderPosts(posts, isSearch = false) {
 
     /* =====================================
        SEARCH RESULTS
+       No banner advertisements in search
     ===================================== */
 
     if (isSearch) {
@@ -2402,7 +2511,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       GET FEATURED motobike
+       GET FEATURED Motobike
        MAXIMUM 4
     ===================================== */
 
@@ -2438,7 +2547,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       REMOVE DISPLAYED FEATURED Motobike
+       REMOVE FEATURED Motobike
        FROM RECENT Motobike
     ===================================== */
 
@@ -2468,29 +2577,48 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       INSERT SPONSORED AFTER EVERY
-       3 REGULAR Motobike
+       BUILD RECENT Motobike FEED
     ===================================== */
 
-    const recentMotobike = [];
+    let recentHTML = "";
 
     let sponsoredIndex = 0;
 
+    let bannerIndex = 0;
+
+
     regularMotobike.forEach((post, index) => {
 
-        recentMotobike.push(post);
+        // Display regular Motobike
+        recentHTML += createPostCard(post);
 
 
-        if (
-            (index + 1) % 3 === 0 &&
-            sponsoredIndex < sponsoredMotobike.length
-        ) {
+        // After every 3 regular Motobike
+        if ((index + 1) % 3 === 0) {
 
-            recentMotobike.push(
-                sponsoredMotobike[sponsoredIndex]
-            );
 
-            sponsoredIndex++;
+            // Preserve your existing sponsored-post position
+            if (sponsoredIndex < sponsoredMotobike.length) {
+
+                recentHTML += createPostCard(
+                    sponsoredMotobike[sponsoredIndex]
+                );
+
+                sponsoredIndex++;
+
+            }
+
+
+            // Insert one banner after the sponsored post
+            if (bannerIndex < motteckMotobikeBanners.length) {
+
+                recentHTML += createBannerCard(
+                    motteckMotobikeBanners[bannerIndex]
+                );
+
+                bannerIndex++;
+
+            }
 
         }
 
@@ -2498,19 +2626,19 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       DISPLAY RECENT Motobike
+       DISPLAY RECENT MOTOBIKE
     ===================================== */
 
-    if (recentMotobike.length === 0) {
+    if (!recentHTML.trim()) {
 
         postContainer.innerHTML = `
 
             <div class="no-posts">
 
-                <h3>No recent Motobike yet</h3>
+                <h3>No recent motobike yet</h3>
 
                 <p>
-                    Check back later for more Motobike listings.
+                    Check back later for more motobike listings.
                 </p>
 
             </div>
@@ -2519,9 +2647,7 @@ function renderPosts(posts, isSearch = false) {
 
     } else {
 
-        postContainer.innerHTML = recentMotobike
-            .map(post => createPostCard(post))
-            .join("");
+        postContainer.innerHTML = recentHTML;
 
     }
 

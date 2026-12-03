@@ -1151,7 +1151,109 @@ async function toggleFollow(userId, button) {
         button.disabled = false;
     }
 }
+/* =========================================================
+   TRUCK & BUS  BANNER ADVERTISEMENTS
+========================================================= */
 
+let motteckTruckBanners = [];
+
+
+function createBannerCard(banner) {
+
+    if (!banner || !banner.image_url) {
+        return "";
+    }
+
+    const imageURL = String(banner.image_url).trim();
+
+    // Only allow secure HTTP/HTTPS image addresses
+    if (!/^https?:\/\//i.test(imageURL)) {
+        return "";
+    }
+
+    const safeImage = escapeHTML(imageURL);
+
+    const destination = String(
+        banner.destination_url || ""
+    ).trim();
+
+    const safeDestination =
+        /^https?:\/\//i.test(destination)
+            ? escapeHTML(destination)
+            : "";
+
+    const imageHTML = `
+        <img
+            src="${safeImage}"
+            alt="Advertisement"
+            class="mc-banner-ad-image"
+            loading="lazy"
+            decoding="async"
+            onerror="this.closest('.mc-banner-ad')?.remove();"
+        >
+    `;
+
+    return `
+        <article class="mc-banner-ad">
+
+            ${
+                safeDestination
+                    ? `
+                        <a
+                            href="${safeDestination}"
+                            class="mc-banner-ad-link"
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            aria-label="View advertisement"
+                        >
+                            ${imageHTML}
+                        </a>
+                    `
+                    : imageHTML
+            }
+
+        </article>
+    `;
+}
+
+
+/* Load advertisements assigned to Truck */
+
+async function loadTruckBanners() {
+
+    try {
+
+        const response = await fetch(
+            "/get_banners/truck",
+            {
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load truck banners");
+        }
+
+        const data = await response.json();
+
+        motteckCarBanners =
+            Array.isArray(data.banners)
+                ? data.banners
+                : [];
+
+    } catch (error) {
+
+        console.error(
+            "Truck banner loading error:",
+            error
+        );
+
+        motteckTruckBanners = [];
+
+    }
+
+}
 
 
 /* =========================================================
@@ -2251,6 +2353,10 @@ async function loadCategoryPosts() {
 
 
         motteckCategoryPosts = categoryPosts;
+
+        // Load current truck advertisements
+        await loadTruckBanners();
+        // Render truck together with their banners
         renderPosts(categoryPosts);
 
 
@@ -2361,7 +2467,7 @@ function renderPosts(posts, isSearch = false) {
 
                 <p>
                     There are no published
-                    posts in the TruckS & Bus category yet.
+                    posts in the Truck & Bus category yet.
                 </p>
 
             </div>
@@ -2375,6 +2481,7 @@ function renderPosts(posts, isSearch = false) {
 
     /* =====================================
        SEARCH RESULTS
+       No banner advertisements in search
     ===================================== */
 
     if (isSearch) {
@@ -2393,11 +2500,11 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       GET FEATURED truck
+       GET FEATURED TRUCK
        MAXIMUM 4
     ===================================== */
 
-    const featuredTruck = posts
+    const featuredCars = posts
         .filter(post => isFeaturedTruckPost(post))
         .slice(0, 4);
 
@@ -2411,7 +2518,7 @@ function renderPosts(posts, isSearch = false) {
        DISPLAY FEATURED SECTION
     ===================================== */
 
-    if (featuredTruck.length > 0) {
+    if (featuredCars.length > 0) {
 
         featuredSection.style.display = "";
 
@@ -2429,8 +2536,8 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       REMOVE DISPLAYED FEATURED truck
-       FROM RECENT truck
+       REMOVE FEATURED TRUCK & BUS
+       FROM RECENT TRUCK & BUS
     ===================================== */
 
     const remainingTruck = posts.filter(post => {
@@ -2459,29 +2566,48 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       INSERT SPONSORED AFTER EVERY
-       3 REGULAR truck
+       BUILD RECENT TRUCK & BUS FEED
     ===================================== */
 
-    const recentTruck = [];
+    let recentHTML = "";
 
     let sponsoredIndex = 0;
 
-    regularTruck.forEach((post, index) => {
-
-        recentTruck.push(post);
+    let bannerIndex = 0;
 
 
-        if (
-            (index + 1) % 3 === 0 &&
-            sponsoredIndex < sponsoredTruck.length
-        ) {
+    regularCars.forEach((post, index) => {
 
-            recentTruck.push(
-                sponsoredTruck[sponsoredIndex]
-            );
+        // Display regular truck
+        recentHTML += createPostCard(post);
 
-            sponsoredIndex++;
+
+        // After every 3 regular truck
+        if ((index + 1) % 3 === 0) {
+
+
+            // Preserve your existing sponsored-post position
+            if (sponsoredIndex < sponsoredCars.length) {
+
+                recentHTML += createPostCard(
+                    sponsoredTruck[sponsoredIndex]
+                );
+
+                sponsoredIndex++;
+
+            }
+
+
+            // Insert one banner after the sponsored post
+            if (bannerIndex < motteckCarBanners.length) {
+
+                recentHTML += createBannerCard(
+                    mottecktruckBanners[bannerIndex]
+                );
+
+                bannerIndex++;
+
+            }
 
         }
 
@@ -2489,19 +2615,19 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       DISPLAY RECENT truck
+       DISPLAY RECENT TRUCK
     ===================================== */
 
-    if (recentTruck.length === 0) {
+    if (!recentHTML.trim()) {
 
         postContainer.innerHTML = `
 
             <div class="no-posts">
 
-                <h3>No recent Truck & Bus yet</h3>
+                <h3>No recent truck yet</h3>
 
                 <p>
-                    Check back later for more Truck & Bus listings.
+                    Check back later for more truck listings.
                 </p>
 
             </div>
@@ -2510,9 +2636,7 @@ function renderPosts(posts, isSearch = false) {
 
     } else {
 
-        postContainer.innerHTML = recentTruck
-            .map(post => createPostCard(post))
-            .join("");
+        postContainer.innerHTML = recentHTML;
 
     }
 

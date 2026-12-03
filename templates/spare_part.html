@@ -1154,7 +1154,109 @@ async function toggleFollow(userId, button) {
     }
 }
 
+/* =========================================================
+   SPARE PART BANNER ADVERTISEMENTS
+========================================================= */
 
+let motteckSpare_partBanners = [];
+
+
+function createBannerCard(banner) {
+
+    if (!banner || !banner.image_url) {
+        return "";
+    }
+
+    const imageURL = String(banner.image_url).trim();
+
+    // Only allow secure HTTP/HTTPS image addresses
+    if (!/^https?:\/\//i.test(imageURL)) {
+        return "";
+    }
+
+    const safeImage = escapeHTML(imageURL);
+
+    const destination = String(
+        banner.destination_url || ""
+    ).trim();
+
+    const safeDestination =
+        /^https?:\/\//i.test(destination)
+            ? escapeHTML(destination)
+            : "";
+
+    const imageHTML = `
+        <img
+            src="${safeImage}"
+            alt="Advertisement"
+            class="mc-banner-ad-image"
+            loading="lazy"
+            decoding="async"
+            onerror="this.closest('.mc-banner-ad')?.remove();"
+        >
+    `;
+
+    return `
+        <article class="mc-banner-ad">
+
+            ${
+                safeDestination
+                    ? `
+                        <a
+                            href="${safeDestination}"
+                            class="mc-banner-ad-link"
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            aria-label="View advertisement"
+                        >
+                            ${imageHTML}
+                        </a>
+                    `
+                    : imageHTML
+            }
+
+        </article>
+    `;
+}
+
+
+/* Load advertisements assigned to spare part */
+
+async function loadSpare_partBanners() {
+
+    try {
+
+        const response = await fetch(
+            "/get_banners/spare_part",
+            {
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load spare part banners");
+        }
+
+        const data = await response.json();
+
+        motteckCarBanners =
+            Array.isArray(data.banners)
+                ? data.banners
+                : [];
+
+    } catch (error) {
+
+        console.error(
+            "Spare_part banner loading error:",
+            error
+        );
+
+        motteckSpare_partBanners = [];
+
+    }
+
+}
 
 /* =========================================================
    CREATE SPARE PART POST CARD
@@ -2147,6 +2249,11 @@ async function loadCategoryPosts() {
 
 
         motteckCategoryPosts = categoryPosts;
+
+        // Load current spare part advertisements
+        await loadSpare_partBanners();
+        
+        // Render spare part together with their banners
         renderPosts(categoryPosts);
 
 
@@ -2272,6 +2379,7 @@ function renderPosts(posts, isSearch = false) {
 
     /* =====================================
        SEARCH RESULTS
+       No banner advertisements in search
     ===================================== */
 
     if (isSearch) {
@@ -2326,7 +2434,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       REMOVE DISPLAYED FEATURED SPARE PART
+       REMOVE FEATURED SPARE PART
        FROM RECENT SPARE PART
     ===================================== */
 
@@ -2356,29 +2464,48 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       INSERT SPONSORED AFTER EVERY
-       3 REGULAR SPARE PART
+       BUILD RECENT SPARE PART FEED
     ===================================== */
 
-    const recentSpare_part= [];
+    let recentHTML = "";
 
     let sponsoredIndex = 0;
 
+    let bannerIndex = 0;
+
+
     regularSpare_part.forEach((post, index) => {
 
-        recentSpare_part.push(post);
+        // Display regular spare part
+        recentHTML += createPostCard(post);
 
 
-        if (
-            (index + 1) % 3 === 0 &&
-            sponsoredIndex < sponsoredSpare_part.length
-        ) {
+        // After every 3 regular spare part
+        if ((index + 1) % 3 === 0) {
 
-            recentSpare_part.push(
-                sponsoredSpare_part[sponsoredIndex]
-            );
 
-            sponsoredIndex++;
+            // Preserve your existing sponsored-post position
+            if (sponsoredIndex < sponsoredSpare_part.length) {
+
+                recentHTML += createPostCard(
+                    sponsoredSpare_part[sponsoredIndex]
+                );
+
+                sponsoredIndex++;
+
+            }
+
+
+            // Insert one banner after the sponsored post
+            if (bannerIndex < motteckSpare_partBanners.length) {
+
+                recentHTML += createBannerCard(
+                    motteckSpare_partBanners[bannerIndex]
+                );
+
+                bannerIndex++;
+
+            }
 
         }
 
@@ -2389,7 +2516,7 @@ function renderPosts(posts, isSearch = false) {
        DISPLAY RECENT SPARE PART
     ===================================== */
 
-    if (recentSpare_part.length === 0) {
+    if (!recentHTML.trim()) {
 
         postContainer.innerHTML = `
 
@@ -2407,9 +2534,7 @@ function renderPosts(posts, isSearch = false) {
 
     } else {
 
-        postContainer.innerHTML = recentSpare_part
-            .map(post => createPostCard(post))
-            .join("");
+        postContainer.innerHTML = recentHTML;
 
     }
 

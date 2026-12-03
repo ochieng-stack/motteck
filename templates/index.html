@@ -1140,6 +1140,100 @@ function initFeaturedCarousel() {
     startCarousel();
 }
 
+/* =========================================================
+   HOMEPAGE BANNER ADVERTISEMENTS
+========================================================= */
+
+// Create an image-only banner card.
+function createBannerCard(banner) {
+
+    if (!banner || !banner.image_url) {
+        return "";
+    }
+
+    const image = escapeHTML(banner.image_url);
+
+    const destination = String(
+        banner.destination_url || ""
+    ).trim();
+
+    // Only allow safe external destinations.
+    const safeDestination =
+        /^https?:\/\//i.test(destination)
+            ? escapeHTML(destination)
+            : "";
+
+    const imageHTML = `
+        <img
+            src="${image}"
+            alt="Advertisement"
+            class="mc-banner-ad-image"
+            loading="lazy"
+            decoding="async"
+            onerror="this.closest('.mc-banner-ad')?.remove();"
+        >
+    `;
+
+    return `
+        <article class="mc-banner-ad" data-banner-id="${escapeHTML(banner.id)}">
+            ${
+                safeDestination
+                    ? `
+                        <a
+                            href="${safeDestination}"
+                            class="mc-banner-ad-link"
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            aria-label="View advertisement"
+                        >
+                            ${imageHTML}
+                        </a>
+                    `
+                    : imageHTML
+            }
+        </article>
+    `;
+}
+
+
+// Insert banners into the Recent Posts feed.
+// A banner appears after every three posts.
+// Banners are not repeated after the available
+// advertisements have all been displayed.
+function insertHomepageBanners(posts, banners) {
+
+    if (!Array.isArray(posts) || !posts.length) {
+        return "";
+    }
+
+    if (!Array.isArray(banners) || !banners.length) {
+        return posts.map(post => createPostCard(post)).join("");
+    }
+
+    let html = "";
+    let bannerIndex = 0;
+
+    posts.forEach((post, index) => {
+
+        html += createPostCard(post);
+
+        const isEveryThirdPost = (index + 1) % 3 === 0;
+
+        if (
+            isEveryThirdPost &&
+            bannerIndex < banners.length
+        ) {
+            html += createBannerCard(
+                banners[bannerIndex]
+            );
+
+            bannerIndex++;
+        }
+
+    });
+
+    return html;
+}
 
 /* =========================================================
    RENDER HOMEPAGE DATA
@@ -1147,72 +1241,172 @@ function initFeaturedCarousel() {
 let motteckSearchPosts = [];
 
 function renderHomepagePosts(data) {
+
     const featured = document.getElementById("featured-posts");
     const recent = document.getElementById("recent-posts");
 
     if (!featured || !recent) return;
 
-    featured.innerHTML = (data.featured || [])
+    const featuredPosts = data.featured || [];
+    const recentPosts = data.recent || [];
+    const homepageBanners = data.homepage_banners || [];
+
+    // FEATURED POSTS
+    featured.innerHTML = featuredPosts
         .slice(0, 8)
         .map(post => createPostCard(post))
         .join("");
 
-    recent.innerHTML = (data.recent || [])
-        .map(post => createPostCard(post))
-        .join("");
+    // RECENT POSTS + BANNER ADVERTISEMENTS
+    recent.innerHTML = insertHomepageBanners(
+        recentPosts,
+        homepageBanners
+    );
 
     collectHomeSearchPosts(data);
+
     initPostFeatures();
     initFeaturedCarousel();
 }
 
 /* =========================================================
-   LOAD HOMEPAGE POSTS
+   LOAD HOMEPAGE POSTS AND BANNERS
 ========================================================= */
+
 async function loadHomePosts() {
+
     const CACHE_KEY = "motteck_home_cache";
     const CACHE_TIME_KEY = "motteck_home_cache_time";
     const CACHE_MINUTES = 15;
 
     const saved = localStorage.getItem(CACHE_KEY);
-    const savedTime = Number(localStorage.getItem(CACHE_TIME_KEY) || 0);
+    const savedTime = Number(
+        localStorage.getItem(CACHE_TIME_KEY) || 0
+    );
 
-    // Show cached content immediately when available.
-    if (saved && savedTime && Date.now() - savedTime < CACHE_MINUTES * 60 * 1000) {
+    let homepageData = null;
+
+    // -----------------------------------------
+    // LOAD CACHED POSTS
+    // -----------------------------------------
+
+    if (
+        saved &&
+        savedTime &&
+        Date.now() - savedTime < CACHE_MINUTES * 60 * 1000
+    ) {
+
         try {
-            renderHomepagePosts(JSON.parse(saved));
+
+            homepageData = JSON.parse(saved);
+
+            // Do not rely on cached advertisements.
+            homepageData.homepage_banners = [];
+
+            renderHomepagePosts(homepageData);
+
         } catch (error) {
+
             console.error("Homepage cache error:", error);
+
+            homepageData = null;
         }
     }
 
-    // Then refresh the content from Flask.
+    // -----------------------------------------
+    // LOAD FRESH POSTS
+    // -----------------------------------------
+
     try {
+
         const response = await fetch("/get_home_posts", {
             credentials: "same-origin"
         });
 
         if (!response.ok) {
-            throw new Error(`Homepage request failed: ${response.status}`);
+            throw new Error(
+                `Homepage request failed: ${response.status}`
+            );
         }
 
-        const data = await response.json();
+        homepageData = await response.json();
 
-        if (data.error) {
-            console.error("Homepage data error:", data.error);
-            return;
+        if (homepageData.error) {
+            throw new Error(homepageData.error);
         }
-
-        renderHomepagePosts(data);
-
-        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-        localStorage.setItem(CACHE_TIME_KEY, String(Date.now()));
 
     } catch (error) {
-        console.error("Home load error:", error);
-    }
-}
 
+        console.error("Homepage posts error:", error);
+
+        // Keep cached content if available.
+        if (!homepageData) {
+            return;
+        }
+    }
+
+    // -----------------------------------------
+    // LOAD ACTIVE HOMEPAGE BANNERS
+    // -----------------------------------------
+
+    try {
+
+        const bannerResponse = await fetch(
+            "/get_banners/homepage",
+            {
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
+
+        if (!bannerResponse.ok) {
+            throw new Error(
+                `Banner request failed: ${bannerResponse.status}`
+            );
+        }
+
+        const bannerData = await bannerResponse.json();
+
+        homepageData.homepage_banners =
+            bannerData.success && Array.isArray(bannerData.banners)
+                ? bannerData.banners
+                : [];
+
+    } catch (error) {
+
+        console.error("Homepage banner error:", error);
+
+        // Posts must still display when banner loading fails.
+        homepageData.homepage_banners = [];
+    }
+
+    // -----------------------------------------
+    // RENDER EVERYTHING
+    // -----------------------------------------
+
+    renderHomepagePosts(homepageData);
+
+    // -----------------------------------------
+    // CACHE HOMEPAGE POSTS
+    // -----------------------------------------
+
+    // Store posts separately from advertisements.
+    // The next page load will retrieve fresh banners.
+    const cacheData = {
+        ...homepageData,
+        homepage_banners: []
+    };
+
+    localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify(cacheData)
+    );
+
+    localStorage.setItem(
+        CACHE_TIME_KEY,
+        String(Date.now())
+    );
+}
 /* =========================================================
    HOMEPAGE SEARCH
 ========================================================= */
