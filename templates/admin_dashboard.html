@@ -37,6 +37,12 @@ function openAdminPanel(id){
         loadOrderEnquiries(true);
     }
 
+    // Load checkout orders
+    if (id === 'orders-page') {
+       loadCheckoutOrders(true);
+       loadOrderEnquiries(true);
+}
+
 }
 
 function backToAdminHome(){document.querySelectorAll('.admin-panel').forEach(el=>el.style.display='none');document.getElementById('admin-home').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
@@ -474,12 +480,351 @@ function showOrderSection(sectionId, button) {
         button.classList.add('active');
     }
 
-    // Load guest enquiries whenever their section is opened
+    if (sectionId === 'checkout-orders') {
+        loadCheckoutOrders(true);
+    }
+
     if (sectionId === 'order-enquiries') {
         loadOrderEnquiries(true);
     }
 }
 
+/* =========================================================
+   MOTTECK CHECKOUT ORDERS
+========================================================= */
+
+let motteckCheckoutOrders = [];
+
+
+function escapeCheckoutHTML(value) {
+
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[character]);
+}
+
+
+/* ORDER STATUS LABEL */
+
+function checkoutStatusLabel(status) {
+
+    const labels = {
+        awaiting_payment: 'Awaiting Payment',
+        in_progress: 'In Progress',
+        being_delivered: 'Being Delivered',
+        delivered: 'Delivered',
+        cancelled: 'Cancelled'
+    };
+
+    return labels[status] || status || '—';
+}
+
+
+/* PAYMENT STATUS LABEL */
+
+function checkoutPaymentLabel(status) {
+
+    const labels = {
+        pending: 'Pending',
+        paid: 'Paid',
+        failed: 'Failed',
+        refunded: 'Refunded'
+    };
+
+    return labels[status] || status || '—';
+}
+
+
+/* DATE FORMAT */
+
+function formatCheckoutDate(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return '—';
+
+    return date.toLocaleString('en-KE', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+
+/* MONEY FORMAT */
+
+function formatCheckoutMoney(value) {
+
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) return 'KSh 0.00';
+
+    return 'KSh ' + amount.toLocaleString('en-KE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+
+/* =========================================================
+   LOAD CHECKOUT ORDERS FROM FLASK
+========================================================= */
+
+async function loadCheckoutOrders(forceReload = false) {
+
+    const tableBody = document.getElementById('checkoutOrdersBody');
+
+    if (!tableBody) return;
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="8" style="text-align:center;padding:25px;">
+                Loading checkout orders...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch('/admin/checkout-orders', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.error || 'Unable to load checkout orders.'
+            );
+        }
+
+        motteckCheckoutOrders = result.orders || [];
+
+        renderCheckoutOrders();
+
+        updateCheckoutOrderStats();
+
+    } catch (error) {
+
+        console.error('LOAD CHECKOUT ORDERS ERROR:', error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="8"
+                    style="text-align:center;padding:25px;color:#c0392b;">
+                    ${escapeCheckoutHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+    }
+}
+
+
+/* =========================================================
+   DISPLAY CHECKOUT ORDERS
+========================================================= */
+
+function renderCheckoutOrders() {
+
+    const tableBody = document.getElementById('checkoutOrdersBody');
+
+    if (!tableBody) return;
+
+    if (!motteckCheckoutOrders.length) {
+
+        tableBody.innerHTML = `
+            <tr class="orders-empty-row">
+                <td colspan="8">
+                    <div class="orders-empty">
+                        <span>🛒</span>
+                        <strong>No checkout orders yet</strong>
+                        <p>Orders placed by logged-in customers will appear here.</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tableBody.innerHTML = motteckCheckoutOrders.map(order => {
+
+        const orderId = Number(order.id);
+
+        return `
+            <tr data-status="${escapeCheckoutHTML(order.order_status)}">
+
+                <td>
+                    <strong>${escapeCheckoutHTML(order.order_number)}</strong>
+                </td>
+
+                <td>
+                    ${escapeCheckoutHTML(order.customer_name)}
+                    <br>
+                    <small>${escapeCheckoutHTML(order.customer_phone)}</small>
+                </td>
+
+                <td>
+                    ${escapeCheckoutHTML(order.product_name)}
+                    <br>
+                    <small>
+                        ${escapeCheckoutHTML(order.product_type)}
+                        · Qty: ${escapeCheckoutHTML(order.quantity)}
+                    </small>
+                </td>
+
+                <td>
+                    <strong>${escapeCheckoutHTML(
+                        formatCheckoutMoney(order.total_amount)
+                    )}</strong>
+                </td>
+
+                <td>
+                    ${escapeCheckoutHTML(
+                        checkoutPaymentLabel(order.payment_status)
+                    )}
+                </td>
+
+                <td>
+                    ${escapeCheckoutHTML(
+                        checkoutStatusLabel(order.order_status)
+                    )}
+                </td>
+
+                <td>
+                    ${escapeCheckoutHTML(
+                        formatCheckoutDate(order.created_at)
+                    )}
+                </td>
+
+                <td>
+                    <button type="button"
+                            onclick="viewCheckoutOrder(${orderId})">
+                        View
+                    </button>
+                </td>
+
+            </tr>
+        `;
+
+    }).join('');
+
+    filterAdminOrders('checkout');
+}
+
+
+/* =========================================================
+   CHECKOUT ORDER STATISTICS
+========================================================= */
+
+function updateCheckoutOrderStats() {
+
+    const total = motteckCheckoutOrders.length;
+
+    const inProgress = motteckCheckoutOrders.filter(
+        order => order.order_status === 'in_progress'
+    ).length;
+
+    const beingDelivered = motteckCheckoutOrders.filter(
+        order => order.order_status === 'being_delivered'
+    ).length;
+
+    const delivered = motteckCheckoutOrders.filter(
+        order => order.order_status === 'delivered'
+    ).length;
+
+    document.getElementById('totalCheckoutOrders').textContent = total;
+
+    document.getElementById('checkoutInProgress').textContent =
+        inProgress;
+
+    document.getElementById('checkoutBeingDelivered').textContent =
+        beingDelivered;
+
+    document.getElementById('checkoutDelivered').textContent =
+        delivered;
+}
+
+
+/* =========================================================
+   VIEW CHECKOUT ORDER DETAILS
+========================================================= */
+
+function viewCheckoutOrder(orderId) {
+
+    const order = motteckCheckoutOrders.find(
+        item => Number(item.id) === Number(orderId)
+    );
+
+    if (!order) return;
+
+    const details = [
+
+        ['Order Number', order.order_number],
+        ['Customer Name', order.customer_name],
+        ['Customer Email', order.customer_email],
+        ['Customer Phone', order.customer_phone],
+
+        ['Product', order.product_name],
+        ['Product Type', order.product_type],
+        ['Quantity', order.quantity],
+        ['Unit Price', formatCheckoutMoney(order.unit_price)],
+        ['Total Amount', formatCheckoutMoney(order.total_amount)],
+
+        ['Part Number', order.part_number],
+        ['Brand', order.brand],
+        ['Vehicle Make', order.vehicle_make],
+        ['Vehicle Model', order.vehicle_model],
+        ['Vehicle Year', order.vehicle_year],
+        ['Engine', order.engine],
+        ['Variant', order.variant],
+        ['Specifications', order.specifications],
+
+        ['Delivery Town', order.delivery_town],
+        ['Delivery Area', order.delivery_area],
+        ['Delivery Address', order.delivery_address],
+
+        ['Payment Status', checkoutPaymentLabel(order.payment_status)],
+        ['Order Status', checkoutStatusLabel(order.order_status)],
+        ['Invoice Number', order.invoice_number],
+        ['Date Submitted', formatCheckoutDate(order.created_at)]
+
+    ];
+
+    const html = details.map(([label, value]) => {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === ''
+        ) {
+            return '';
+        }
+
+        return `
+            <p>
+                <strong>${escapeCheckoutHTML(label)}:</strong>
+                ${escapeCheckoutHTML(value)}
+            </p>
+        `;
+
+    }).join('');
+
+    openAdminOrderModal(html);
+}
 
 /* =========================================================
    GUEST ENQUIRY DATA
