@@ -5980,7 +5980,45 @@ def admin_update_motteck_request_status():
         return jsonify({
             "error": "Unable to update request."
         }), 500
-           
+        
+# =========================================================
+# MOTTECK ADMIN - LOAD INVOICES
+# =========================================================
+
+@app.route("/admin/invoices", methods=["GET"])
+def admin_invoices():
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 401
+
+    try:
+
+        response = (
+            supabase
+            .table("invoices")
+            .select("*")
+            .order("created_at", desc=True)
+            .limit(1000)
+            .execute()
+        )
+
+        return jsonify({
+            "success": True,
+            "invoices": response.data or []
+        })
+
+    except Exception as e:
+
+        print("ADMIN INVOICES ERROR:", repr(e))
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to load invoices."
+        }), 500
+
 # =========================================================
 # CUSTOMER INVOICE
 # =========================================================
