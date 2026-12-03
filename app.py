@@ -5980,7 +5980,7 @@ def admin_update_motteck_request_status():
         return jsonify({
             "error": "Unable to update request."
         }), 500
-        
+
 # =========================================================
 # MOTTECK ADMIN - LOAD INVOICES
 # =========================================================
@@ -6521,7 +6521,95 @@ def admin_invoices():
             "success": False,
             "error": str(e)
         }), 500
-                        
+# =========================================================
+# ADMIN - ACTIVATE MOTTECK REQUEST PAYMENT
+# This automatically creates the invoice through Supabase
+# =========================================================
+
+@app.route(
+    "/admin/motteck-request-enable-payment",
+    methods=["POST"]
+)
+def admin_enable_motteck_request_payment():
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 401
+
+    try:
+
+        data = request.get_json(silent=True) or {}
+
+        request_number = (
+            data.get("request_number") or ""
+        ).strip()
+
+        if not request_number:
+            return jsonify({
+                "success": False,
+                "error": "Missing request number."
+            }), 400
+
+        existing = (
+            supabase
+            .table("motteck_requests")
+            .select("*")
+            .eq("request_number", request_number)
+            .limit(1)
+            .execute()
+        )
+
+        if not existing.data:
+            return jsonify({
+                "success": False,
+                "error": "Request not found."
+            }), 404
+
+        motteck_request = existing.data[0]
+
+        if motteck_request.get("payment_status") == "paid":
+            return jsonify({
+                "success": False,
+                "error": "This request is already paid."
+            }), 400
+
+        if motteck_request.get("payment_status") == "disabled":
+
+            updated = (
+                supabase
+                .table("motteck_requests")
+                .update({
+                    "payment_status": "awaiting_payment"
+                })
+                .eq("request_number", request_number)
+                .execute()
+            )
+
+            if not updated.data:
+                raise Exception(
+                    "The request payment status was not updated."
+                )
+
+        return jsonify({
+            "success": True,
+            "message": "Payment activated. Invoice created.",
+            "request_number": request_number
+        })
+
+    except Exception as e:
+
+        print(
+            "ACTIVATE MOTTECK REQUEST PAYMENT ERROR:",
+            repr(e)
+        )
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to activate request payment."
+        }), 500
+                                
 # ================= CONTACT =================
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
