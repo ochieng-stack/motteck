@@ -376,105 +376,26 @@ const hubObserver=new MutationObserver(updateAdminHubCounts);document.addEventLi
 
 
 <script>
-/* SWITCH BETWEEN THE TWO ORDER SECTIONS */
-
 function showOrderSection(sectionId, button) {
 
     document.querySelectorAll('#orders-page .orders-section')
-        .forEach(section => section.classList.remove('active'));
+        .forEach(section => {
+            section.classList.remove('active');
+        });
 
     document.querySelectorAll('#orders-page .orders-tab')
-        .forEach(tab => tab.classList.remove('active'));
+        .forEach(tab => {
+            tab.classList.remove('active');
+        });
 
     const section = document.getElementById(sectionId);
 
-    if (section) {
-        section.classList.add('active');
+    if (!section) {
+        console.error('Order section not found:', sectionId);
+        return;
     }
 
-    if (button) {
-        button.classList.add('active');
-    }
-}
-
-
-/* SEARCH AND FILTER TABLE ROWS */
-
-function filterAdminOrders(type) {
-
-    const isCheckout = type === 'checkout';
-
-    const searchInput = document.getElementById(
-        isCheckout ? 'checkoutOrderSearch' : 'orderEnquirySearch'
-    );
-
-    const statusSelect = document.getElementById(
-        isCheckout ? 'checkoutOrderStatus' : 'orderEnquiryStatus'
-    );
-
-    const tableBody = document.getElementById(
-        isCheckout ? 'checkoutOrdersBody' : 'orderEnquiriesBody'
-    );
-
-    const search = searchInput.value.toLowerCase().trim();
-    const status = statusSelect.value.toLowerCase();
-
-    tableBody.querySelectorAll('tr:not(.orders-empty-row)').forEach(row => {
-
-        const rowText = row.textContent.toLowerCase();
-        const rowStatus = (row.dataset.status || '').toLowerCase();
-
-        const matchesSearch = rowText.includes(search);
-        const matchesStatus = !status || rowStatus === status;
-
-        row.style.display = matchesSearch && matchesStatus ? '' : 'none';
-    });
-}
-
-
-/* ORDER DETAILS MODAL */
-
-function openAdminOrderModal(html) {
-
-    document.getElementById('adminOrderDetails').innerHTML = html;
-
-    document.getElementById('adminOrderModal')
-        .classList.add('show');
-}
-
-function closeAdminOrderModal() {
-
-    document.getElementById('adminOrderModal')
-        .classList.remove('show');
-}
-
-document.addEventListener('click', function(event) {
-
-    const modal = document.getElementById('adminOrderModal');
-
-    if (event.target === modal) {
-        closeAdminOrderModal();
-    }
-
-});
-
-/* =========================================================
-   MOTTECK ORDERS - SWITCH BETWEEN SECTIONS
-========================================================= */
-
-function showOrderSection(sectionId, button) {
-
-    document.querySelectorAll('#orders-page .orders-section')
-        .forEach(section => section.classList.remove('active'));
-
-    document.querySelectorAll('#orders-page .orders-tab')
-        .forEach(tab => tab.classList.remove('active'));
-
-    const section = document.getElementById(sectionId);
-
-    if (section) {
-        section.classList.add('active');
-    }
+    section.classList.add('active');
 
     if (button) {
         button.classList.add('active');
@@ -488,6 +409,8 @@ function showOrderSection(sectionId, button) {
         loadOrderEnquiries(true);
     }
 }
+
+
 
 /* =========================================================
    MOTTECK CHECKOUT ORDERS
