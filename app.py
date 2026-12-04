@@ -105,6 +105,7 @@ def time_ago(dt_str):
     except:
         return ""
 
+
 # ================= USER REGISTRATION =================
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -121,7 +122,6 @@ def register():
 
 
         # ================= BUSINESS INFORMATION =================
-        # These fields will only be used when account_type == "business"
 
         business_name = request.form.get("business_name", "").strip()
         business_category = request.form.get("business_category", "").strip()
@@ -143,25 +143,46 @@ def register():
         ).strip()
 
 
+        # ================= ALLOWED POSTING CATEGORIES =================
+
+        selected_categories = request.form.getlist("allowed_categories")
+
+        category_permissions = {
+
+            "car_dealer": [
+                "car",
+                "truck"
+            ],
+
+            "truck_dealer": [
+                "truck"
+            ],
+
+            "motorcycle_dealer": [
+                "motobike"
+            ],
+
+            "spare_parts": [
+                "spare_part",
+                "accessorie"
+            ]
+
+        }
+
+        allowed_categories = []
+
+
         # ================= BASIC VALIDATION =================
 
         if not full_name or not email or not password or not confirm_password:
 
-            flash(
-                "Please fill in all required fields.",
-                "error"
-            )
-
+            flash("Please fill in all required fields.", "error")
             return redirect(url_for("register"))
 
 
         if password != confirm_password:
 
-            flash(
-                "Passwords do not match.",
-                "error"
-            )
-
+            flash("Passwords do not match.", "error")
             return redirect(url_for("register"))
 
 
@@ -171,17 +192,12 @@ def register():
                 "Your password must be at least 6 characters long.",
                 "error"
             )
-
             return redirect(url_for("register"))
 
 
         if account_type not in ["individual", "business"]:
 
-            flash(
-                "Please choose an account type.",
-                "error"
-            )
-
+            flash("Please choose an account type.", "error")
             return redirect(url_for("register"))
 
 
@@ -190,18 +206,12 @@ def register():
         if account_type == "business":
 
             if not business_name:
-                flash(
-                    "Please enter your business name.",
-                    "error"
-                )
+                flash("Please enter your business name.", "error")
                 return redirect(url_for("register"))
 
 
             if not business_category:
-                flash(
-                    "Please choose your business category.",
-                    "error"
-                )
+                flash("Please choose your business category.", "error")
                 return redirect(url_for("register"))
 
 
@@ -214,34 +224,22 @@ def register():
 
 
             if not business_phone:
-                flash(
-                    "Please enter your business phone number.",
-                    "error"
-                )
+                flash("Please enter your business phone number.", "error")
                 return redirect(url_for("register"))
 
 
             if not business_location:
-                flash(
-                    "Please enter your physical business location.",
-                    "error"
-                )
+                flash("Please enter your physical business location.", "error")
                 return redirect(url_for("register"))
 
 
             if not business_town:
-                flash(
-                    "Please enter your town or city.",
-                    "error"
-                )
+                flash("Please enter your town or city.", "error")
                 return redirect(url_for("register"))
 
 
             if not business_description:
-                flash(
-                    "Please describe your business.",
-                    "error"
-                )
+                flash("Please describe your business.", "error")
                 return redirect(url_for("register"))
 
 
@@ -253,6 +251,41 @@ def register():
                 return redirect(url_for("register"))
 
 
+            # Validate the categories selected for supported dealer types.
+
+            permitted_categories = category_permissions.get(
+                business_category,
+                []
+            )
+
+            if permitted_categories:
+
+                # Remove duplicates while preserving order.
+                selected_categories = list(dict.fromkeys(selected_categories))
+
+                # Reject categories not permitted for this business type.
+                if any(
+                    category not in permitted_categories
+                    for category in selected_categories
+                ):
+                    flash(
+                        "One or more selected posting categories are not allowed.",
+                        "error"
+                    )
+                    return redirect(url_for("register"))
+
+
+                if not selected_categories:
+                    flash(
+                        "Please select at least one category your business deals in.",
+                        "error"
+                    )
+                    return redirect(url_for("register"))
+
+
+                allowed_categories = selected_categories
+
+
         try:
 
             # ================= CREATE AUTH USER =================
@@ -261,7 +294,10 @@ def register():
                 "email": email,
                 "password": password,
                 "options": {
-                    "email_redirect_to": url_for("login_user", _external=True)
+                    "email_redirect_to": url_for(
+                        "login_user",
+                        _external=True
+                    )
                 }
             })
 
@@ -274,21 +310,22 @@ def register():
                     "We couldn't create your account. Please try again.",
                     "error"
                 )
-
                 return redirect(url_for("register"))
 
 
             # ================= CREATE PROFILE =================
 
             profile_data = {
+
                 "id": user.id,
                 "full_name": full_name,
                 "account_type": account_type,
 
+                "allowed_categories": allowed_categories,
+
                 # Every new account starts unverified.
-                # Individual accounts do not require verification,
-                # while business accounts can be manually verified later.
                 "is_verified": False
+
             }
 
 
@@ -325,7 +362,6 @@ def register():
                     "Your account could not be completed. Please try again.",
                     "error"
                 )
-
                 return redirect(url_for("register"))
 
 
@@ -354,9 +390,6 @@ def register():
 
         except Exception as e:
 
-            # Technical error goes to Render logs,
-            # NOT directly to the user.
-
             print("REGISTRATION ERROR:", str(e))
 
             error_message = str(e).lower()
@@ -376,7 +409,6 @@ def register():
                     "error"
                 )
 
-
             else:
 
                 flash(
@@ -390,6 +422,7 @@ def register():
 
 
     return render_template("register.html")
+
 
 # ================= USER LOGIN =================
 @app.route("/login", methods=["GET", "POST"])
@@ -2280,6 +2313,67 @@ def submit_post():
     user_id = session["user_id"]
     account_type = session.get("account_type", "").strip().lower()
 
+        # ================= CATEGORY CONFIGURATION =================
+
+    ALL_POSTING_CATEGORIES = {
+        "car": "Cars",
+        "motobike": "Motorbikes / Bikes",
+        "truck": "Trucks / Bus",
+        "spare_part": "Spare Parts",
+        "accessorie": "Accessories"
+    }
+
+    CATEGORY_ALIASES = {
+        "car": "car",
+        "motorbike": "motobike",
+        "motobike": "motobike",
+        "truck": "truck",
+        "spare_part": "spare_part",
+        "spare_parts": "spare_part",
+        "accessorie": "accessorie",
+        "accessory": "accessorie",
+        "accessories": "accessorie"
+    }
+
+    # Load the user's approved posting categories.
+    try:
+        profile_response = (
+            supabase.table("profiles")
+            .select("allowed_categories,business_category")
+            .eq("id", user_id)
+            .limit(1)
+            .execute()
+        )
+
+        profile_rows = profile_response.data or []
+
+        if not profile_rows:
+            flash("Your account profile could not be found.", "error")
+            return redirect(url_for("profile"))
+
+        user_profile = profile_rows[0]
+
+        saved_categories = user_profile.get("allowed_categories") or []
+
+        if account_type == "business":
+            allowed_categories = list(dict.fromkeys(
+                CATEGORY_ALIASES.get(str(value).strip().lower())
+                for value in saved_categories
+                if CATEGORY_ALIASES.get(str(value).strip().lower())
+            ))
+        else:
+            allowed_categories = list(ALL_POSTING_CATEGORIES.keys())
+
+    except Exception:
+        app.logger.exception("SUBMIT POST PROFILE LOAD ERROR")
+        flash("We couldn't load your posting permissions. Please try again.", "error")
+        return redirect(url_for("profile"))
+
+    posting_categories = [
+        {"value": value, "label": ALL_POSTING_CATEGORIES[value]}
+        for value in allowed_categories
+    ]
+
     if account_type not in ("individual", "business"):
         flash("Unable to determine your account type.", "error")
         return redirect(url_for("profile"))
@@ -2287,17 +2381,14 @@ def submit_post():
     # ================= PRICING =================
 
     INDIVIDUAL_LISTING_PRICES = {
-        "1_day": 100,
-        "7_days": 500,
-        "1_week": 500,
+        "7_days": 60,
         "1_month": 1500
     }
 
     PROMOTION_PRICES = {
         "sponsored": {
-            "24_hours": 200,
-            "3_days": 500,
-            "7_days": 1000,
+            "3_days": 50,
+            "7_days": 100,
             "1_month": 3000
         },
         "featured": {
@@ -2319,13 +2410,23 @@ def submit_post():
     if request.method == "GET":
         return render_template(
             "submit_post.html",
-            account_type=account_type
+            account_type=account_type,
+            allowed_categories=allowed_categories,
+            posting_categories=posting_categories
         )
 
     # ================= COMMON FIELDS =================
 
     title = request.form.get("title", "").strip()
-    category = request.form.get("category", "").strip()
+    submitted_category = request.form.get("category", "").strip()
+
+    category_key = (
+        submitted_category.lower()
+        .replace("-", "_")
+        .replace(" ", "_")
+    )
+
+    category = CATEGORY_ALIASES.get(category_key, "")
     description = request.form.get("description", "").strip()
 
     if not title or not category or not description:
@@ -2334,6 +2435,19 @@ def submit_post():
             "error"
         )
         return redirect(url_for("submit_post"))
+    # ================= CATEGORY PERMISSION CHECK =================
+
+    if category not in ALL_POSTING_CATEGORIES:
+        flash("Please select a valid posting category.", "error")
+        return redirect(url_for("submit_post"))
+
+    if category not in allowed_categories:
+        flash(
+            "Your business account is not approved to post in this category. "
+            "Please contact MOTTECK if you need additional categories.",
+            "error"
+        )
+        return redirect(url_for("submit_post"))        
 
     # ================= PRICE =================
 
@@ -2460,13 +2574,7 @@ def submit_post():
     promotion_duration = None
     promotion_price = None
 
-    normalized_category = (
-        category.lower()
-        .strip()
-        .replace("-", "_")
-        .replace(" ", "_")
-    )
-
+    normalized_category = category
     is_free_listing_category = (
         normalized_category in FREE_LISTING_CATEGORIES
     )
@@ -6609,7 +6717,7 @@ def admin_enable_motteck_request_payment():
             "success": False,
             "error": "Unable to activate request payment."
         }), 500
-                                
+
 # ================= CONTACT =================
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
