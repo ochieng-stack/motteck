@@ -210,9 +210,9 @@ def register():
                 return redirect(url_for("register"))
 
 
-            if not business_category:
-                flash("Please choose your business category.", "error")
-                return redirect(url_for("register"))
+            if business_category not in category_permissions:
+               flash("Please choose a valid business category.", "error")
+               return redirect(url_for("register"))
 
 
             if not business_representative:
