@@ -660,3 +660,66 @@ body {
         height: 48px;
     }
 }
+/* ================= BUSINESS POSTING CATEGORIES ================= */
+
+#posting-categories-section {
+    margin: 5px 0 22px;
+    padding: 16px;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+#posting-categories-section > label {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #222;
+}
+
+#posting-category-help {
+    margin-bottom: 12px;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#posting-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#posting-categories label {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    margin: 0 !important;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#posting-categories input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: checkbox;
+    flex: 0 0 17px;
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: initial;
+    border-radius: 3px;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#posting-categories-section small {
+    display: block;
+    margin-top: 13px;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+}
