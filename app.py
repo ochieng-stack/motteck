@@ -2387,13 +2387,11 @@ def submit_post():
 
     PROMOTION_PRICES = {
         "sponsored": {
-            "3_days": 50,
             "7_days": 100,
             "1_month": 3000
         },
         "featured": {
-            "24_hours": 400,
-            "3_days": 700,
+
             "7_days": 1200,
             "1_month": 3200
         }
