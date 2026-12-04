@@ -6089,43 +6089,6 @@ def admin_update_motteck_request_status():
             "error": "Unable to update request."
         }), 500
 
-# =========================================================
-# MOTTECK ADMIN - LOAD INVOICES
-# =========================================================
-
-@app.route("/admin/invoices", methods=["GET"])
-def admin_invoices():
-
-    if not session.get("logged_in"):
-        return jsonify({
-            "success": False,
-            "error": "Unauthorized"
-        }), 401
-
-    try:
-
-        response = (
-            supabase
-            .table("invoices")
-            .select("*")
-            .order("created_at", desc=True)
-            .limit(1000)
-            .execute()
-        )
-
-        return jsonify({
-            "success": True,
-            "invoices": response.data or []
-        })
-
-    except Exception as e:
-
-        print("ADMIN INVOICES ERROR:", repr(e))
-
-        return jsonify({
-            "success": False,
-            "error": "Unable to load invoices."
-        }), 500
 
 # =========================================================
 # CUSTOMER INVOICE
@@ -6581,19 +6544,19 @@ def admin_orders():
             "success": False,
             "error": str(e)
         }), 500
+
 # =========================================================
-# ADMIN - INVOICES
+# MOTTECK ADMIN - LOAD INVOICES
 # =========================================================
 
-@app.route("/admin/invoices")
+@app.route("/admin/invoices", methods=["GET"])
 def admin_invoices():
 
     if not session.get("logged_in"):
-
         return jsonify({
+            "success": False,
             "error": "Unauthorized"
-        }), 403
-
+        }), 401
 
     try:
 
@@ -6601,34 +6564,27 @@ def admin_invoices():
             supabase
             .table("invoices")
             .select("*")
-            .order(
-                "created_at",
-                desc=True
-            )
+            .order("created_at", desc=True)
+            .limit(1000)
             .execute()
         )
 
-
         invoices = response.data or []
-
 
         return jsonify({
             "success": True,
             "invoices": invoices
         })
 
-
     except Exception as e:
 
-        print(
-            "ADMIN INVOICES ERROR:",
-            repr(e)
-        )
+        print("ADMIN INVOICES ERROR:", repr(e))
 
         return jsonify({
             "success": False,
-            "error": str(e)
+            "error": "Unable to load invoices."
         }), 500
+        
 # =========================================================
 # ADMIN - ACTIVATE MOTTECK REQUEST PAYMENT
 # This automatically creates the invoice through Supabase
