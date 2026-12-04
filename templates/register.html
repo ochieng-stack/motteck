@@ -169,76 +169,37 @@
 
                 <!-- BUSINESS CATEGORY -->
 
-                <label for="business_category">
-                    Business Category
-                </label>
+               <label for="business_category">Business Category</label>
 
-                <select
-                    id="business_category"
-                    name="business_category"
-                >
+               <select id="business_category" name="business_category" required>
+                   <option value="">Choose Business Category</option>
+                   <option value="car_dealer">Car Dealer</option>
+                   <option value="truck_dealer">Truck Dealer</option>
+                   <option value="motorcycle_dealer">Motorcycle Dealer</option>
+                   <option value="spare_parts">Spare Parts / Accessories Shop</option>
+                   <option value="accessorie">Accessorie</option>
+                   <option value="spare_part">Spare Part</option>
+                   <option value="other">Other</option>
+               </select>
 
-                    <option value="">
-                        Choose Business Category
-                    </option>
+               <!-- CATEGORIES THE BUSINESS CAN POST -->
 
-                    <option value="automotive_garage">
-                        Automotive Garage
-                    </option>
+               <div id="posting-categories-section" style="display:none;">
 
-                    <option value="car_dealer">
-                        Car Dealer
-                    </option>
+                    <label>Categories Your Business Deals In</label>
 
-                    <option value="motorcycle_dealer">
-                        Motorcycle Dealer
-                    </option>
+                    <p id="posting-category-help">
+                        Select the categories your business sells. These will determine
+                        which submission forms are available to you.
+                    </p>
 
-                    <option value="spare_parts">
-                        Spare Parts
-                    </option>
+                    <div id="posting-categories"></div>
 
-                    <option value="car_rental">
-                        Car Rental
-                    </option>
+                    <small>
+                        You can request additional categories through MOTTECK for approval.
+                    </small>
 
-                    <option value="transport">
-                        Transport Services
-                    </option>
-
-                    <option value="car_wash">
-                        Car Wash / Detailing
-                    </option>
-
-                    <option value="mechanic">
-                        Mechanic
-                    </option>
-
-                    <option value="body_shop">
-                        Body Shop / Auto Repair
-                    </option>
-
-                    <option value="towing">
-                        Towing / Recovery
-                    </option>
-
-                    <option value="insurance">
-                        Insurance
-                    </option>
-
-                    <option value="driving_school">
-                        Driving School
-                    </option>
-                    
-                    <option value="aviation">
-                        Aviation
-                    </option>
-
-                    <option value="other">
-                        Other
-                    </option>
-
-                </select>
+                </div>
 
 
                 <!-- REPRESENTATIVE -->
@@ -439,7 +400,7 @@
 
 <script>
 
-const form = document.querySelector("form");
+const form = document.querySelector(".register-card form");
 
 const accountType =
     document.getElementById("account_type");
@@ -474,6 +435,88 @@ const businessDescription =
 const businessYears =
     document.getElementById("business_years");
 
+/* ================= POSTING CATEGORIES ================= */
+
+const postingCategoriesSection =
+    document.getElementById("posting-categories-section");
+
+const postingCategoriesContainer =
+    document.getElementById("posting-categories");
+
+const postingCategoryHelp =
+    document.getElementById("posting-category-help");
+
+
+const categoryOptions = {
+
+    car_dealer: [
+        {value: "car", label: "Cars"},
+        {value: "truck", label: "Trucks"}
+    ],
+
+    truck_dealer: [
+        {value: "truck", label: "Trucks"}
+    ],
+
+    motorcycle_dealer: [
+        {value: "motobike", label: "Motorbikes"}
+    ],
+
+    spare_parts: [
+        {value: "spare_part", label: "Spare Parts"},
+        {value: "accessorie", label: "Accessories"}
+    ]
+
+};
+
+
+function updatePostingCategories() {
+
+    const businessCategory = businessCategoryElement.value;
+
+    const options = categoryOptions[businessCategory];
+
+    postingCategoriesContainer.innerHTML = "";
+
+    if (!options) {
+
+        postingCategoriesSection.style.display = "none";
+
+        return;
+
+    }
+
+    postingCategoriesSection.style.display = "block";
+
+    options.forEach(option => {
+
+        const label = document.createElement("label");
+
+        label.style.display = "block";
+
+        label.style.margin = "10px 0";
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+
+        checkbox.name = "allowed_categories";
+
+        checkbox.value = option.value;
+
+        checkbox.style.marginRight = "8px";
+
+        label.appendChild(checkbox);
+
+        label.appendChild(
+            document.createTextNode(option.label)
+        );
+
+        postingCategoriesContainer.appendChild(label);
+
+    });
+
+}
 
 /* ================= SHOW / HIDE BUSINESS SECTION ================= */
 
@@ -619,6 +662,23 @@ form.addEventListener("submit", function(e) {
             return;
 
         }
+
+    }
+    const selectedCategories =
+        document.querySelectorAll(
+            'input[name="allowed_categories"]:checked'
+        );
+
+        if (
+           categoryOptions[businessCategoryElement.value] &&
+           selectedCategories.length === 0
+        ) {
+
+           e.preventDefault();
+
+           alert("Please select at least one category your business deals in.");
+
+           return;
 
     }
 

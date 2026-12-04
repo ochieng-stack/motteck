@@ -57,14 +57,21 @@
 
             <div class="form-group">
                 <label for="category">Category <span class="required">*</span></label>
+
                 <select id="category" name="category" required>
                     <option value="">Select a category</option>
-                    <option value="Car">Cars</option>
-                    <option value="Motorbike">Motorbikes / Bikes</option>
-                    <option value="Truck">Trucks / Bus</option>
-                    <option value="spare_part">Spare Parts</option>
-                    <option value="Accessorie">Accessories</option>
+
+                    {% for item in posting_categories %}
+                    <option value="{{ item.value }}">{{ item.label }}</option>
+                    {% endfor %}
                 </select>
+
+                {% if account_type == "business" and not posting_categories %}
+                    <p class="upload-info">
+                       Your business does not currently have any approved posting
+                       categories. Please contact MOTTECK to request approval.
+                    </p>
+                {% endif %}
             </div>
         </section>
 
@@ -516,7 +523,13 @@
                 <i class="fa-solid fa-arrow-left"></i> Cancel
             </a>
 
-            <button type="submit" class="submit-btn">
+            <button
+                type="submit"
+                class="submit-btn"
+                {% if account_type == "business" and not posting_categories %}
+                    disabled
+                {% endif %}
+            >
                 Submit Listing <i class="fa-solid fa-arrow-right"></i>
             </button>
         </div>
@@ -541,20 +554,18 @@ document.addEventListener("DOMContentLoaded", function () {
     const price = document.getElementById("price");
 
     const normalPrices = {
-        "1_day": 100,
-        "7_days": 500,
+        "7_days": 60,
         "1_month": 1500
     };
 
     const promotionPrices = {
         sponsored: {
-            "24_hours": 200,
-            "3_days": 500,
-            "7_days": 1000,
+            "3_days": 50,
+            "7_days": 100,
             "1_month": 3000
         },
         featured: {
-            "24_hours": 400,
+
             "3_days": 700,
             "7_days": 1200,
             "1_month": 3200
@@ -562,16 +573,13 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     const businessNormalPrices = {
-        "24_hours": 100,
-        "3_days": 500,
-        "7_days": 500,
+
+        "7_days": 60,
         "1_month": 1500
     };
 
     const durationLabels = {
-        "24_hours": "24 Hours",
-        "1_day": "1 Day",
-        "3_days": "3 Days",
+
         "7_days": "7 Days",
         "1_month": "1 Month"
     };
@@ -586,36 +594,47 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function isProductCategory() {
-        return category.value === "Accessorie" ||
+        return category.value === "accessorie" ||
                category.value === "spare_part";
     }
 
     function isVehicleCategory() {
-        return ["Car", "Motorbike", "Truck"].includes(category.value);
+        return ["car", "motobike", "truck"].includes(category.value);
     }
+
 
     function updateCategory() {
 
-        setSectionVisible(vehicleDetails, category.value === "Car" ||
-            category.value === "Motorbike" || category.value === "Truck");
+        setSectionVisible(
+            vehicleDetails,
+            isVehicleCategory()
+        );
 
-        setSectionVisible(accessoryDetails, category.value === "Accessorie");
+        setSectionVisible(
+            accessoryDetails,
+            category.value === "accessorie"
+        );
 
-        setSectionVisible(sparePartDetails, category.value === "spare_part");
+        setSectionVisible(
+            sparePartDetails,
+            category.value === "spare_part"
+        );
 
-        setSectionVisible(productNote, isProductCategory());
+        setSectionVisible(
+            productNote,
+            isProductCategory()
+        );
 
-        // No listing fee selection is required for accessories or spare parts.
         if (isProductCategory()) {
-            setSectionVisible(feeSummary, false);
+           setSectionVisible(feeSummary, false);
         }
 
         if (accountType === "business") {
-            updateBusinessPricing();
+           updateBusinessPricing();
         }
 
         if (accountType === "individual") {
-            updateIndividualPricing();
+           updateIndividualPricing();
         }
     }
 

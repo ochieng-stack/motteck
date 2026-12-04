@@ -1918,7 +1918,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             onchange="updateCreateFields()" required>
                         <option value="">Select Category</option>
                         <option value="car">Car</option>
-                        <option value="motorbike">Motorbike / Bike</option>
+                        <option value="motobike">Motorbike / Bike</option>
                         <option value="truck">Truck / Bus</option>
                         <option value="spare_part">Spare Part</option>
                         <option value="Accessorie">Accessorie</option>
@@ -2138,7 +2138,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 </label>
 
                 <label class="placement-option">
-                    <input type="checkbox" name="placements" value="Accessorie">
+                    <input type="checkbox" name="placements" value="accessorie">
                     <span>⚙️ Accessories</span>
                 </label>
 
@@ -2287,8 +2287,8 @@ document.addEventListener('DOMContentLoaded', function() {
             <option value="">All categories</option>
             <option value="car">Car</option>
             <option value="truck">Truck/Bus</option>
-            <option value="motorbike">Motorbike</option>
-            <option value="accessories">Accessories</option>
+            <option value="motobike">Motorbike</option>
+            <option value="accessorie">Accessories</option>
             <option value="spare_part">Spare Part</option>
         </select>
 
@@ -3012,11 +3012,12 @@ function isVehicleCategory(category){
 
     return (
         value === "car" ||
-        value === "motorbike" ||
+        value === "motobike" ||
         value === "bike" ||
         value === "truck" ||
         value === "bus" ||
-        value === "train"
+        value === "accesorie" ||
+        value === "spare_part"
     );
 
 }
@@ -3037,10 +3038,10 @@ function categoryLabel(category){
     }
 
     if(
-        value === "motorbike" ||
+        value === "motobike" ||
         value === "bike"
     ){
-        return "Motorbike / Bike";
+        return "Motobike / Bike";
     }
 
     if(
@@ -3049,13 +3050,7 @@ function categoryLabel(category){
     ){
         return "Truck / Bus";
     }
-
-    if(value === "train"){
-        return "Train / Rail";
-    }
-
-    if(value === "plane"){
-        return "Aviation";
+    
     }
 
     if(value === "spare_part"){
@@ -3069,9 +3064,6 @@ function categoryLabel(category){
         return "Accessorie";
     }
 
-    if(value === "service"){
-        return "Service";
-    }
 
     return category;
 
@@ -5153,6 +5145,845 @@ switchCreateMode("product");
 // INITIALISE PRODUCT FORM
 updateCreateFields();
 syncProductPromotion();
+
+
+/* =========================================================
+   MOTTECK - PENDING POST APPROVAL MANAGEMENT
+========================================================= */
+
+let selectedPendingSubmission = null;
+
+
+/* =========================================================
+   SAFE HTML
+========================================================= */
+
+function pendingEscape(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+
+}
+
+
+/* =========================================================
+   CATEGORY LABEL
+========================================================= */
+
+function pendingCategoryLabel(category) {
+
+    const value = String(category || "").toLowerCase();
+
+    const labels = {
+        car: "Car",
+        truck: "Truck / Bus",
+        motobike: "Motorbike / Bike",
+        motorbike: "Motorbike / Bike",
+        bike: "Motorbike / Bike",
+        accessorie: "Accessories",
+        accessory: "Accessories",
+        accessories: "Accessories",
+        spare_part: "Spare Parts",
+        spare_parts: "Spare Parts",
+        train: "Train / Rail",
+        plane: "Aviation",
+        service: "Service"
+    };
+
+    return labels[value] || category || "Unknown";
+
+}
+
+
+/* =========================================================
+   DATE FORMAT
+========================================================= */
+
+function pendingFormatDate(value) {
+
+    if (!value) return "Unknown date";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return pendingEscape(value);
+    }
+
+    return date.toLocaleString("en-KE", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+}
+
+
+/* =========================================================
+   PRICE FORMAT
+========================================================= */
+
+function pendingFormatPrice(value) {
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return "Not specified";
+    }
+
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) {
+        return pendingEscape(value);
+    }
+
+    return "KSh " + amount.toLocaleString("en-KE");
+
+}
+
+
+/* =========================================================
+   GET SUBMISSION IMAGES
+========================================================= */
+
+function pendingGetImages(submission) {
+
+    let images = submission.image_urls || [];
+
+    if (typeof images === "string") {
+
+        try {
+            images = JSON.parse(images);
+        } catch {
+            images = [images];
+        }
+
+    }
+
+    if (!Array.isArray(images)) {
+        images = [];
+    }
+
+    if (!images.length && submission.image_url) {
+        images.push(submission.image_url);
+    }
+
+    return images.filter(
+        image => typeof image === "string" && image.trim()
+    );
+
+}
+
+
+/* =========================================================
+   LOAD PENDING SUBMISSIONS
+========================================================= */
+
+async function loadPendingPosts() {
+
+    const tableBody = document.getElementById(
+        "pendingPostsBody"
+    );
+
+    if (!tableBody) return;
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="6" class="pending-empty">
+                Loading submitted posts...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(
+            "/admin/submissions",
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.error || "Unable to load submissions."
+            );
+
+        }
+
+        allSubmissions = data.submissions || [];
+
+        updatePendingStats();
+
+        renderPendingPosts();
+
+    } catch (error) {
+
+        console.error(
+            "LOAD PENDING POSTS ERROR:",
+            error
+        );
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="pending-empty">
+                    ${pendingEscape(error.message)}
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+/* =========================================================
+   UPDATE PENDING STATISTICS
+========================================================= */
+
+function updatePendingStats() {
+
+    const total = allSubmissions.length;
+
+    document.getElementById("pendingTotal").textContent =
+        total;
+
+    document.getElementById("pendingWaiting").textContent =
+        total;
+
+    /*
+       The current Flask GET route returns only pending records.
+       Therefore approved and rejected totals cannot yet be
+       calculated accurately from this response.
+    */
+
+    document.getElementById("pendingApproved").textContent =
+        "—";
+
+    document.getElementById("pendingRejected").textContent =
+        "—";
+
+}
+
+
+/* =========================================================
+   RENDER PENDING SUBMISSIONS
+========================================================= */
+
+function renderPendingPosts() {
+
+    const tableBody = document.getElementById(
+        "pendingPostsBody"
+    );
+
+    if (!tableBody) return;
+
+    const search = (
+        document.getElementById("pendingSearch")?.value || ""
+    ).trim().toLowerCase();
+
+    const category = (
+        document.getElementById("pendingCategory")?.value || ""
+    ).toLowerCase();
+
+    const filtered = allSubmissions.filter(submission => {
+
+        const submissionCategory =
+            String(submission.category || "").toLowerCase();
+
+        const matchesCategory =
+            !category || submissionCategory === category;
+
+        const searchable = [
+            submission.id,
+            submission.title,
+            submission.category,
+            submission.submitter_name,
+            submission.submitter_email,
+            submission.submitter_phone,
+            submission.location,
+            submission.post_type
+        ].join(" ").toLowerCase();
+
+        return matchesCategory && searchable.includes(search);
+
+    });
+
+    if (!filtered.length) {
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="pending-empty">
+                    No matching pending submissions found.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    tableBody.innerHTML = filtered.map(submission => {
+
+        const images = pendingGetImages(submission);
+
+        const thumbnail = images.length
+            ? `
+                <img
+                    src="${pendingEscape(images[0])}"
+                    alt="Post image"
+                    loading="lazy"
+                    style="width:55px;height:45px;object-fit:cover;border-radius:6px;"
+                >
+            `
+            : `
+                <div style="width:55px;height:45px;background:#eee;border-radius:6px;"></div>
+            `;
+
+        return `
+            <tr>
+
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px;">
+
+                        ${thumbnail}
+
+                        <div>
+                            <strong>
+                                ${pendingEscape(submission.title || "Untitled")}
+                            </strong>
+
+                            <small style="display:block;">
+                                ID: ${pendingEscape(submission.id)}
+                            </small>
+                        </div>
+
+                    </div>
+                </td>
+
+                <td>
+                    <strong>
+                        ${pendingEscape(
+                            submission.submitter_name || "Unknown user"
+                        )}
+                    </strong>
+
+                    <small style="display:block;">
+                        ${pendingEscape(
+                            submission.submitter_account_type || ""
+                        )}
+                    </small>
+                </td>
+
+                <td>
+                    ${pendingEscape(
+                        pendingCategoryLabel(submission.category)
+                    )}
+                </td>
+
+                <td>
+                    ${pendingFormatDate(submission.created_at)}
+                </td>
+
+                <td>
+                    <span class="submission-badge normal-badge">
+                        PENDING
+                    </span>
+                </td>
+
+                <td>
+                    <button
+                        type="button"
+                        class="pending-view-btn"
+                        onclick="openPendingDetails(${Number(submission.id)})"
+                    >
+                        View Details
+                    </button>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+/* =========================================================
+   OPEN SUBMISSION DETAILS
+========================================================= */
+
+function openPendingDetails(submissionId) {
+
+    const submission = allSubmissions.find(
+        item => String(item.id) === String(submissionId)
+    );
+
+    if (!submission) {
+
+        alert("Submission not found. Please refresh.");
+
+        return;
+
+    }
+
+    selectedPendingSubmission = submission;
+
+    const setText = (id, value) => {
+
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value ?? "—";
+        }
+
+    };
+
+    setText(
+        "detailPostTitle",
+        submission.title || "Untitled"
+    );
+
+    setText(
+        "detailPostCategory",
+        pendingCategoryLabel(submission.category)
+    );
+
+    setText(
+        "detailPostPrice",
+        pendingFormatPrice(submission.price)
+    );
+
+    setText(
+        "detailPostLocation",
+        submission.location || "Not specified"
+    );
+
+    setText(
+        "detailPostDescription",
+        submission.description || "No description provided."
+    );
+
+    setText(
+        "detailPostId",
+        submission.id
+    );
+
+    setText(
+        "detailSubmittedDate",
+        pendingFormatDate(submission.created_at)
+    );
+
+    setText(
+        "detailSubmitterName",
+        submission.submitter_name || "Unknown user"
+    );
+
+    setText(
+        "detailSubmitterEmail",
+        submission.submitter_email || "Not available"
+    );
+
+    setText(
+        "detailSubmitterPhone",
+        submission.submitter_phone || "Not available"
+    );
+
+    const initials = String(
+        submission.submitter_name || "?"
+    )
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word.charAt(0).toUpperCase())
+        .join("");
+
+    setText(
+        "detailSubmitterInitials",
+        initials || "?"
+    );
+
+
+    /* PHOTO GALLERY */
+
+    const gallery = document.getElementById(
+        "pendingPhotoGallery"
+    );
+
+    const images = pendingGetImages(submission);
+
+    if (gallery) {
+
+        if (!images.length) {
+
+            gallery.innerHTML = `
+                <p>No uploaded photos.</p>
+            `;
+
+        } else {
+
+            gallery.innerHTML = images.map(image => `
+                <img
+                    src="${pendingEscape(image)}"
+                    alt="Submitted post photo"
+                    loading="lazy"
+                    style="width:120px;height:100px;object-fit:cover;border-radius:8px;"
+                >
+            `).join("");
+
+        }
+
+    }
+
+
+    /* RESET BUTTONS */
+
+    const approveButton = document.getElementById(
+        "pendingApproveBtn"
+    );
+
+    const rejectButton = document.getElementById(
+        "pendingRejectBtn"
+    );
+
+    if (approveButton) {
+        approveButton.disabled = false;
+        approveButton.textContent = "✓ Approve Post";
+    }
+
+    if (rejectButton) {
+        rejectButton.disabled = false;
+        rejectButton.textContent = "Reject Post";
+    }
+
+
+    const modal = document.getElementById(
+        "pendingDetailsModal"
+    );
+
+    if (modal) {
+        modal.style.display = "flex";
+    }
+
+}
+
+
+/* =========================================================
+   CLOSE DETAILS MODAL
+========================================================= */
+
+function closePendingDetails() {
+
+    const modal = document.getElementById(
+        "pendingDetailsModal"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+    selectedPendingSubmission = null;
+
+}
+
+
+/* =========================================================
+   APPROVE SUBMISSION
+========================================================= */
+
+async function approvePendingSubmission() {
+
+    if (!selectedPendingSubmission) return;
+
+    const submission = selectedPendingSubmission;
+
+    if (!confirm(
+        `Approve and publish "${submission.title || "this post"}"?`
+    )) {
+        return;
+    }
+
+    const button = document.getElementById(
+        "pendingApproveBtn"
+    );
+
+    const rejectButton = document.getElementById(
+        "pendingRejectBtn"
+    );
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+
+    if (rejectButton) {
+        rejectButton.disabled = true;
+    }
+
+    button.textContent = "Publishing...";
+
+    try {
+
+        const response = await fetch(
+            `/admin/submissions/${encodeURIComponent(submission.id)}/approve`,
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.error || "Unable to approve submission."
+            );
+
+        }
+
+        alert(
+            data.message || "Post approved and published successfully."
+        );
+
+        closePendingDetails();
+
+        await loadPendingPosts();
+
+        if (typeof loadPublishedPosts === "function") {
+            await loadPublishedPosts();
+        }
+
+    } catch (error) {
+
+        console.error(
+            "APPROVE SUBMISSION ERROR:",
+            error
+        );
+
+        alert(error.message);
+
+        button.disabled = false;
+        button.textContent = originalText;
+
+        if (rejectButton) {
+            rejectButton.disabled = false;
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   REJECT SUBMISSION
+========================================================= */
+
+async function rejectPendingSubmission() {
+
+    if (!selectedPendingSubmission) return;
+
+    const submission = selectedPendingSubmission;
+
+    if (!confirm(
+        `Are you sure you want to reject "${submission.title || "this post"}"?`
+    )) {
+        return;
+    }
+
+    const button = document.getElementById(
+        "pendingRejectBtn"
+    );
+
+    const approveButton = document.getElementById(
+        "pendingApproveBtn"
+    );
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+
+    if (approveButton) {
+        approveButton.disabled = true;
+    }
+
+    button.textContent = "Rejecting...";
+
+    try {
+
+        const response = await fetch(
+            `/admin/submissions/${encodeURIComponent(submission.id)}/reject`,
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.error || "Unable to reject submission."
+            );
+
+        }
+
+        alert(
+            data.message || "Submission rejected successfully."
+        );
+
+        closePendingDetails();
+
+        await loadPendingPosts();
+
+    } catch (error) {
+
+        console.error(
+            "REJECT SUBMISSION ERROR:",
+            error
+        );
+
+        alert(error.message);
+
+        button.disabled = false;
+        button.textContent = originalText;
+
+        if (approveButton) {
+            approveButton.disabled = false;
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   INITIALISE PENDING POST EVENTS
+========================================================= */
+
+function initPendingPostManagement() {
+
+    const search = document.getElementById(
+        "pendingSearch"
+    );
+
+    const category = document.getElementById(
+        "pendingCategory"
+    );
+
+    const approveButton = document.getElementById(
+        "pendingApproveBtn"
+    );
+
+    const rejectButton = document.getElementById(
+        "pendingRejectBtn"
+    );
+
+    if (
+        search &&
+        search.dataset.pendingReady !== "true"
+    ) {
+
+        search.dataset.pendingReady = "true";
+
+        search.addEventListener(
+            "input",
+            renderPendingPosts
+        );
+
+    }
+
+    if (
+        category &&
+        category.dataset.pendingReady !== "true"
+    ) {
+
+        category.dataset.pendingReady = "true";
+
+        category.addEventListener(
+            "change",
+            renderPendingPosts
+        );
+
+    }
+
+    if (
+        approveButton &&
+        approveButton.dataset.pendingReady !== "true"
+    ) {
+
+        approveButton.dataset.pendingReady = "true";
+
+        approveButton.addEventListener(
+            "click",
+            approvePendingSubmission
+        );
+
+    }
+
+    if (
+        rejectButton &&
+        rejectButton.dataset.pendingReady !== "true"
+    ) {
+
+        rejectButton.dataset.pendingReady = "true";
+
+        rejectButton.addEventListener(
+            "click",
+            rejectPendingSubmission
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   START PENDING POST MANAGEMENT
+========================================================= */
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            initPendingPostManagement();
+
+            loadPendingPosts();
+
+        }
+    );
+
+} else {
+
+    initPendingPostManagement();
+
+    loadPendingPosts();
+
+}
+
 
 </script>
 </body>
