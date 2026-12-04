@@ -303,6 +303,15 @@ def register():
 
             user = auth_response.user
 
+            print("========== REGISTRATION DEBUG ==========")
+            print("AUTH RESPONSE USER:", user)
+            print("AUTH RESPONSE SESSION:", bool(auth_response.session))
+
+            if user:
+                print("AUTH USER ID:", user.id)
+                print("AUTH USER EMAIL:", user.email)
+
+            print("========================================")
 
             if not user:
 
