@@ -447,6 +447,7 @@ const postingCategoryHelp =
     document.getElementById("posting-category-help");
 
 
+
 const categoryOptions = {
 
     car_dealer: [
@@ -472,18 +473,15 @@ const categoryOptions = {
 
 function updatePostingCategories() {
 
-    const businessCategory = businessCategoryElement.value;
+    const selectedBusinessCategory = businessCategory.value;
 
-    const options = categoryOptions[businessCategory];
+    const options = categoryOptions[selectedBusinessCategory];
 
     postingCategoriesContainer.innerHTML = "";
 
     if (!options) {
-
         postingCategoriesSection.style.display = "none";
-
         return;
-
     }
 
     postingCategoriesSection.style.display = "block";
@@ -493,17 +491,62 @@ function updatePostingCategories() {
         const label = document.createElement("label");
 
         label.style.display = "block";
-
         label.style.margin = "10px 0";
 
         const checkbox = document.createElement("input");
 
         checkbox.type = "checkbox";
-
         checkbox.name = "allowed_categories";
-
         checkbox.value = option.value;
+        checkbox.style.marginRight = "8px";
 
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(option.label));
+
+        postingCategoriesContainer.appendChild(label);
+
+    });
+
+}
+
+
+businessCategory.addEventListener(
+    "change",
+    updatePostingCategories
+);
+
+
+
+
+function updatePostingCategories() {
+
+    const selectedBusinessCategory = businessCategory.value;
+
+    const options = categoryOptions[selectedBusinessCategory];
+
+    postingCategoriesContainer.innerHTML = "";
+
+    if (!options) {
+
+        postingCategoriesSection.style.display = "none";
+
+        return;
+    }
+
+    postingCategoriesSection.style.display = "block";
+
+    options.forEach(option => {
+
+        const label = document.createElement("label");
+
+        label.style.display = "block";
+        label.style.margin = "10px 0";
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.name = "allowed_categories";
+        checkbox.value = option.value;
         checkbox.style.marginRight = "8px";
 
         label.appendChild(checkbox);
@@ -518,6 +561,10 @@ function updatePostingCategories() {
 
 }
 
+businessCategory.addEventListener(
+    "change",
+    updatePostingCategories
+);
 /* ================= SHOW / HIDE BUSINESS SECTION ================= */
 
 function toggleBusinessFields() {
@@ -664,25 +711,25 @@ form.addEventListener("submit", function(e) {
         }
 
     }
-    const selectedCategories =
-        document.querySelectorAll(
-            'input[name="allowed_categories"]:checked'
-        );
+    const selectedCategories = document.querySelectorAll(
+        'input[name="allowed_categories"]:checked'
+    );
 
-        if (
-           categoryOptions[businessCategoryElement.value] &&
-           selectedCategories.length === 0
-        ) {
+    if (
+        categoryOptions[businessCategory.value] &&
+        selectedCategories.length === 0
+    ) {
 
-           e.preventDefault();
+        e.preventDefault();
 
-           alert("Please select at least one category your business deals in.");
+        alert("Please select at least one category your business deals in.");
 
-           return;
+        return;
 
     }
 
 });
+
 
 </script>
 
