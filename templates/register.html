@@ -471,49 +471,6 @@ const categoryOptions = {
 };
 
 
-function updatePostingCategories() {
-
-    const selectedBusinessCategory = businessCategory.value;
-
-    const options = categoryOptions[selectedBusinessCategory];
-
-    postingCategoriesContainer.innerHTML = "";
-
-    if (!options) {
-        postingCategoriesSection.style.display = "none";
-        return;
-    }
-
-    postingCategoriesSection.style.display = "block";
-
-    options.forEach(option => {
-
-        const label = document.createElement("label");
-
-        label.style.display = "block";
-        label.style.margin = "10px 0";
-
-        const checkbox = document.createElement("input");
-
-        checkbox.type = "checkbox";
-        checkbox.name = "allowed_categories";
-        checkbox.value = option.value;
-        checkbox.style.marginRight = "8px";
-
-        label.appendChild(checkbox);
-        label.appendChild(document.createTextNode(option.label));
-
-        postingCategoriesContainer.appendChild(label);
-
-    });
-
-}
-
-
-businessCategory.addEventListener(
-    "change",
-    updatePostingCategories
-);
 
 
 
@@ -700,17 +657,36 @@ form.addEventListener("submit", function(e) {
             !businessYears.value.trim()
         ) {
 
-            e.preventDefault();
+             e.preventDefault();
 
-            alert(
-                "Please complete all required business information."
-            );
+             alert(
+                 "Please complete all required business information."
+        );
 
-            return;
-
-        }
+        return;
 
     }
+
+    const selectedCategories = document.querySelectorAll(
+        'input[name="allowed_categories"]:checked'
+    );
+
+    if (
+        categoryOptions[businessCategory.value] &&
+        selectedCategories.length === 0
+    ) {
+
+        e.preventDefault();
+
+        alert(
+            "Please select at least one category your business deals in."
+        );
+
+        return;
+
+    }
+}
+
     const selectedCategories = document.querySelectorAll(
         'input[name="allowed_categories"]:checked'
     );
