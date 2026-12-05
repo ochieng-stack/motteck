@@ -52,6 +52,11 @@ function openAdminPanel(id){
     if (id === 'pending-posts-page') {
     loadPendingPosts();
     }
+
+    // Load all published posts
+    if (id === 'published-page') {
+    loadPublishedPosts();
+}
 }
 
 function backToAdminHome(){document.querySelectorAll('.admin-panel').forEach(el=>el.style.display='none');document.getElementById('admin-home').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
@@ -6063,6 +6068,403 @@ if (document.readyState === "loading") {
     initPendingPostManagement();
 
     loadPendingPosts();
+
+}
+
+/* =========================================================
+   MOTTECK - ALL PUBLISHED POSTS
+========================================================= */
+
+
+/* GET POST IMAGES */
+
+function publishedGetImages(post) {
+
+    let images = post.image_urls || [];
+
+    if (typeof images === "string") {
+
+        try {
+            images = JSON.parse(images);
+        } catch {
+            images = [images];
+        }
+
+    }
+
+    if (!Array.isArray(images)) {
+        images = [];
+    }
+
+    if (!images.length && post.image_url) {
+        images.push(post.image_url);
+    }
+
+    return images.filter(
+        image => typeof image === "string" && image.trim()
+    );
+
+}
+
+
+/* GET POST TYPE */
+
+function publishedGetType(post) {
+
+    const type = String(
+        post.post_type || "normal"
+    ).toLowerCase();
+
+    if (post.is_featured || type === "featured") {
+        return "featured";
+    }
+
+    if (post.is_sponsored || type === "sponsored") {
+        return "sponsored";
+    }
+
+    return "normal";
+
+}
+
+
+/* LOAD PUBLISHED POSTS */
+
+async function loadPublishedPosts() {
+
+    if (!postsContainer) return;
+
+    postsContainer.innerHTML = `
+        <div class="loading-submissions">
+            Loading published posts...
+        </div>
+    `;
+
+    try {
+
+        const response = await fetch(
+            "/admin/posts",
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.error || "Unable to load published posts."
+            );
+
+        }
+
+        allPosts = data.posts || [];
+
+        updatePublishedStats();
+
+        filterPublishedPosts();
+
+    } catch (error) {
+
+        console.error(
+            "LOAD PUBLISHED POSTS ERROR:",
+            error
+        );
+
+        postsContainer.innerHTML = `
+            <div class="error-message">
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+
+    }
+
+}
+
+
+/* UPDATE PUBLISHED POST STATISTICS */
+
+function updatePublishedStats() {
+
+    const total = allPosts.length;
+
+    const featured = allPosts.filter(
+        post => publishedGetType(post) === "featured"
+    ).length;
+
+    const sponsored = allPosts.filter(
+        post => publishedGetType(post) === "sponsored"
+    ).length;
+
+    const normal = allPosts.filter(
+        post => publishedGetType(post) === "normal"
+    ).length;
+
+
+    const totalElement =
+        document.getElementById("publishedTotal");
+
+    const featuredElement =
+        document.getElementById("publishedFeatured");
+
+    const sponsoredElement =
+        document.getElementById("publishedSponsored");
+
+    const normalElement =
+        document.getElementById("publishedNormal");
+
+
+    if (totalElement) {
+        totalElement.textContent = total;
+    }
+
+    if (featuredElement) {
+        featuredElement.textContent = featured;
+    }
+
+    if (sponsoredElement) {
+        sponsoredElement.textContent = sponsored;
+    }
+
+    if (normalElement) {
+        normalElement.textContent = normal;
+    }
+
+}
+
+
+/* FILTER PUBLISHED POSTS */
+
+function filterPublishedPosts() {
+
+    if (!postsContainer) return;
+
+    const search = (
+        document.getElementById("publishedSearch")?.value || ""
+    ).trim().toLowerCase();
+
+    const category = (
+        document.getElementById("publishedCategoryFilter")?.value || ""
+    ).toLowerCase();
+
+    const selectedType = (
+        document.getElementById("publishedTypeFilter")?.value || ""
+    ).toLowerCase();
+
+
+    const filtered = allPosts.filter(post => {
+
+        const postCategory = String(
+            post.category || ""
+        ).toLowerCase();
+
+        const postType = publishedGetType(post);
+
+        const matchesCategory =
+            !category || postCategory === category;
+
+        const matchesType =
+            !selectedType || postType === selectedType;
+
+
+        const searchable = [
+
+            post.id,
+            post.title,
+            post.description,
+            post.category,
+            post.location,
+            post.price,
+
+            post.full_name,
+            post.fullname,
+            post.author_name,
+            post.seller_name,
+            post.submitter_name,
+
+            post.business_name,
+            post.account_type,
+            post.submitter_account_type
+
+        ].join(" ").toLowerCase();
+
+
+        return (
+            matchesCategory &&
+            matchesType &&
+            searchable.includes(search)
+        );
+
+    });
+
+
+    renderPublishedPosts(filtered);
+
+}
+
+
+/* RENDER PUBLISHED POSTS */
+
+function renderPublishedPosts(posts) {
+
+    if (!postsContainer) return;
+
+
+    if (!posts.length) {
+
+        postsContainer.innerHTML = `
+            <div class="empty-state">
+                <strong>No published posts found.</strong>
+
+                <p>
+                    Try changing your search or filters.
+                </p>
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    postsContainer.innerHTML = posts.map(post => {
+
+        const images = publishedGetImages(post);
+
+        const type = publishedGetType(post);
+
+        const sellerName =
+            post.business_name ||
+            post.author_name ||
+            post.full_name ||
+            post.fullname ||
+            post.seller_name ||
+            post.submitter_name ||
+            "Unknown seller";
+
+        const accountType =
+            post.account_type ||
+            post.submitter_account_type ||
+            "Individual";
+
+        const imageHTML = images.length
+            ? `
+                <img
+                    src="${escapeHTML(images[0])}"
+                    alt="${escapeHTML(post.title || "Published post")}"
+                    loading="lazy"
+                    class="published-post-image"
+                >
+            `
+            : `
+                <div class="published-post-no-image">
+                    No image available
+                </div>
+            `;
+
+
+        const badge = type === "featured"
+            ? "FEATURED"
+            : type === "sponsored"
+                ? "SPONSORED"
+                : "NORMAL";
+
+
+        return `
+
+            <div class="published-post-card">
+
+                <div class="published-post-card-image">
+
+                    ${imageHTML}
+
+                    <span class="submission-badge ${type}-badge">
+                        ${badge}
+                    </span>
+
+                </div>
+
+
+                <div class="published-post-card-content">
+
+                    <h3>
+                        ${escapeHTML(post.title || "Untitled post")}
+                    </h3>
+
+
+                    <p>
+                        <strong>Post ID:</strong>
+                        ${escapeHTML(post.id)}
+                    </p>
+
+
+                    <p>
+                        <strong>Category:</strong>
+                        ${escapeHTML(categoryLabel(post.category))}
+                    </p>
+
+
+                    <p>
+                        <strong>Seller:</strong>
+                        ${escapeHTML(sellerName)}
+                    </p>
+
+
+                    <p>
+                        <strong>Account:</strong>
+                        ${escapeHTML(accountType)}
+                    </p>
+
+
+                    <p>
+                        <strong>Price:</strong>
+                        ${promotionPriceLabel(post.price)}
+                    </p>
+
+
+                    <p>
+                        <strong>Location:</strong>
+                        ${escapeHTML(post.location || "Not specified")}
+                    </p>
+
+
+                    <p>
+                        <strong>Published:</strong>
+                        ${escapeHTML(formatDate(post.created_at))}
+                    </p>
+
+
+                    <div class="published-post-description">
+
+                        ${escapeHTML(post.description || "No description provided.")}
+
+                    </div>
+
+
+                    <div class="published-post-metrics">
+
+                        <span>
+                            Views: ${Number(post.views || 0)}
+                        </span>
+
+                        <span>
+                            Likes: ${Number(post.likes || 0)}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }).join("");
 
 }
 
