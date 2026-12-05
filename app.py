@@ -4290,44 +4290,381 @@ def add_post():
             "error": "Unable to add post. Please try again."
         }), 500
 
+# =========================================================
+# ANALYTICS DASHBOARD - SUPABASE DATA
+# =========================================================
 
-    
-# ================= ANALYTICS DASHBOARD DATA =================
 @app.route("/analytics")
 def analytics():
 
     if not session.get("logged_in"):
-        return jsonify({"error": "unauthorized"}), 403
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 403
+
+    from datetime import datetime, timedelta, timezone
 
     try:
-        posts = supabase.table("posts").select("*").execute().data or []
 
-        total_posts = len(posts)
-        total_views = sum(p.get("views", 0) for p in posts)
-        total_likes = sum(p.get("likes", 0) for p in posts)
+        # -------------------------------------------------
+        # DATE FILTER
+        # -------------------------------------------------
 
-        top_posts = sorted(
-            posts,
-            key=lambda x: (x.get("views", 0) + x.get("likes", 0)),
-            reverse=True
-        )[:5]
+        try:
+            period = int(request.args.get("period", 30))
+        except (TypeError, ValueError):
+            period = 30
+
+        if period not in [7, 30, 90, 365]:
+            period = 30
+
+        start_date = (
+            datetime.now(timezone.utc) -
+            timedelta(days=period)
+        ).isoformat()
+
+        # -------------------------------------------------
+        # LOAD SUPABASE TABLES
+        # -------------------------------------------------
+
+        def load_table(table_name):
+
+            result = (
+                supabase
+                .table(table_name)
+                .select("*")
+                .gte("created_at", start_date)
+                .order("created_at", desc=True)
+                .execute()
+            )
+
+            return result.data or []
+
+        profiles = load_table("profiles")
+        posts = load_table("posts")
+        submissions = load_table("post_submissions")
+        orders = load_table("orders")
+        requests_data = load_table("motteck_requests")
+        invoices = load_table("invoices")
+        banners = load_table("banner_ads")
+
+        # -------------------------------------------------
+        # SAFE STATUS COUNT
+        # -------------------------------------------------
+
+        def count_status(records, field, status):
+
+            return sum(
+                1 for item in records
+                if str(item.get(field) or "").lower() == status
+            )
+
+        # -------------------------------------------------
+        # USER ANALYTICS
+        # -------------------------------------------------
+
+        total_users = len(profiles)
+
+        active_users = sum(
+            1 for user in profiles
+            if user.get("is_active") is True
+        )
+
+        business_users = sum(
+            1 for user in profiles
+            if str(user.get("account_type") or "").lower()
+            == "business"
+        )
+
+        # -------------------------------------------------
+        # LISTING ANALYTICS
+        # -------------------------------------------------
+
+        total_published = len(posts)
+
+        pending_posts = count_status(
+            submissions, "status", "pending"
+        )
+
+        rejected_posts = count_status(
+            submissions, "status", "rejected"
+        )
+
+        approved_submissions = count_status(
+            submissions, "status", "approved"
+        )
+
+        featured_posts = sum(
+            1 for post in posts
+            if post.get("is_featured") is True
+        )
+
+        sponsored_posts = sum(
+            1 for post in posts
+            if post.get("is_sponsored") is True
+        )
+
+        promoted_posts = featured_posts + sponsored_posts
+
+        total_views = sum(
+            int(post.get("views") or 0)
+            for post in posts
+        )
+
+        total_likes = sum(
+            int(post.get("likes") or 0)
+            for post in posts
+        )
+
+        # -------------------------------------------------
+        # BUY NOW ANALYTICS
+        # -------------------------------------------------
+
+        total_orders = len(orders)
+
+        paid_orders = count_status(
+            orders, "payment_status", "paid"
+        )
+
+        unpaid_orders = count_status(
+            orders, "payment_status", "unpaid"
+        )
+
+        # -------------------------------------------------
+        # REQUEST MOTTECK ANALYTICS
+        # -------------------------------------------------
+
+        total_requests = len(requests_data)
+
+        # -------------------------------------------------
+        # INVOICE ANALYTICS
+        # -------------------------------------------------
+
+        total_invoices = len(invoices)
+
+        paid_invoices = [
+            invoice for invoice in invoices
+            if str(
+                invoice.get("payment_status") or ""
+            ).lower() == "paid"
+        ]
+
+        unpaid_invoices = count_status(
+            invoices, "payment_status", "unpaid"
+        )
+
+        def safe_amount(value):
+
+            try:
+                return float(value or 0)
+            except (TypeError, ValueError):
+                return 0.0
+
+        paid_invoice_value = sum(
+            safe_amount(invoice.get("total_amount"))
+            for invoice in paid_invoices
+        )
+
+        # -------------------------------------------------
+        # MOTTECK REVENUE
+        # -------------------------------------------------
+        # Buy Now: 2% commission.
+        # Request Motteck: full confirmed request fee.
+        # Other advertising fees will be mapped when
+        # their actual invoice source values are confirmed.
+        #
+        # Current trial invoices are unpaid, so they
+        # contribute zero revenue.
+
+        motteck_revenue = 0.0
+
+        for invoice in paid_invoices:
+
+            source = str(
+                invoice.get("source") or ""
+            ).lower()
+
+            amount = safe_amount(
+                invoice.get("total_amount")
+            )
+
+            if source == "buy_now":
+
+                motteck_revenue += amount * 0.02
+
+            elif source == "motteck_request":
+
+                motteck_revenue += amount
+
+        # -------------------------------------------------
+        # BANNER ANALYTICS
+        # -------------------------------------------------
+
+        total_banners = len(banners)
+
+        active_banners = count_status(
+            banners, "status", "active"
+        )
+
+        draft_banners = count_status(
+            banners, "status", "draft"
+        )
+
+        # -------------------------------------------------
+        # CATEGORY ANALYTICS
+        # -------------------------------------------------
 
         category_stats = {}
 
-        for p in posts:
-            cat = p.get("category", "unknown")
-            category_stats[cat] = category_stats.get(cat, 0) + 1
+        for post in posts:
+
+            category = (
+                post.get("category") or "unknown"
+            )
+
+            category_stats[category] = (
+                category_stats.get(category, 0) + 1
+            )
+
+        # -------------------------------------------------
+        # RECENT ACTIVITY
+        # -------------------------------------------------
+
+        recent_activity = []
+
+        def add_activity(records, activity_type, title_field):
+
+            for item in records:
+
+                created_at = item.get("created_at")
+
+                if not created_at:
+                    continue
+
+                title = (
+                    item.get(title_field)
+                    or item.get("full_name")
+                    or item.get("business_name")
+                    or item.get("invoice_number")
+                    or item.get("request_number")
+                    or activity_type
+                )
+
+                recent_activity.append({
+
+                    "type": activity_type,
+
+                    "title": str(title),
+
+                    "status": str(
+                        item.get("status")
+                        or item.get("payment_status")
+                        or item.get("order_status")
+                        or "recorded"
+                    ),
+
+                    "created_at": created_at
+
+                })
+
+        add_activity(profiles, "User", "full_name")
+        add_activity(posts, "Published listing", "title")
+        add_activity(submissions, "Submission", "title")
+        add_activity(orders, "Buy Now order", "product_name")
+        add_activity(requests_data, "Request Motteck", "request_number")
+        add_activity(invoices, "Invoice", "invoice_number")
+        add_activity(banners, "Banner advertisement", "title")
+
+        recent_activity.sort(
+            key=lambda item: item["created_at"],
+            reverse=True
+        )
+
+        recent_activity = recent_activity[:20]
+
+        # -------------------------------------------------
+        # TOP POSTS
+        # -------------------------------------------------
+
+        top_posts = sorted(
+            posts,
+            key=lambda post: (
+                int(post.get("views") or 0) +
+                int(post.get("likes") or 0)
+            ),
+            reverse=True
+        )[:5]
+
+        # -------------------------------------------------
+        # RESPONSE
+        # -------------------------------------------------
 
         return jsonify({
-            "total_posts": total_posts,
-            "total_views": total_views,
-            "total_likes": total_likes,
+
+            "success": True,
+
+            "period": period,
+
+            "users": {
+                "total": total_users,
+                "active": active_users,
+                "business": business_users
+            },
+
+            "listings": {
+                "published": total_published,
+                "pending": pending_posts,
+                "approved": approved_submissions,
+                "rejected": rejected_posts,
+                "featured": featured_posts,
+                "sponsored": sponsored_posts,
+                "promoted": promoted_posts,
+                "views": total_views,
+                "likes": total_likes
+            },
+
+            "orders": {
+                "total": total_orders,
+                "paid": paid_orders,
+                "unpaid": unpaid_orders
+            },
+
+            "requests": {
+                "total": total_requests
+            },
+
+            "invoices": {
+                "total": total_invoices,
+                "paid": len(paid_invoices),
+                "unpaid": unpaid_invoices,
+                "paid_invoice_value": paid_invoice_value
+            },
+
+            "revenue": motteck_revenue,
+
+            "banners": {
+                "total": total_banners,
+                "active": active_banners,
+                "draft": draft_banners
+            },
+
+            "category_stats": category_stats,
+
             "top_posts": top_posts,
-            "category_stats": category_stats
+
+            "recent_activity": recent_activity
+
         })
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+
+        app.logger.exception("ANALYTICS ERROR")
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 
 
 # ================= EDIT POST =================
