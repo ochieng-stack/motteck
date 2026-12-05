@@ -492,7 +492,7 @@ def login_user():
                     "Invalid email or password.",
                     "error"
                 )
-                
+
             return render_template("login.html")
 
 
@@ -2755,7 +2755,11 @@ def submit_post():
                 if CATEGORY_ALIASES.get(str(value).strip().lower())
             ))
         else:
-            allowed_categories = list(ALL_POSTING_CATEGORIES.keys())
+            allowed_categories = [
+                 "car",
+                 "motobike",
+                 "truck"
+            ]
 
     except Exception:
         app.logger.exception("SUBMIT POST PROFILE LOAD ERROR")
@@ -2833,11 +2837,18 @@ def submit_post():
         return redirect(url_for("submit_post"))
 
     if category not in allowed_categories:
-        flash(
-            "Your business account is not approved to post in this category. "
-            "Please contact MOTTECK if you need additional categories.",
-            "error"
-        )
+
+         if account_type == "individual":
+             flash(
+                 "Individual accounts can only submit Cars, Motorbikes and Trucks.",
+                 "error"
+             )
+         else:
+             flash(
+                  "Your business account is not approved to post in this category. "
+                  "Please contact MOTTECK if you need additional categories.",
+                  "error"
+             )
         return redirect(url_for("submit_post"))        
 
     # ================= PRICE =================
