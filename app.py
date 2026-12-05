@@ -2412,7 +2412,7 @@ def submit_post():
     user_id = session["user_id"]
     account_type = session.get("account_type", "").strip().lower()
 
-        # ================= CATEGORY CONFIGURATION =================
+    # ================= CATEGORY CONFIGURATION =================
 
     ALL_POSTING_CATEGORIES = {
         "car": "Cars",
@@ -2434,7 +2434,8 @@ def submit_post():
         "accessories": "accessorie"
     }
 
-    # Load the user's approved posting categories.
+    # ================= LOAD USER PROFILE =================
+
     try:
         profile_response = (
             supabase.table("profiles")
@@ -2454,65 +2455,35 @@ def submit_post():
 
         # ================= SELLER INFORMATION =================
 
-        if account_type == "business":
-
-           submitter_name = (
-              user_profile.get("full_name") or "Unknown"
+        submitter_name = (
+            user_profile.get("full_name") or "Unknown"
         )
 
-           submitter_phone = (
-              user_profile.get("business_phone")
-              or user_profile.get("phone")
-              or ""
-        ) 
+        submitter_phone = (
+            user_profile.get("business_phone")
+            or user_profile.get("phone")
+            or ""
+        )
+
+        submitter_email = (
+            session.get("email")
+            or user_profile.get("email")
+            or ""
+        )
 
         business_name = (
-            user_profile.get("business_name") or ""
+            user_profile.get("business_name")
+            if account_type == "business"
+            else None
         )
 
-             submitter_location = (
-                user_profile.get("business_town") or ""
+        submitter_location = (
+            user_profile.get("business_town") or ""
         )
 
-    else:
-
-             submitter_name = (
-                user_profile.get("full_name") or "Unknown"
+        submitter_town = (
+            user_profile.get("business_town") or ""
         )
-
-             submitter_phone = (
-                user_profile.get("phone") or ""
-        )
-
-        business_name = None
-
-             submitter_location = ""
-
-       submitter_email = user_profile.get("email") or ""
-
-
-       submitter_name = (
-           user_profile.get("representative")
-           if account_type == "business"
-           else user_profile.get("full_name")
-       ) or user_profile.get("full_name") or "Unknown"
-
-       submitter_phone = user_profile.get("phone") or ""
-
-       submitter_email = (
-           session.get("email")
-           or user_profile.get("email")
-           or ""
-       )
-
-       business_name = (
-           user_profile.get("name")
-           if account_type == "business"
-           else None
-        )
-
-        submitter_location = user_profile.get("location") or ""
-        submitter_town = user_profile.get("town") or ""
 
         saved_categories = user_profile.get("allowed_categories") or []
 
