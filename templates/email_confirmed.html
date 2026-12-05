@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Email Confirmed | MOTTECK</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #111;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        .confirmation-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 40px 28px;
+            background: #1c1c1c;
+            border: 1px solid #333;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 27px;
+        }
+
+        p {
+            color: #bbb;
+            line-height: 1.7;
+        }
+
+        .login-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 14px 30px;
+            background: #fff;
+            color: #111;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .brand {
+            margin-top: 30px;
+            color: #888;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="confirmation-card">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Email Successfully Confirmed!</h1>
+
+        <p>
+            Your email address has been verified.
+            Welcome to MOTTECK Network!
+        </p>
+
+        <p>
+            You can now log in using your registered email
+            address and password.
+        </p>
+
+        <a href="{{ url_for('login_user') }}" class="login-link">
+            Log In to MOTTECK
+        </a>
+
+        <div class="brand">
+            MOTTECK NETWORK
+        </div>
+
+    </div>
+
+</body>
+</html>

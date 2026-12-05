@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Confirm Your Email | MOTTECK</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #111;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        .confirmation-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 40px 28px;
+            background: #1c1c1c;
+            border: 1px solid #333;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .mail-icon {
+            font-size: 55px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #bbb;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .email-address {
+            color: #fff;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            margin: 25px 0;
+            padding: 15px;
+            background: #292929;
+            border-radius: 8px;
+            color: #ddd;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .login-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 13px 25px;
+            background: #fff;
+            color: #111;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .login-link:hover {
+            background: #ddd;
+        }
+
+        .brand {
+            margin-top: 30px;
+            color: #888;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="confirmation-card">
+
+        <div class="mail-icon">✉️</div>
+
+        <h1>Check Your Email!</h1>
+
+        <p>
+            Your MOTTECK account has been created successfully.
+        </p>
+
+        <p>
+            We've sent a confirmation link to:
+        </p>
+
+        <p class="email-address">
+            {{ email }}
+        </p>
+
+        <div class="notice">
+            Please open your email and click the
+            confirmation link to verify your email address.
+
+            <br><br>
+
+            You must confirm your email before you can log in.
+            If you don't see the message, check your spam or junk folder.
+        </div>
+
+        <a href="{{ url_for('login_user') }}" class="login-link">
+            Go to Login
+        </a>
+
+        <div class="brand">
+            MOTTECK NETWORK
+        </div>
+
+    </div>
+
+</body>
+</html>
