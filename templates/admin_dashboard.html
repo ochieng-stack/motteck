@@ -1676,7 +1676,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 <!-- =========================================
-     MOTTECK SPONSORED & FEATURED MANAGEMENT
+     MOTTECK SPONSORED, FEATURED & BANNER MANAGEMENT
 ========================================= -->
 
 <section class="admin-panel promo-panel"
@@ -1689,7 +1689,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div>
             <span class="promo-eyebrow">MARKETING MANAGEMENT</span>
             <h2>Sponsored & Featured</h2>
-            <p>Monitor promoted listings, owners and expiry dates.</p>
+            <p>Monitor promoted listings, banner campaigns, advertisers and expiry dates.</p>
         </div>
 
         <button type="button"
@@ -1739,7 +1739,10 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
 
-    <!-- SPONSORED POSTS -->
+    <!-- =====================================
+         SPONSORED POSTS
+    ====================================== -->
+
     <div class="promo-register">
 
         <div class="promo-register-heading">
@@ -1797,7 +1800,10 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
 
-    <!-- FEATURED POSTS -->
+    <!-- =====================================
+         FEATURED POSTS
+    ====================================== -->
+
     <div class="promo-register featured-register">
 
         <div class="promo-register-heading">
@@ -1845,6 +1851,78 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <strong>No featured posts loaded</strong>
                                 <p>Featured listings will appear here.</p>
                             </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         BANNER ADVERTISEMENTS
+    ====================================== -->
+
+    <div class="promo-register banner-register">
+
+        <div class="promo-register-heading">
+
+            <div>
+                <span class="promo-label sponsored-label">
+                    BANNER ADVERTISING
+                </span>
+
+                <h3>Banner Advertisements</h3>
+
+                <p>
+                    Manage advertiser campaigns, banner placements,
+                    campaign periods and expiry dates.
+                </p>
+            </div>
+
+            <span class="promo-heading-icon">
+                ▣
+            </span>
+
+        </div>
+
+
+        <div class="promo-table-wrap">
+
+            <table class="promo-table">
+
+                <thead>
+                    <tr>
+                        <th>Campaign / Banner</th>
+                        <th>Advertiser</th>
+                        <th>Placement</th>
+                        <th>Start Date</th>
+                        <th>Duration</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bannerAdsBody">
+
+                    <tr>
+                        <td colspan="8">
+
+                            <div class="promo-empty">
+
+                                <strong>No banner campaigns loaded</strong>
+
+                                <p>
+                                    Advertiser banner campaigns will appear here.
+                                </p>
+
+                            </div>
+
                         </td>
                     </tr>
 
