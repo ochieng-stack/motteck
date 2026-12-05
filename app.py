@@ -106,6 +106,7 @@ def time_ago(dt_str):
         return ""
 
 
+
 # ================= USER REGISTRATION =================
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -120,28 +121,42 @@ def register():
         confirm_password = request.form.get("confirm_password", "")
         account_type = request.form.get("account_type", "").strip().lower()
 
+        # ================= INDIVIDUAL INFORMATION =================
+
+        individual_phone = request.form.get(
+            "individual_phone", ""
+        ).strip()
+
+        individual_location = request.form.get(
+            "individual_location", ""
+        ).strip()
 
         # ================= BUSINESS INFORMATION =================
 
         business_name = request.form.get("business_name", "").strip()
         business_category = request.form.get("business_category", "").strip()
+
         business_representative = request.form.get(
             "business_representative", ""
         ).strip()
+
         business_phone = request.form.get("business_phone", "").strip()
         business_location = request.form.get("business_location", "").strip()
         business_town = request.form.get("business_town", "").strip()
+
         business_description = request.form.get(
             "business_description", ""
         ).strip()
+
         business_years = request.form.get("business_years", "").strip()
+
         business_website = request.form.get(
             "business_website", ""
         ).strip()
+
         business_social_media = request.form.get(
             "business_social_media", ""
         ).strip()
-
 
         # ================= ALLOWED POSTING CATEGORIES =================
 
@@ -171,7 +186,6 @@ def register():
 
         allowed_categories = []
 
-
         # ================= BASIC VALIDATION =================
 
         if not full_name or not email or not password or not confirm_password:
@@ -179,12 +193,10 @@ def register():
             flash("Please fill in all required fields.", "error")
             return redirect(url_for("register"))
 
-
         if password != confirm_password:
 
             flash("Passwords do not match.", "error")
             return redirect(url_for("register"))
-
 
         if len(password) < 6:
 
@@ -194,12 +206,30 @@ def register():
             )
             return redirect(url_for("register"))
 
-
         if account_type not in ["individual", "business"]:
 
             flash("Please choose an account type.", "error")
             return redirect(url_for("register"))
 
+        # ================= INDIVIDUAL VALIDATION =================
+
+        if account_type == "individual":
+
+            if not individual_phone:
+
+                flash(
+                    "Please enter your phone number.",
+                    "error"
+                )
+                return redirect(url_for("register"))
+
+            if not individual_location:
+
+                flash(
+                    "Please enter your location.",
+                    "error"
+                )
+                return redirect(url_for("register"))
 
         # ================= BUSINESS VALIDATION =================
 
@@ -209,11 +239,9 @@ def register():
                 flash("Please enter your business name.", "error")
                 return redirect(url_for("register"))
 
-
             if business_category not in category_permissions:
-               flash("Please choose a valid business category.", "error")
-               return redirect(url_for("register"))
-
+                flash("Please choose a valid business category.", "error")
+                return redirect(url_for("register"))
 
             if not business_representative:
                 flash(
@@ -222,26 +250,21 @@ def register():
                 )
                 return redirect(url_for("register"))
 
-
             if not business_phone:
                 flash("Please enter your business phone number.", "error")
                 return redirect(url_for("register"))
-
 
             if not business_location:
                 flash("Please enter your physical business location.", "error")
                 return redirect(url_for("register"))
 
-
             if not business_town:
                 flash("Please enter your town or city.", "error")
                 return redirect(url_for("register"))
 
-
             if not business_description:
                 flash("Please describe your business.", "error")
                 return redirect(url_for("register"))
-
 
             if not business_years:
                 flash(
@@ -250,8 +273,7 @@ def register():
                 )
                 return redirect(url_for("register"))
 
-
-            # Validate the categories selected for supported dealer types.
+            # Validate categories selected for supported business types.
 
             permitted_categories = category_permissions.get(
                 business_category,
@@ -261,7 +283,9 @@ def register():
             if permitted_categories:
 
                 # Remove duplicates while preserving order.
-                selected_categories = list(dict.fromkeys(selected_categories))
+                selected_categories = list(
+                    dict.fromkeys(selected_categories)
+                )
 
                 # Reject categories not permitted for this business type.
                 if any(
@@ -274,7 +298,6 @@ def register():
                     )
                     return redirect(url_for("register"))
 
-
                 if not selected_categories:
                     flash(
                         "Please select at least one category your business deals in.",
@@ -282,9 +305,7 @@ def register():
                     )
                     return redirect(url_for("register"))
 
-
                 allowed_categories = selected_categories
-
 
         try:
 
@@ -295,7 +316,7 @@ def register():
                 "password": password,
                 "options": {
                     "email_redirect_to": url_for(
-                         "email_confirmed",
+                        "email_confirmed",
                         _external=True
                     )
                 }
@@ -321,7 +342,6 @@ def register():
                 )
                 return redirect(url_for("register"))
 
-
             # ================= CREATE PROFILE =================
 
             profile_data = {
@@ -337,6 +357,16 @@ def register():
 
             }
 
+            # ================= ADD INDIVIDUAL DATA =================
+
+            if account_type == "individual":
+
+                profile_data.update({
+
+                    "phone": individual_phone,
+                    "business_location": individual_location
+
+                })
 
             # ================= ADD BUSINESS DATA =================
 
@@ -357,13 +387,11 @@ def register():
 
                 })
 
-
             # ================= SAVE PROFILE =================
 
             profile_response = supabase.table(
                 "profiles"
             ).insert(profile_data).execute()
-
 
             if not profile_response.data:
 
@@ -372,7 +400,6 @@ def register():
                     "error"
                 )
                 return redirect(url_for("register"))
-
 
             # ================= REGISTRATION SUCCESS =================
 
@@ -383,13 +410,11 @@ def register():
                 )
             )
 
-
-            except Exception as e:
+        except Exception as e:
 
             print("REGISTRATION ERROR:", str(e))
 
             error_message = str(e).lower()
-
 
             # ================= DUPLICATE EMAIL =================
 
@@ -413,9 +438,7 @@ def register():
                     "error"
                 )
 
-
             return redirect(url_for("register"))
-
 
     return render_template("register.html")
 
