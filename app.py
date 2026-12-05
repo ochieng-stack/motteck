@@ -108,6 +108,7 @@ def time_ago(dt_str):
 
 
 # ================= USER REGISTRATION =================
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -163,25 +164,20 @@ def register():
         selected_categories = request.form.getlist("allowed_categories")
 
         category_permissions = {
-
             "car_dealer": [
                 "car",
                 "truck"
             ],
-
             "truck_dealer": [
                 "truck"
             ],
-
             "motorcycle_dealer": [
                 "motobike"
             ],
-
             "spare_parts": [
                 "spare_part",
                 "accessorie"
             ]
-
         }
 
         allowed_categories = []
@@ -189,17 +185,14 @@ def register():
         # ================= BASIC VALIDATION =================
 
         if not full_name or not email or not password or not confirm_password:
-
             flash("Please fill in all required fields.", "error")
             return redirect(url_for("register"))
 
         if password != confirm_password:
-
             flash("Passwords do not match.", "error")
             return redirect(url_for("register"))
 
         if len(password) < 6:
-
             flash(
                 "Your password must be at least 6 characters long.",
                 "error"
@@ -207,7 +200,6 @@ def register():
             return redirect(url_for("register"))
 
         if account_type not in ["individual", "business"]:
-
             flash("Please choose an account type.", "error")
             return redirect(url_for("register"))
 
@@ -216,19 +208,11 @@ def register():
         if account_type == "individual":
 
             if not individual_phone:
-
-                flash(
-                    "Please enter your phone number.",
-                    "error"
-                )
+                flash("Please enter your phone number.", "error")
                 return redirect(url_for("register"))
 
             if not individual_location:
-
-                flash(
-                    "Please enter your location.",
-                    "error"
-                )
+                flash("Please enter your location.", "error")
                 return redirect(url_for("register"))
 
         # ================= BUSINESS VALIDATION =================
@@ -307,6 +291,8 @@ def register():
 
                 allowed_categories = selected_categories
 
+        # ================= CREATE ACCOUNT AND PROFILE =================
+
         try:
 
             # ================= CREATE AUTH USER =================
@@ -335,7 +321,6 @@ def register():
             print("========================================")
 
             if not user:
-
                 flash(
                     "We couldn't create your account. Please try again.",
                     "error"
@@ -345,16 +330,11 @@ def register():
             # ================= CREATE PROFILE =================
 
             profile_data = {
-
                 "id": user.id,
                 "full_name": full_name,
                 "account_type": account_type,
-
                 "allowed_categories": allowed_categories,
-
-                # Every new account starts unverified.
                 "is_verified": False
-
             }
 
             # ================= ADD INDIVIDUAL DATA =================
@@ -362,10 +342,8 @@ def register():
             if account_type == "individual":
 
                 profile_data.update({
-
                     "phone": individual_phone,
                     "business_location": individual_location
-
                 })
 
             # ================= ADD BUSINESS DATA =================
@@ -373,7 +351,6 @@ def register():
             if account_type == "business":
 
                 profile_data.update({
-
                     "business_name": business_name,
                     "business_category": business_category,
                     "business_representative": business_representative,
@@ -384,7 +361,6 @@ def register():
                     "business_years": business_years,
                     "business_website": business_website or None,
                     "business_social_media": business_social_media or None
-
                 })
 
             # ================= SAVE PROFILE =================
@@ -394,7 +370,6 @@ def register():
             ).insert(profile_data).execute()
 
             if not profile_response.data:
-
                 flash(
                     "Your account could not be completed. Please try again.",
                     "error"
@@ -410,6 +385,8 @@ def register():
                 )
             )
 
+        # ================= ERROR HANDLING =================
+
         except Exception as e:
 
             print("REGISTRATION ERROR:", str(e))
@@ -423,7 +400,6 @@ def register():
                 or "already exists" in error_message
                 or "user_already_exists" in error_message
             ):
-
                 flash(
                     "An account with this email already exists. "
                     "Please log in instead.",
@@ -431,7 +407,6 @@ def register():
                 )
 
             else:
-
                 flash(
                     "We couldn't create your account right now. "
                     "Please try again.",
@@ -2861,17 +2836,17 @@ def submit_post():
 
     if category not in allowed_categories:
 
-         if account_type == "individual":
-             flash(
-                 "Individual accounts can only submit Cars, Motorbikes and Trucks.",
-                 "error"
-             )
-         else:
-             flash(
-                  "Your business account is not approved to post in this category. "
-                  "Please contact MOTTECK if you need additional categories.",
-                  "error"
-             )
+        if account_type == "individual":
+            flash(
+                "Individual accounts can only submit Cars, Motorbikes and Trucks.",
+                "error"
+            )
+        else:
+            flash(
+                "Your business account is not approved to post in this category. "
+                "Please contact MOTTECK if you need additional categories.",
+                "error"
+            )
         return redirect(url_for("submit_post"))        
 
     # ================= PRICE =================
