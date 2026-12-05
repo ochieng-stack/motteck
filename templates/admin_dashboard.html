@@ -63,6 +63,11 @@ function openAdminPanel(id){
         loadSponsoredFeaturedAdmin();
         loadAdminBannerCampaigns();
     }
+
+    // load analytics status
+    if (panel === "analytics-page") {
+    loadAnalytics();
+    }
 }
 
 function backToAdminHome(){document.querySelectorAll('.admin-panel').forEach(el=>el.style.display='none');document.getElementById('admin-home').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
@@ -7797,6 +7802,374 @@ async function deleteAdminBanner(bannerId) {
 
     }
 
+}
+
+/* =========================================================
+   MOTTECK ANALYTICS - LOAD DASHBOARD DATA
+========================================================= */
+
+async function loadAnalytics() {
+
+    const periodElement =
+        document.getElementById("analyticsPeriod");
+
+    const period = periodElement
+        ? periodElement.value
+        : 30;
+
+    const setText = (id, value) => {
+
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value ?? 0;
+        }
+    };
+
+    // Show loading state
+
+    setText("analyticsUsers", "...");
+    setText("analyticsListings", "...");
+    setText("analyticsOrders", "...");
+    setText("analyticsRevenue", "Loading...");
+
+    try {
+
+        const response = await fetch(
+            `/analytics?period=${encodeURIComponent(period)}`,
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.error || "Unable to load analytics"
+            );
+        }
+
+        // ---------------------------------------------
+        // SUMMARY CARDS
+        // ---------------------------------------------
+
+        setText(
+            "analyticsUsers",
+            data.users.total
+        );
+
+        setText(
+            "analyticsListings",
+            data.listings.published
+        );
+
+        setText(
+            "analyticsOrders",
+            data.orders.total
+        );
+
+        setText(
+            "analyticsRevenue",
+            "KSh " + Number(data.revenue || 0).toLocaleString(
+                "en-KE",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            )
+        );
+
+        // ---------------------------------------------
+        // LISTING PERFORMANCE
+        // ---------------------------------------------
+
+        setText(
+            "analyticsApproved",
+            data.listings.approved
+        );
+
+        setText(
+            "analyticsPending",
+            data.listings.pending
+        );
+
+        setText(
+            "analyticsRejected",
+            data.listings.rejected
+        );
+
+        setText(
+            "analyticsPromoted",
+            data.listings.promoted
+        );
+
+        // ---------------------------------------------
+        // SALES AND ENQUIRIES
+        // ---------------------------------------------
+
+        setText(
+            "analyticsBuyNow",
+            data.orders.total
+        );
+
+        setText(
+            "analyticsEnquiries",
+            data.requests.total
+        );
+
+        setText(
+            "analyticsPaidOrders",
+            data.orders.paid
+        );
+
+        setText(
+            "analyticsUnpaidOrders",
+            data.orders.unpaid
+        );
+
+        // ---------------------------------------------
+        // RECENT ACTIVITY
+        // ---------------------------------------------
+
+        renderAnalyticsActivity(
+            data.recent_activity || []
+        );
+
+        // ---------------------------------------------
+        // CHARTS
+        // ---------------------------------------------
+
+        renderAnalyticsCharts(data);
+
+        console.log(
+            "MOTTECK ANALYTICS LOADED:",
+            data
+        );
+
+    } catch (error) {
+
+        console.error(
+            "ANALYTICS LOADING ERROR:",
+            error
+        );
+
+        setText("analyticsUsers", "Error");
+        setText("analyticsListings", "Error");
+        setText("analyticsOrders", "Error");
+        setText("analyticsRevenue", "Unavailable");
+
+        const activityBody =
+            document.getElementById(
+                "analyticsRecentActivity"
+            );
+
+        if (activityBody) {
+
+            activityBody.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        Unable to load analytics.
+                        Please refresh and try again.
+                    </td>
+                </tr>
+            `;
+        }
+    }
+}
+
+
+/* =========================================================
+   RECENT ACTIVITY TABLE
+========================================================= */
+
+function renderAnalyticsActivity(activity) {
+
+    const tbody = document.getElementById(
+        "analyticsRecentActivity"
+    );
+
+    if (!tbody) return;
+
+    if (!activity.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    No recent activity found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = activity.map(item => {
+
+        const title = escapeAnalyticsHTML(
+            item.title || "Activity"
+        );
+
+        const type = escapeAnalyticsHTML(
+            item.type || "Activity"
+        );
+
+        const status = escapeAnalyticsHTML(
+            item.status || "recorded"
+        );
+
+        const date = item.created_at
+            ? new Date(item.created_at).toLocaleString(
+                "en-KE",
+                {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                }
+            )
+            : "Unknown";
+
+        return `
+            <tr>
+                <td>${type}</td>
+                <td>${title}</td>
+                <td>${status}</td>
+                <td>${escapeAnalyticsHTML(date)}</td>
+            </tr>
+        `;
+
+    }).join("");
+}
+
+
+/* =========================================================
+   SAFE HTML OUTPUT
+========================================================= */
+
+function escapeAnalyticsHTML(value) {
+
+    return String(value).replace(
+        /[&<>"']/g,
+        character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]
+    );
+}
+
+
+/* =========================================================
+   ANALYTICS CHARTS
+========================================================= */
+
+function renderAnalyticsCharts(data) {
+
+    // Revenue chart placeholder
+    const revenueChart = document.getElementById(
+        "analyticsRevenueChart"
+    );
+
+    if (revenueChart) {
+
+        revenueChart.innerHTML = `
+            <div style="padding:15px;">
+                <strong>Confirmed MOTTECK Revenue</strong>
+                <h3>
+                    KSh ${Number(
+                        data.revenue || 0
+                    ).toLocaleString("en-KE", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    })}
+                </h3>
+                <small>
+                    Based on confirmed paid invoice sources
+                    currently recognized by the system.
+                </small>
+            </div>
+        `;
+    }
+
+    // Activity chart placeholder
+    const activityChart = document.getElementById(
+        "analyticsActivityChart"
+    );
+
+    if (activityChart) {
+
+        const values = [
+            {
+                label: "Published listings",
+                count: data.listings.published
+            },
+            {
+                label: "Pending submissions",
+                count: data.listings.pending
+            },
+            {
+                label: "Buy Now orders",
+                count: data.orders.total
+            },
+            {
+                label: "Motteck requests",
+                count: data.requests.total
+            },
+            {
+                label: "Banner campaigns",
+                count: data.banners.total
+            }
+        ];
+
+        const maximum = Math.max(
+            ...values.map(item => item.count),
+            1
+        );
+
+        activityChart.innerHTML = values.map(item => {
+
+            const width = (
+                item.count / maximum
+            ) * 100;
+
+            return `
+                <div style="margin-bottom:12px;">
+                    <div style="
+                        display:flex;
+                        justify-content:space-between;
+                        margin-bottom:5px;
+                    ">
+                        <span>${escapeAnalyticsHTML(
+                            item.label
+                        )}</span>
+
+                        <strong>${item.count}</strong>
+                    </div>
+
+                    <div style="
+                        height:8px;
+                        background:#e5e7eb;
+                        border-radius:10px;
+                        overflow:hidden;
+                    ">
+                        <div style="
+                            width:${width}%;
+                            height:100%;
+                            background:#16a34a;
+                            border-radius:10px;
+                        "></div>
+                    </div>
+                </div>
+            `;
+
+        }).join("");
+    }
 }
 
 
