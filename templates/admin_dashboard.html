@@ -6308,34 +6308,28 @@ function filterPublishedPosts() {
 }
 
 
+
 /* RENDER PUBLISHED POSTS */
 
 function renderPublishedPosts(posts) {
 
     if (!postsContainer) return;
 
-
     if (!posts.length) {
 
         postsContainer.innerHTML = `
             <div class="empty-state">
                 <strong>No published posts found.</strong>
-
-                <p>
-                    Try changing your search or filters.
-                </p>
+                <p>Try changing your search or filters.</p>
             </div>
         `;
 
         return;
-
     }
-
 
     postsContainer.innerHTML = posts.map(post => {
 
         const images = publishedGetImages(post);
-
         const type = publishedGetType(post);
 
         const sellerName =
@@ -6367,13 +6361,11 @@ function renderPublishedPosts(posts) {
                 </div>
             `;
 
-
         const badge = type === "featured"
             ? "FEATURED"
             : type === "sponsored"
                 ? "SPONSORED"
                 : "NORMAL";
-
 
         return `
 
@@ -6389,62 +6381,50 @@ function renderPublishedPosts(posts) {
 
                 </div>
 
-
                 <div class="published-post-card-content">
 
                     <h3>
                         ${escapeHTML(post.title || "Untitled post")}
                     </h3>
 
-
                     <p>
                         <strong>Post ID:</strong>
                         ${escapeHTML(post.id)}
                     </p>
-
 
                     <p>
                         <strong>Category:</strong>
                         ${escapeHTML(categoryLabel(post.category))}
                     </p>
 
-
                     <p>
                         <strong>Seller:</strong>
                         ${escapeHTML(sellerName)}
                     </p>
-
 
                     <p>
                         <strong>Account:</strong>
                         ${escapeHTML(accountType)}
                     </p>
 
-
                     <p>
                         <strong>Price:</strong>
                         ${promotionPriceLabel(post.price)}
                     </p>
-
 
                     <p>
                         <strong>Location:</strong>
                         ${escapeHTML(post.location || "Not specified")}
                     </p>
 
-
                     <p>
                         <strong>Published:</strong>
                         ${escapeHTML(formatDate(post.created_at))}
                     </p>
 
-
                     <div class="published-post-description">
-
                         ${escapeHTML(post.description || "No description provided.")}
-
                     </div>
-
 
                     <div class="published-post-metrics">
 
@@ -6458,6 +6438,26 @@ function renderPublishedPosts(posts) {
 
                     </div>
 
+                    <div class="published-post-actions">
+
+                        <button
+                            type="button"
+                            class="published-edit-btn"
+                            onclick="editPublishedPost('${escapeHTML(post.id)}')">
+                            <i class="fas fa-edit"></i>
+                            Edit
+                        </button>
+
+                        <button
+                            type="button"
+                            class="published-delete-btn"
+                            onclick="deletePublishedPost('${escapeHTML(post.id)}')">
+                            <i class="fas fa-trash"></i>
+                            Delete
+                        </button>
+
+                    </div>
+
                 </div>
 
             </div>
@@ -6465,6 +6465,242 @@ function renderPublishedPosts(posts) {
         `;
 
     }).join("");
+
+}
+
+
+/* =========================================================
+   EDIT PUBLISHED POST
+========================================================= */
+
+async function editPublishedPost(postId) {
+
+    try {
+
+        const response = await fetch(
+            `/get_post/${encodeURIComponent(postId)}`,
+            {
+                credentials: "same-origin"
+            }
+        );
+
+        const post = await response.json();
+
+        if (!response.ok) {
+            throw new Error(post.error || "Unable to load post.");
+        }
+
+        const setValue = (id, value) => {
+            const field = document.getElementById(id);
+            if (field) field.value = value ?? "";
+        };
+
+        setValue("edit_id", post.id);
+        setValue("edit_title", post.title);
+        setValue("edit_description", post.description);
+
+        // Match database category values to modal options
+        let category = (post.category || "").toLowerCase();
+
+        if (category === "motobike") category = "motorbike";
+        if (category === "accessorie") category = "Accessorie";
+
+        setValue("edit_category", category);
+
+        // Determine listing type
+        let postType = post.post_type || "normal";
+
+        if (post.is_featured) {
+            postType = "featured";
+        } else if (post.is_sponsored) {
+            postType = "sponsored";
+        }
+
+        setValue("edit_post_type", postType);
+
+        setValue(
+            "edit_promotion_duration",
+            post.promotion_duration
+        );
+
+        const featured = document.getElementById("edit_featured");
+        const sponsored = document.getElementById("edit_sponsored");
+
+        if (featured) featured.checked = !!post.is_featured;
+        if (sponsored) sponsored.checked = !!post.is_sponsored;
+
+        // Vehicle information
+        setValue("edit_vehicle_type", post.vehicle_type);
+        setValue("edit_year", post.year);
+        setValue("edit_mileage", post.mileage);
+        setValue("edit_condition", post.condition);
+
+        // Populate these if corresponding fields are added to the modal
+        setValue("edit_transmission", post.transmission);
+        setValue("edit_price", post.price);
+        setValue("edit_account_type", post.account_type);
+
+        // Reset replacement image input
+        const imageInput = document.getElementById("edit_image");
+        if (imageInput) imageInput.value = "";
+
+        updateEditFields();
+
+        const modal = document.getElementById("editModal");
+
+        if (modal) {
+            modal.style.display = "flex";
+        }
+
+    } catch (error) {
+
+        console.error("EDIT POST ERROR:", error);
+        alert(error.message || "Unable to open post for editing.");
+
+    }
+
+}
+
+
+/* =========================================================
+   CLOSE EDIT MODAL
+========================================================= */
+
+function closeModal() {
+
+    const modal = document.getElementById("editModal");
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+}
+
+
+/* =========================================================
+   SAVE EDITED PUBLISHED POST
+========================================================= */
+
+const publishedEditForm = document.getElementById("editForm");
+
+if (publishedEditForm) {
+
+    publishedEditForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const postId = document.getElementById("edit_id").value;
+
+        if (!postId) {
+            alert("Post ID is missing.");
+            return;
+        }
+
+        const saveButton = publishedEditForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        const originalButtonHTML = saveButton
+            ? saveButton.innerHTML
+            : "";
+
+        try {
+
+            if (saveButton) {
+                saveButton.disabled = true;
+                saveButton.innerHTML =
+                    '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+            }
+
+            const formData = new FormData(publishedEditForm);
+
+            const response = await fetch(
+                `/admin/update-post/${encodeURIComponent(postId)}`,
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.error || "Unable to update post."
+                );
+            }
+
+            closeModal();
+
+            alert("Published post updated successfully.");
+
+            await loadPublishedPosts();
+
+        } catch (error) {
+
+            console.error("SAVE EDIT ERROR:", error);
+
+            alert(error.message || "Unable to save changes.");
+
+        } finally {
+
+            if (saveButton) {
+                saveButton.disabled = false;
+                saveButton.innerHTML = originalButtonHTML;
+            }
+
+        }
+
+    });
+
+}
+
+
+/* =========================================================
+   DELETE PUBLISHED POST
+========================================================= */
+
+async function deletePublishedPost(postId) {
+
+    const confirmed = confirm(
+        "Are you sure you want to permanently delete this published post? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            `/admin/delete-post/${encodeURIComponent(postId)}`,
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.error || "Unable to delete post."
+            );
+        }
+
+        alert("Published post deleted successfully.");
+
+        await loadPublishedPosts();
+
+    } catch (error) {
+
+        console.error("DELETE POST ERROR:", error);
+
+        alert(error.message || "Unable to delete post.");
+
+    }
 
 }
 
