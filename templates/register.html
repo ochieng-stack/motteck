@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -133,13 +134,38 @@
 
 
             <!-- ================================================= -->
+            <!-- INDIVIDUAL ACCOUNT INFORMATION -->
+            <!-- ================================================= -->
+
+            <div
+                id="individual-section"
+                style="display:none;"
+            >
+
+                <div class="business-heading">
+
+                    <h3>Individual Account</h3>
+
+                    <p>
+                        Create your personal MOTTECK account to
+                        explore listings, interact with posts,
+                        submit requests and connect with sellers
+                        and businesses.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
             <!-- BUSINESS INFORMATION -->
             <!-- ================================================= -->
 
             <div
                 id="business-section"
                 class="business-section"
-                style="display: none;"
+                style="display:none;"
             >
 
                 <div class="business-heading">
@@ -169,34 +195,58 @@
 
                 <!-- BUSINESS CATEGORY -->
 
-               <label for="business_category">Business Category</label>
+                <label for="business_category">
+                    Business Category
+                </label>
 
-               <select id="business_category" name="business_category" required>
-                   <option value="">Choose Business Category</option>
-                   <option value="car_dealer">Car Dealer</option>
-                   <option value="truck_dealer">Truck Dealer</option>
-                   <option value="motorcycle_dealer">Motorcycle Dealer</option>
-                   <option value="spare_parts">Spare Parts / Accessories Shop</option>
-                   <option value="accessorie">Accessorie</option>
-                   <option value="spare_part">Spare Part</option>
-                   <option value="other">Other</option>
-               </select>
+                <select
+                    id="business_category"
+                    name="business_category"
+                >
 
-               <!-- CATEGORIES THE BUSINESS CAN POST -->
+                    <option value="">Choose Business Category</option>
 
-               <div id="posting-categories-section" style="display:none;">
+                    <option value="car_dealer">
+                        Car Dealer
+                    </option>
 
-                    <label>Categories Your Business Deals In</label>
+                    <option value="truck_dealer">
+                        Truck Dealer
+                    </option>
+
+                    <option value="motorcycle_dealer">
+                        Motorcycle Dealer
+                    </option>
+
+                    <option value="spare_parts">
+                        Spare Parts / Accessories Shop
+                    </option>
+
+                </select>
+
+
+                <!-- CATEGORIES THE BUSINESS CAN POST -->
+
+                <div
+                    id="posting-categories-section"
+                    style="display:none;"
+                >
+
+                    <label>
+                        Categories Your Business Deals In
+                    </label>
 
                     <p id="posting-category-help">
-                        Select the categories your business sells. These will determine
-                        which submission forms are available to you.
+                        Select the categories your business sells.
+                        These will determine which submission forms
+                        are available to you.
                     </p>
 
                     <div id="posting-categories"></div>
 
                     <small>
-                        You can request additional categories through MOTTECK for approval.
+                        You can request additional categories
+                        through MOTTECK for approval.
                     </small>
 
                 </div>
@@ -315,7 +365,7 @@
                 >
 
 
-                <!-- ================= VERIFICATION NOTICE ================= -->
+                <!-- VERIFICATION NOTICE -->
 
                 <div class="verification-notice">
 
@@ -349,7 +399,7 @@
             </div>
 
 
-            <!-- ================= CREATE ACCOUNT ================= -->
+            <!-- CREATE ACCOUNT -->
 
             <button
                 type="submit"
@@ -361,7 +411,7 @@
         </form>
 
 
-        <!-- ================= GOOGLE ================= -->
+        <!-- GOOGLE -->
 
         <div class="divider">
             <span>OR</span>
@@ -379,7 +429,7 @@
         </a>
 
 
-        <!-- ================= LOGIN ================= -->
+        <!-- LOGIN -->
 
         <p class="login-link">
 
@@ -408,8 +458,13 @@ const accountType =
 const businessSection =
     document.getElementById("business-section");
 
+const individualSection =
+    document.getElementById("individual-section");
 
-/* ================= BUSINESS FIELD ELEMENTS ================= */
+
+/* =========================================================
+   BUSINESS FIELD ELEMENTS
+========================================================= */
 
 const businessName =
     document.getElementById("business_name");
@@ -435,17 +490,22 @@ const businessDescription =
 const businessYears =
     document.getElementById("business_years");
 
-/* ================= POSTING CATEGORIES ================= */
+const businessWebsite =
+    document.getElementById("business_website");
+
+const businessSocialMedia =
+    document.getElementById("business_social_media");
+
+
+/* =========================================================
+   POSTING CATEGORIES
+========================================================= */
 
 const postingCategoriesSection =
     document.getElementById("posting-categories-section");
 
 const postingCategoriesContainer =
     document.getElementById("posting-categories");
-
-const postingCategoryHelp =
-    document.getElementById("posting-category-help");
-
 
 
 const categoryOptions = {
@@ -471,15 +531,17 @@ const categoryOptions = {
 };
 
 
-
-
-
+/* =========================================================
+   UPDATE BUSINESS POSTING CATEGORIES
+========================================================= */
 
 function updatePostingCategories() {
 
-    const selectedBusinessCategory = businessCategory.value;
+    const selectedBusinessCategory =
+        businessCategory.value;
 
-    const options = categoryOptions[selectedBusinessCategory];
+    const options =
+        categoryOptions[selectedBusinessCategory];
 
     postingCategoriesContainer.innerHTML = "";
 
@@ -518,66 +580,55 @@ function updatePostingCategories() {
 
 }
 
+
 businessCategory.addEventListener(
     "change",
     updatePostingCategories
 );
-/* ================= SHOW / HIDE BUSINESS SECTION ================= */
 
-function toggleBusinessFields() {
+
+/* =========================================================
+   SHOW / HIDE ACCOUNT SECTIONS
+========================================================= */
+
+function toggleAccountFields() {
 
     const isBusiness =
         accountType.value === "business";
 
-
-    if (isBusiness) {
-
-        businessSection.style.display = "block";
+    const isIndividual =
+        accountType.value === "individual";
 
 
-        /* Required business fields */
+    businessSection.style.display =
+        isBusiness ? "block" : "none";
 
-        businessName.required = true;
-
-        businessCategory.required = true;
-
-        businessRepresentative.required = true;
-
-        businessPhone.required = true;
-
-        businessLocation.required = true;
-
-        businessTown.required = true;
-
-        businessDescription.required = true;
-
-        businessYears.required = true;
-
-    } else {
-
-        businessSection.style.display = "none";
+    individualSection.style.display =
+        isIndividual ? "block" : "none";
 
 
-        /* Remove required status */
+    /* BUSINESS FIELD REQUIREMENTS */
 
-        businessName.required = false;
+    businessName.required = isBusiness;
 
-        businessCategory.required = false;
+    businessCategory.required = isBusiness;
 
-        businessRepresentative.required = false;
+    businessRepresentative.required = isBusiness;
 
-        businessPhone.required = false;
+    businessPhone.required = isBusiness;
 
-        businessLocation.required = false;
+    businessLocation.required = isBusiness;
 
-        businessTown.required = false;
+    businessTown.required = isBusiness;
 
-        businessDescription.required = false;
+    businessDescription.required = isBusiness;
 
-        businessYears.required = false;
+    businessYears.required = isBusiness;
 
 
-        /* Clear business values */
+    /* CLEAR BUSINESS DATA WHEN INDIVIDUAL IS SELECTED */
+
+    if (!isBusiness) {
 
         businessName.value = "";
 
@@ -595,54 +646,51 @@ function toggleBusinessFields() {
 
         businessYears.value = "";
 
-        document.getElementById(
-            "business_website"
-        ).value = "";
+        businessWebsite.value = "";
 
-        document.getElementById(
-            "business_social_media"
-        ).value = "";
+        businessSocialMedia.value = "";
+
+        postingCategoriesContainer.innerHTML = "";
+
+        postingCategoriesSection.style.display = "none";
 
     }
 
 }
 
 
-/* Run whenever account type changes */
-
 accountType.addEventListener(
     "change",
-    toggleBusinessFields
+    toggleAccountFields
 );
 
 
-/* ================= PASSWORD VALIDATION ================= */
+/* =========================================================
+   FORM VALIDATION
+========================================================= */
 
 form.addEventListener("submit", function(e) {
 
     const password =
-        document.querySelector(
-            'input[name="password"]'
-        ).value;
+        document.getElementById("password").value;
 
-    const confirm =
-        document.querySelector(
-            'input[name="confirm_password"]'
-        ).value;
+    const confirmPassword =
+        document.getElementById("confirm_password").value;
 
 
-    if (password !== confirm) {
+    /* PASSWORD MATCH */
+
+    if (password !== confirmPassword) {
 
         e.preventDefault();
 
         alert("Passwords do not match.");
 
         return;
-
     }
 
 
-    /* Extra protection */
+    /* BUSINESS VALIDATION */
 
     if (accountType.value === "business") {
 
@@ -657,50 +705,37 @@ form.addEventListener("submit", function(e) {
             !businessYears.value.trim()
         ) {
 
-             e.preventDefault();
+            e.preventDefault();
 
-             alert(
-                 "Please complete all required business information."
-        );
+            alert(
+                "Please complete all required business information."
+            );
 
-        return;
+            return;
+        }
 
-    }
 
-    const selectedCategories = document.querySelectorAll(
-        'input[name="allowed_categories"]:checked'
-    );
+        /* POSTING CATEGORY VALIDATION */
 
-    if (
-        categoryOptions[businessCategory.value] &&
-        selectedCategories.length === 0
-    ) {
+        if (categoryOptions[businessCategory.value]) {
 
-        e.preventDefault();
+            const selectedCategories =
+                document.querySelectorAll(
+                    'input[name="allowed_categories"]:checked'
+                );
 
-        alert(
-            "Please select at least one category your business deals in."
-        );
+            if (selectedCategories.length === 0) {
 
-        return;
+                e.preventDefault();
 
-    }
-}
+                alert(
+                    "Please select at least one category your business deals in."
+                );
 
-    const selectedCategories = document.querySelectorAll(
-        'input[name="allowed_categories"]:checked'
-    );
+                return;
+            }
 
-    if (
-        categoryOptions[businessCategory.value] &&
-        selectedCategories.length === 0
-    ) {
-
-        e.preventDefault();
-
-        alert("Please select at least one category your business deals in.");
-
-        return;
+        }
 
     }
 
@@ -711,3 +746,4 @@ form.addEventListener("submit", function(e) {
 
 </body>
 </html>
+```

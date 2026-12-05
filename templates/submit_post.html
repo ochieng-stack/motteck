@@ -62,7 +62,9 @@
                     <option value="">Select a category</option>
 
                     {% for item in posting_categories %}
-                    <option value="{{ item.value }}">{{ item.label }}</option>
+                        {% if account_type != "individual" or item.value not in ["spare_part", "accessorie"] %}
+                             <option value="{{ item.value }}">{{ item.label }}</option>
+                        {% endif %}
                     {% endfor %}
                 </select>
 
