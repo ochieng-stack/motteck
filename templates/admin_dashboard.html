@@ -48,6 +48,10 @@ function openAdminPanel(id){
     loadInvoices();
     }
 
+    // Load posts awaiting approval
+    if (id === 'pending-posts-page') {
+    loadPendingPosts();
+    }
 }
 
 function backToAdminHome(){document.querySelectorAll('.admin-panel').forEach(el=>el.style.display='none');document.getElementById('admin-home').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
