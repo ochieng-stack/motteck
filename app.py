@@ -563,18 +563,21 @@ def admin_dashboard():
         "admin_dashboard.html",
         logged_in=True
     )
+
 # =========================================================
 # ADMIN - LOAD PENDING SUBMISSIONS
 # =========================================================
 
 @app.route("/admin/submissions")
 def admin_submissions():
+
     if not session.get("logged_in"):
         return jsonify({
             "error": "Unauthorized"
         }), 403
 
     try:
+
         response = (
             supabase
             .table("post_submissions")
@@ -586,83 +589,169 @@ def admin_submissions():
 
         submissions = response.data or []
 
-        # Get submitter information
+        # =========================================
+        # GET SELLER INFORMATION
+        # =========================================
+
         for submission in submissions:
 
             user_id = submission.get("user_id")
 
             # Default values
-            submission["submitter_name"] = "Unknown user"
-            submission["submitter_email"] = "Not available"
-            submission["submitter_phone"] = "Not available"
-            submission["submitter_account_type"] = "Not available"
+            submission["submitter_name"] = (
+                submission.get("submitter_name")
+                or "Unknown user"
+            )
+
+            submission["submitter_email"] = (
+                submission.get("submitter_email")
+                or "Not available"
+            )
+
+            submission["submitter_phone"] = (
+                submission.get("submitter_phone")
+                or "Not available"
+            )
+
+            submission["submitter_account_type"] = (
+                submission.get("submitter_account_type")
+                or submission.get("account_type")
+                or "Not available"
+            )
+
+            submission["business_name"] = (
+                submission.get("business_name") or ""
+            )
+
+            submission["submitter_location"] = (
+                submission.get("submitter_location") or ""
+            )
 
             if not user_id:
                 continue
 
+            # =========================================
+            # GET PROFILE INFORMATION
+            # =========================================
+
             try:
-                # Get registered profile information
+
                 profile_response = (
                     supabase
                     .table("profiles")
-                    .select(
-                        "full_name,phone,account_type"
-                    )
+                    .select("*")
                     .eq("id", user_id)
-                    .single()
+                    .limit(1)
                     .execute()
                 )
 
-                profile = profile_response.data or {}
+                profile_rows = profile_response.data or []
 
+                profile = (
+                    profile_rows[0]
+                    if profile_rows
+                    else {}
+                )
+
+                # Seller name
                 submission["submitter_name"] = (
-                    profile.get("full_name")
-                    or "Unknown user"
+                    submission.get("submitter_name")
+                    if submission.get("submitter_name") != "Unknown user"
+                    else (
+                        profile.get("full_name")
+                        or profile.get("fullname")
+                        or "Unknown user"
+                    )
                 )
 
-                submission["submitter_phone"] = (
-                    profile.get("phone")
-                    or "Not available"
-                )
-
+                # Account type
                 submission["submitter_account_type"] = (
                     profile.get("account_type")
-                    or "Not available"
+                    or submission.get("submitter_account_type")
                 )
 
+                # Phone number
+                if submission.get("submitter_phone") == "Not available":
+
+                    if submission["submitter_account_type"] == "business":
+
+                        submission["submitter_phone"] = (
+                            profile.get("business_phone")
+                            or profile.get("phone")
+                            or "Not available"
+                        )
+
+                    else:
+
+                        submission["submitter_phone"] = (
+                            profile.get("phone")
+                            or "Not available"
+                        )
+
+                # Business name
+                if submission["submitter_account_type"] == "business":
+
+                    submission["business_name"] = (
+                        submission.get("business_name")
+                        or profile.get("business_name")
+                        or ""
+                    )
+
+                    # Seller's town
+                    submission["submitter_location"] = (
+                        submission.get("submitter_location")
+                        or profile.get("business_town")
+                        or ""
+                    )
+
             except Exception as profile_error:
+
                 print(
                     "ADMIN PROFILE LOOKUP ERROR:",
                     repr(profile_error)
                 )
 
-            # Get email from Supabase Auth
-            try:
-                user_response = supabase.auth.admin.get_user_by_id(
-                    user_id
-                )
+            # =========================================
+            # GET EMAIL FROM SUPABASE AUTH
+            # =========================================
 
-                auth_user = getattr(
-                    user_response,
-                    "user",
-                    None
-                )
+            if submission["submitter_email"] == "Not available":
 
-                if auth_user:
-                    submission["submitter_email"] = (
-                        getattr(
-                            auth_user,
-                            "email",
-                            None
+                try:
+
+                    user_response = (
+                        supabase.auth.admin.get_user_by_id(
+                            user_id
                         )
-                        or "Not available"
                     )
 
-            except Exception as auth_error:
-                print(
-                    "ADMIN AUTH USER LOOKUP ERROR:",
-                    repr(auth_error)
-                )
+                    auth_user = getattr(
+                        user_response,
+                        "user",
+                        None
+                    )
+
+                    if auth_user:
+
+                        submission["submitter_email"] = (
+                            getattr(
+                                auth_user,
+                                "email",
+                                None
+                            )
+                            or "Not available"
+                        )
+
+                except Exception as auth_error:
+
+                    print(
+                        "ADMIN AUTH USER LOOKUP ERROR:",
+                        repr(auth_error)
+                    )
+
+        # =========================================
+        # RETURN SUBMISSIONS TO ADMIN DASHBOARD
+        # =========================================
 
         return jsonify({
             "success": True,
@@ -670,6 +759,7 @@ def admin_submissions():
         })
 
     except Exception as e:
+
         print(
             "ADMIN SUBMISSIONS ERROR:",
             repr(e)
@@ -2348,7 +2438,7 @@ def submit_post():
     try:
         profile_response = (
             supabase.table("profiles")
-            .select("allowed_categories,business_category")
+            .select("*")
             .eq("id", user_id)
             .limit(1)
             .execute()
@@ -2361,6 +2451,68 @@ def submit_post():
             return redirect(url_for("profile"))
 
         user_profile = profile_rows[0]
+
+        # ================= SELLER INFORMATION =================
+
+        if account_type == "business":
+
+           submitter_name = (
+              user_profile.get("full_name") or "Unknown"
+        )
+
+           submitter_phone = (
+              user_profile.get("business_phone")
+              or user_profile.get("phone")
+              or ""
+        ) 
+
+        business_name = (
+            user_profile.get("business_name") or ""
+        )
+
+             submitter_location = (
+                user_profile.get("business_town") or ""
+        )
+
+    else:
+
+             submitter_name = (
+                user_profile.get("full_name") or "Unknown"
+        )
+
+             submitter_phone = (
+                user_profile.get("phone") or ""
+        )
+
+        business_name = None
+
+             submitter_location = ""
+
+       submitter_email = user_profile.get("email") or ""
+
+
+       submitter_name = (
+           user_profile.get("representative")
+           if account_type == "business"
+           else user_profile.get("full_name")
+       ) or user_profile.get("full_name") or "Unknown"
+
+       submitter_phone = user_profile.get("phone") or ""
+
+       submitter_email = (
+           session.get("email")
+           or user_profile.get("email")
+           or ""
+       )
+
+       business_name = (
+           user_profile.get("name")
+           if account_type == "business"
+           else None
+        )
+
+        submitter_location = user_profile.get("location") or ""
+        submitter_town = user_profile.get("town") or ""
 
         saved_categories = user_profile.get("allowed_categories") or []
 
@@ -2755,19 +2907,36 @@ def submit_post():
     # ================= SUBMISSION DATA =================
 
     submission_data = {
-        "user_id": user_id,
-        "account_type": account_type,
-        "title": title,
-        "category": category,
-        "description": description,
-        "image_urls": image_urls,
-        "post_type": post_type,
-        "sale_method": sale_method,
-        "listing_duration": listing_duration,
-        "commission_agreed": commission_agreed,
-        "promotion_duration": promotion_duration,
-        "promotion_price": promotion_price,
-        "status": "pending"
+       "user_id": user_id,
+
+       # Seller verification information
+       "account_type": account_type,
+       "submitter_account_type": account_type,
+       "submitter_name": submitter_name,
+       "submitter_phone": submitter_phone,
+       "submitter_email": submitter_email,
+       "business_name": business_name,
+       "submitter_location": submitter_location,
+       "town": submitter_town,
+       "submitter_account_type": account_type,
+       "submitter_name": submitter_name,
+       "submitter_phone": submitter_phone,
+       "submitter_email": submitter_email,
+       "business_name": business_name,
+       "submitter_location": submitter_location,
+
+       # Listing information
+       "title": title,
+       "category": category,
+       "description": description,
+       "image_urls": image_urls,
+       "post_type": post_type,
+       "sale_method": sale_method,
+       "listing_duration": listing_duration,
+       "commission_agreed": commission_agreed,
+       "promotion_duration": promotion_duration,
+       "promotion_price": promotion_price,
+       "status": "pending"
     }
 
     # ================= OPTIONAL FIELDS =================
