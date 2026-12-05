@@ -295,7 +295,7 @@ def register():
                 "password": password,
                 "options": {
                     "email_redirect_to": url_for(
-                        "login_user",
+                         "email_confirmed",
                         _external=True
                     )
                 }
@@ -374,30 +374,17 @@ def register():
                 return redirect(url_for("register"))
 
 
-            # ================= SUCCESS =================
+            # ================= REGISTRATION SUCCESS =================
 
-            if account_type == "business":
-
-                flash(
-                    "Business account created successfully! "
-                    "Your account is pending verification. "
-                    "Please check your email to verify your account.",
-                    "success"
+            return redirect(
+                url_for(
+                    "email_confirmation_sent",
+                    email=email
                 )
-
-            else:
-
-                flash(
-                    "Account created successfully! "
-                    "Please check your email to verify your account.",
-                    "success"
-                )
+            )
 
 
-            return redirect(url_for("login_user"))
-
-
-        except Exception as e:
+            except Exception as e:
 
             print("REGISTRATION ERROR:", str(e))
 
@@ -433,6 +420,33 @@ def register():
     return render_template("register.html")
 
 
+# =========================================================
+# EMAIL CONFIRMATION - CHECK YOUR EMAIL
+# =========================================================
+
+@app.route("/email-confirmation")
+def email_confirmation_sent():
+
+    email = request.args.get("email", "")
+
+    return render_template(
+        "email_confirmation.html",
+        email=email
+    )
+
+
+# =========================================================
+# EMAIL CONFIRMATION - SUCCESS
+# =========================================================
+
+@app.route("/email-confirmed")
+def email_confirmed():
+
+    return render_template(
+        "email_confirmed.html"
+    )
+
+
 # ================= USER LOGIN =================
 @app.route("/login", methods=["GET", "POST"])
 def login_user():
@@ -459,11 +473,26 @@ def login_user():
 
             print("LOGIN AUTH ERROR:", repr(e))
 
-            flash(
-                "Invalid email or password.",
-                "error"
-            )
+            error_message = str(e).lower()
 
+            if (
+                "email_not_confirmed" in error_message
+                or "email not confirmed" in error_message
+            ):
+
+                flash(
+                    "Please confirm your email address before logging in. "
+                    "Check your inbox for the MOTTECK confirmation link.",
+                    "error"
+                )
+
+            else:
+
+                flash(
+                    "Invalid email or password.",
+                    "error"
+                )
+                
             return render_template("login.html")
 
 
