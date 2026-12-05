@@ -56,7 +56,13 @@ function openAdminPanel(id){
     // Load all published posts
     if (id === 'published-page') {
     loadPublishedPosts();
-}
+    }
+
+    // load sponsored & featured & banner advertisment
+    if (id === "sponsored-page") {
+        loadSponsoredFeaturedAdmin();
+        loadAdminBannerCampaigns();
+    }
 }
 
 function backToAdminHome(){document.querySelectorAll('.admin-panel').forEach(el=>el.style.display='none');document.getElementById('admin-home').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
@@ -6777,6 +6783,1017 @@ async function deletePublishedPost(postId) {
         console.error("DELETE POST ERROR:", error);
 
         alert(error.message || "Unable to delete post.");
+
+    }
+
+}
+
+/* =========================================================
+   MOTTECK - SPONSORED & FEATURED ADMIN MANAGEMENT
+========================================================= */
+
+let allPromotionPosts = [];
+
+
+/* GET PROMOTION TYPE */
+
+function getAdminPromotionType(post) {
+
+    if (
+        post.is_sponsored ||
+        String(post.post_type || "").toLowerCase() === "sponsored"
+    ) {
+        return "sponsored";
+    }
+
+    if (
+        post.is_featured ||
+        String(post.post_type || "").toLowerCase() === "featured"
+    ) {
+        return "featured";
+    }
+
+    return null;
+}
+
+
+/* GET PROMOTION STATUS */
+
+function getAdminPromotionStatus(post) {
+
+    const type = getAdminPromotionType(post);
+
+    if (!type) return "Inactive";
+
+    const expiry = type === "sponsored"
+        ? post.sponsored_until
+        : post.featured_until;
+
+    if (!expiry) return "Active";
+
+    const expiryDate = new Date(expiry);
+
+    if (Number.isNaN(expiryDate.getTime())) {
+        return "Active";
+    }
+
+    return expiryDate < new Date()
+        ? "Expired"
+        : "Active";
+}
+
+
+/* FORMAT PROMOTION DURATION */
+
+function getAdminPromotionDuration(post) {
+
+    if (post.promotion_duration) {
+
+        const durations = {
+            "24_hours": "24 Hours",
+            "3_days": "3 Days",
+            "1_week": "1 Week",
+            "1_month": "1 Month"
+        };
+
+        return durations[post.promotion_duration]
+            || post.promotion_duration;
+
+    }
+
+    const type = getAdminPromotionType(post);
+
+    const expiry = type === "sponsored"
+        ? post.sponsored_until
+        : post.featured_until;
+
+    if (!expiry || !post.created_at) {
+        return "Not specified";
+    }
+
+    const start = new Date(post.created_at);
+    const end = new Date(expiry);
+
+    if (
+        Number.isNaN(start.getTime()) ||
+        Number.isNaN(end.getTime())
+    ) {
+        return "Not specified";
+    }
+
+    const days = Math.ceil(
+        (end - start) / (1000 * 60 * 60 * 24)
+    );
+
+    return days > 0
+        ? `${days} Days`
+        : "Expired";
+
+}
+
+
+/* GET PROMOTION OWNER */
+
+function getAdminPromotionOwner(post) {
+
+    return (
+        post.business_name ||
+        post.author_name ||
+        post.full_name ||
+        post.fullname ||
+        post.seller_name ||
+        post.submitter_name ||
+        "Unknown owner"
+    );
+
+}
+
+
+/* UPDATE PROMOTION SUMMARY */
+
+function updateAdminPromotionStats() {
+
+    const sponsored = allPromotionPosts.filter(
+        post => getAdminPromotionType(post) === "sponsored"
+    );
+
+    const featured = allPromotionPosts.filter(
+        post => getAdminPromotionType(post) === "featured"
+    );
+
+    const allPromotions = [
+        ...sponsored,
+        ...featured
+    ];
+
+    const active = allPromotions.filter(
+        post => getAdminPromotionStatus(post) === "Active"
+    );
+
+    const expired = allPromotions.filter(
+        post => getAdminPromotionStatus(post) === "Expired"
+    );
+
+    document.getElementById("sponsoredTotal").textContent =
+        sponsored.length;
+
+    document.getElementById("featuredTotal").textContent =
+        featured.length;
+
+    document.getElementById("activePromotions").textContent =
+        active.length;
+
+    document.getElementById("expiredPromotions").textContent =
+        expired.length;
+
+}
+
+
+/* RENDER PROMOTION TABLE */
+
+function renderAdminPromotionTable(posts, tableId, type) {
+
+    const tbody = document.getElementById(tableId);
+
+    if (!tbody) return;
+
+    const filteredPosts = posts.filter(
+        post => getAdminPromotionType(post) === type
+    );
+
+    if (!filteredPosts.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6">
+                    <div class="promo-empty">
+                        <strong>
+                            No ${type} posts found
+                        </strong>
+                        <p>
+                            ${type} listings will appear here.
+                        </p>
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = filteredPosts.map(post => {
+
+        const expiry = type === "sponsored"
+            ? post.sponsored_until
+            : post.featured_until;
+
+        const status = getAdminPromotionStatus(post);
+
+        const statusClass = status === "Active"
+            ? "active-icon"
+            : "expiry-icon";
+
+        return `
+            <tr>
+
+                <td>
+                    <strong>
+                        ${escapeHTML(post.title || "Untitled listing")}
+                    </strong>
+
+                    <small>
+                        ID: ${escapeHTML(post.id)}
+                    </small>
+                </td>
+
+                <td>
+                    ${escapeHTML(getAdminPromotionOwner(post))}
+                </td>
+
+                <td>
+                    ${escapeHTML(formatDate(
+                        post.promotion_started_at || post.created_at
+                    ))}
+                </td>
+
+                <td>
+                    ${escapeHTML(getAdminPromotionDuration(post))}
+                </td>
+
+                <td>
+                    ${expiry
+                        ? escapeHTML(formatDate(expiry))
+                        : "No expiry set"
+                    }
+                </td>
+
+                <td>
+                    <span class="promo-status ${statusClass}">
+                        ${status}
+                    </span>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+/* LOAD SPONSORED AND FEATURED POSTS */
+
+async function loadSponsoredFeaturedAdmin() {
+
+    const sponsoredBody = document.getElementById(
+        "sponsoredPostsBody"
+    );
+
+    const featuredBody = document.getElementById(
+        "featuredPostsBody"
+    );
+
+    if (!sponsoredBody || !featuredBody) return;
+
+    sponsoredBody.innerHTML = `
+        <tr>
+            <td colspan="6">
+                Loading sponsored listings...
+            </td>
+        </tr>
+    `;
+
+    featuredBody.innerHTML = `
+        <tr>
+            <td colspan="6">
+                Loading featured listings...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(
+            "/admin/posts",
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.error || "Unable to load promotions."
+            );
+
+        }
+
+        allPromotionPosts = (data.posts || []).filter(
+            post => getAdminPromotionType(post)
+        );
+
+        updateAdminPromotionStats();
+
+        renderAdminPromotionTable(
+            allPromotionPosts,
+            "sponsoredPostsBody",
+            "sponsored"
+        );
+
+        renderAdminPromotionTable(
+            allPromotionPosts,
+            "featuredPostsBody",
+            "featured"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "SPONSORED FEATURED ADMIN ERROR:",
+            error
+        );
+
+        sponsoredBody.innerHTML = `
+            <tr>
+                <td colspan="6">
+                    Unable to load sponsored posts:
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+        featuredBody.innerHTML = `
+            <tr>
+                <td colspan="6">
+                    Unable to load featured posts:
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+/* =========================================================
+   MOTTECK - ADMIN BANNER CAMPAIGN MANAGEMENT
+========================================================= */
+
+let allAdminBanners = [];
+
+
+/* ESCAPE BANNER TEXT */
+
+function escapeBannerText(value) {
+
+    if (typeof escapeHTML === "function") {
+        return escapeHTML(String(value ?? ""));
+    }
+
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+
+}
+
+
+/* FORMAT BANNER PLACEMENTS */
+
+function formatBannerPlacements(placements) {
+
+    if (!Array.isArray(placements) || !placements.length) {
+        return "Not specified";
+    }
+
+    const labels = {
+        homepage: "Homepage",
+        car: "Cars",
+        motorbike: "Motorbikes",
+        truck: "Trucks / Bus",
+        spare_part: "Spare Parts",
+        accessorie: "Accessories"
+    };
+
+    return placements
+        .map(value => labels[value] || value)
+        .join(", ");
+
+}
+
+
+/* GET BANNER STATUS */
+
+function getAdminBannerStatus(banner) {
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const start = new Date(
+        `${banner.start_date}T00:00:00`
+    );
+
+    const expiry = new Date(
+        `${banner.expiry_date}T23:59:59`
+    );
+
+    if (
+        !banner.start_date ||
+        !banner.expiry_date ||
+        Number.isNaN(start.getTime()) ||
+        Number.isNaN(expiry.getTime())
+    ) {
+        return "Invalid dates";
+    }
+
+    if (banner.status === "draft") {
+        return "Draft";
+    }
+
+    if (banner.status !== "active") {
+        return banner.status || "Inactive";
+    }
+
+    if (expiry < today) {
+        return "Expired";
+    }
+
+    if (start > today) {
+        return "Scheduled";
+    }
+
+    return "Active";
+
+}
+
+
+/* CALCULATE BANNER DURATION */
+
+function getAdminBannerDuration(banner) {
+
+    if (!banner.start_date || !banner.expiry_date) {
+        return "Not specified";
+    }
+
+    const start = new Date(
+        `${banner.start_date}T00:00:00`
+    );
+
+    const expiry = new Date(
+        `${banner.expiry_date}T00:00:00`
+    );
+
+    if (
+        Number.isNaN(start.getTime()) ||
+        Number.isNaN(expiry.getTime())
+    ) {
+        return "Not specified";
+    }
+
+    const days = Math.round(
+        (expiry - start) / (1000 * 60 * 60 * 24)
+    ) + 1;
+
+    return days > 0
+        ? `${days} ${days === 1 ? "Day" : "Days"}`
+        : "Invalid period";
+
+}
+
+
+/* LOAD BANNER CAMPAIGNS */
+
+async function loadAdminBannerCampaigns() {
+
+    const tbody = document.getElementById("bannerAdsBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="8">
+                Loading banner campaigns...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(
+            "/admin/banners",
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error || "Unable to load banner campaigns."
+            );
+        }
+
+        allAdminBanners = data.banners || [];
+
+        renderAdminBannerCampaigns();
+
+    } catch (error) {
+
+        console.error("ADMIN BANNERS ERROR:", error);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    <div class="promo-empty">
+                        <strong>Unable to load banner campaigns</strong>
+                        <p>${escapeBannerText(error.message)}</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+/* RENDER BANNER CAMPAIGNS */
+
+function renderAdminBannerCampaigns() {
+
+    const tbody = document.getElementById("bannerAdsBody");
+
+    if (!tbody) return;
+
+    if (!allAdminBanners.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    <div class="promo-empty">
+                        <strong>No banner campaigns found</strong>
+                        <p>Created advertiser campaigns will appear here.</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = allAdminBanners.map(banner => {
+
+        const status = getAdminBannerStatus(banner);
+
+        const statusClass = status === "Active"
+            ? "active-icon"
+            : status === "Expired"
+                ? "expiry-icon"
+                : "";
+
+        const imageHTML = banner.image_url
+            ? `
+                <img
+                    src="${escapeBannerText(banner.image_url)}"
+                    alt="Banner"
+                    loading="lazy"
+                    style="width:65px;height:38px;object-fit:cover;border-radius:5px;display:block;margin-bottom:5px;"
+                >
+            `
+            : "";
+
+        return `
+            <tr>
+
+                <td>
+                    ${imageHTML}
+                    <strong>
+                        ${escapeBannerText(banner.title || "Untitled campaign")}
+                    </strong>
+                    <small>
+                        ID: ${escapeBannerText(banner.id)}
+                    </small>
+                </td>
+
+                <td>
+                    ${escapeBannerText(banner.business_name || "Unknown advertiser")}
+                </td>
+
+                <td>
+                    ${escapeBannerText(
+                        formatBannerPlacements(banner.placements)
+                    )}
+                </td>
+
+                <td>
+                    ${escapeBannerText(formatDate(banner.start_date))}
+                </td>
+
+                <td>
+                    ${escapeBannerText(getAdminBannerDuration(banner))}
+                </td>
+
+                <td>
+                    ${escapeBannerText(formatDate(banner.expiry_date))}
+                </td>
+
+                <td>
+                    <span class="promo-status ${statusClass}">
+                        ${escapeBannerText(status)}
+                    </span>
+                </td>
+
+
+                <td>
+                    <button
+                        type="button"
+                        onclick="viewAdminBanner('${escapeBannerText(banner.id)}')">
+                        View
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="editAdminBanner('${escapeBannerText(banner.id)}')">
+                        Edit
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="toggleAdminBanner('${escapeBannerText(banner.id)}')">
+                        ${banner.status === "active" ? "Pause" : "Activate"}
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="renewAdminBanner('${escapeBannerText(banner.id)}')">
+                        Renew
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="deleteAdminBanner('${escapeBannerText(banner.id)}')">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+/* VIEW BANNER CAMPAIGN DETAILS */
+
+function viewAdminBanner(bannerId) {
+
+    const banner = allAdminBanners.find(
+        item => String(item.id) === String(bannerId)
+    );
+
+    if (!banner) {
+        alert("Banner campaign not found.");
+        return;
+    }
+
+    const details = [
+        `Campaign: ${banner.title || "Untitled"}`,
+        `Advertiser: ${banner.business_name || "Not specified"}`,
+        `Category: ${banner.business_category || "Not specified"}`,
+        `Placements: ${formatBannerPlacements(banner.placements)}`,
+        `Start date: ${banner.start_date || "Not specified"}`,
+        `Expiry date: ${banner.expiry_date || "Not specified"}`,
+        `Duration: ${getAdminBannerDuration(banner)}`,
+        `Status: ${getAdminBannerStatus(banner)}`,
+        `Phone: ${banner.business_phone || "Not provided"}`,
+        `WhatsApp: ${banner.whatsapp_number || "Not provided"}`,
+        `Destination: ${banner.destination_url || "Not provided"}`,
+        `Description: ${banner.description || "Not provided"}`
+    ];
+
+    alert(details.join("\n\n"));
+
+}
+
+/* =========================================================
+   BANNER CAMPAIGN MANAGEMENT ACTIONS
+========================================================= */
+
+
+/* UPDATE BANNER */
+
+async function updateAdminBanner(bannerId, updates) {
+
+    const response = await fetch(
+        `/admin/banners/${encodeURIComponent(bannerId)}`,
+        {
+            method: "PATCH",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(updates)
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(data.error || "Unable to update campaign.");
+    }
+
+    await loadAdminBannerCampaigns();
+
+    return data;
+}
+
+
+/* EDIT BANNER CAMPAIGN */
+
+async function editAdminBanner(bannerId) {
+
+    const banner = allAdminBanners.find(
+        item => String(item.id) === String(bannerId)
+    );
+
+    if (!banner) {
+        alert("Banner campaign not found.");
+        return;
+    }
+
+    const title = prompt(
+        "Campaign title:",
+        banner.title || ""
+    );
+
+    if (title === null) return;
+
+    const businessName = prompt(
+        "Advertiser name:",
+        banner.business_name || ""
+    );
+
+    if (businessName === null) return;
+
+    const businessCategory = prompt(
+        "Advertiser category:",
+        banner.business_category || ""
+    );
+
+    if (businessCategory === null) return;
+
+    const description = prompt(
+        "Campaign description:",
+        banner.description || ""
+    );
+
+    if (description === null) return;
+
+    const buttonText = prompt(
+        "Banner button text:",
+        banner.button_text || "Learn More"
+    );
+
+    if (buttonText === null) return;
+
+    const phone = prompt(
+        "Advertiser phone:",
+        banner.business_phone || ""
+    );
+
+    if (phone === null) return;
+
+    const whatsapp = prompt(
+        "WhatsApp number:",
+        banner.whatsapp_number || ""
+    );
+
+    if (whatsapp === null) return;
+
+    const destination = prompt(
+        "Destination URL:",
+        banner.destination_url || ""
+    );
+
+    if (destination === null) return;
+
+    const placements = prompt(
+        "Placements (comma separated): homepage, car, motorbike, truck, spare_part, accessorie",
+        (banner.placements || []).join(", ")
+    );
+
+    if (placements === null) return;
+
+    const startDate = prompt(
+        "Campaign start date (YYYY-MM-DD):",
+        banner.start_date || ""
+    );
+
+    if (startDate === null) return;
+
+    const expiryDate = prompt(
+        "Campaign expiry date (YYYY-MM-DD):",
+        banner.expiry_date || ""
+    );
+
+    if (expiryDate === null) return;
+
+    const updates = {
+        title: title.trim(),
+        business_name: businessName.trim(),
+        business_category: businessCategory.trim(),
+        description: description.trim(),
+        button_text: buttonText.trim(),
+        business_phone: phone.trim(),
+        whatsapp_number: whatsapp.trim(),
+        destination_url: destination.trim(),
+        placements: placements
+            .split(",")
+            .map(value => value.trim().toLowerCase())
+            .filter(Boolean),
+        start_date: startDate.trim(),
+        expiry_date: expiryDate.trim()
+    };
+
+    if (
+        !updates.title ||
+        !updates.business_name ||
+        !updates.business_category ||
+        !updates.description ||
+        !updates.start_date ||
+        !updates.expiry_date
+    ) {
+        alert("Please complete all required campaign information.");
+        return;
+    }
+
+    try {
+
+        await updateAdminBanner(bannerId, updates);
+
+        alert("Banner campaign updated successfully.");
+
+    } catch (error) {
+
+        console.error("EDIT BANNER ERROR:", error);
+        alert(error.message);
+
+    }
+
+}
+
+
+/* PAUSE OR ACTIVATE BANNER */
+
+async function toggleAdminBanner(bannerId) {
+
+    const banner = allAdminBanners.find(
+        item => String(item.id) === String(bannerId)
+    );
+
+    if (!banner) {
+        alert("Banner campaign not found.");
+        return;
+    }
+
+    const newStatus = banner.status === "active"
+        ? "draft"
+        : "active";
+
+    const message = newStatus === "active"
+        ? "Activate this banner campaign?"
+        : "Pause this banner campaign?";
+
+    if (!confirm(message)) return;
+
+    try {
+
+        await updateAdminBanner(bannerId, {
+            status: newStatus
+        });
+
+        alert(
+            newStatus === "active"
+                ? "Banner campaign activated."
+                : "Banner campaign paused."
+        );
+
+    } catch (error) {
+
+        console.error("BANNER STATUS ERROR:", error);
+        alert(error.message);
+
+    }
+
+}
+
+
+/* RENEW BANNER */
+
+async function renewAdminBanner(bannerId) {
+
+    const banner = allAdminBanners.find(
+        item => String(item.id) === String(bannerId)
+    );
+
+    if (!banner) {
+        alert("Banner campaign not found.");
+        return;
+    }
+
+    const newExpiry = prompt(
+        "Enter the new campaign expiry date (YYYY-MM-DD):",
+        banner.expiry_date || ""
+    );
+
+    if (newExpiry === null) return;
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(newExpiry)) {
+        alert("Enter the date in YYYY-MM-DD format.");
+        return;
+    }
+
+    try {
+
+        await updateAdminBanner(bannerId, {
+            expiry_date: newExpiry
+        });
+
+        alert("Banner campaign expiry date updated.");
+
+    } catch (error) {
+
+        console.error("RENEW BANNER ERROR:", error);
+        alert(error.message);
+
+    }
+
+}
+
+
+/* DELETE BANNER */
+
+async function deleteAdminBanner(bannerId) {
+
+    const banner = allAdminBanners.find(
+        item => String(item.id) === String(bannerId)
+    );
+
+    if (!banner) {
+        alert("Banner campaign not found.");
+        return;
+    }
+
+    const confirmed = confirm(
+        `Permanently delete the campaign "${banner.title}"? This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            `/admin/banners/${encodeURIComponent(bannerId)}`,
+            {
+                method: "DELETE",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error || "Unable to delete campaign."
+            );
+        }
+
+        await loadAdminBannerCampaigns();
+
+        alert("Banner campaign deleted successfully.");
+
+    } catch (error) {
+
+        console.error("DELETE BANNER ERROR:", error);
+        alert(error.message);
 
     }
 
