@@ -2659,10 +2659,13 @@ def get_banners(placement):
             "banners": []
         }), 500
 
+
 # ================= SUBMIT POST =================
 
 @app.route("/submit-post", methods=["GET", "POST"])
 def submit_post():
+
+    # ================= LOGIN CHECK =================
 
     if not session.get("user_logged_in") or not session.get("user_id"):
         flash("Please log in first.", "error")
@@ -2744,34 +2747,51 @@ def submit_post():
             user_profile.get("business_town") or ""
         )
 
+        # ================= POSTING PERMISSIONS =================
+
         saved_categories = user_profile.get("allowed_categories") or []
 
         if account_type == "business":
+
             allowed_categories = list(dict.fromkeys(
                 CATEGORY_ALIASES.get(str(value).strip().lower())
                 for value in saved_categories
                 if CATEGORY_ALIASES.get(str(value).strip().lower())
             ))
-        else:
+
+        elif account_type == "individual":
+
             allowed_categories = [
-                 "car",
-                 "motobike",
-                 "truck"
+                "car",
+                "motobike",
+                "truck"
             ]
 
+        else:
+            flash("Unable to determine your account type.", "error")
+            return redirect(url_for("profile"))
+
     except Exception:
-        app.logger.exception("SUBMIT POST PROFILE LOAD ERROR")
-        flash("We couldn't load your posting permissions. Please try again.", "error")
+
+        app.logger.exception(
+            "SUBMIT POST PROFILE LOAD ERROR"
+        )
+
+        flash(
+            "We couldn't load your posting permissions. Please try again.",
+            "error"
+        )
+
         return redirect(url_for("profile"))
 
     posting_categories = [
-        {"value": value, "label": ALL_POSTING_CATEGORIES[value]}
+        {
+            "value": value,
+            "label": ALL_POSTING_CATEGORIES[value]
+        }
         for value in allowed_categories
+        if value in ALL_POSTING_CATEGORIES
     ]
-
-    if account_type not in ("individual", "business"):
-        flash("Unable to determine your account type.", "error")
-        return redirect(url_for("profile"))
 
     # ================= PRICING =================
 
@@ -2786,7 +2806,6 @@ def submit_post():
             "1_month": 3000
         },
         "featured": {
-
             "7_days": 1200,
             "1_month": 3200
         }
@@ -2794,13 +2813,13 @@ def submit_post():
 
     FREE_LISTING_CATEGORIES = {
         "spare_part",
-        "spare_parts",
-        "accessorie",
-        "accessory",
-        "accessories"
+        "accessorie"
     }
 
+    # ================= DISPLAY SUBMISSION FORM =================
+
     if request.method == "GET":
+
         return render_template(
             "submit_post.html",
             account_type=account_type,
@@ -2811,7 +2830,10 @@ def submit_post():
     # ================= COMMON FIELDS =================
 
     title = request.form.get("title", "").strip()
-    submitted_category = request.form.get("category", "").strip()
+
+    submitted_category = request.form.get(
+        "category", ""
+    ).strip()
 
     category_key = (
         submitted_category.lower()
@@ -2820,34 +2842,51 @@ def submit_post():
     )
 
     category = CATEGORY_ALIASES.get(category_key, "")
-    description = request.form.get("description", "").strip()
+
+    description = request.form.get(
+        "description", ""
+    ).strip()
 
     if not title or not category or not description:
+
         flash(
             "Please complete the title, category and description.",
             "error"
         )
+
         return redirect(url_for("submit_post"))
-    # ================= CATEGORY PERMISSION CHECK =================
+
+    # ================= CATEGORY VALIDATION =================
 
     if category not in ALL_POSTING_CATEGORIES:
-        flash("Please select a valid posting category.", "error")
+
+        flash(
+            "Please select a valid posting category.",
+            "error"
+        )
+
         return redirect(url_for("submit_post"))
+
+    # ================= CATEGORY PERMISSION CHECK =================
 
     if category not in allowed_categories:
 
         if account_type == "individual":
+
             flash(
                 "Individual accounts can only submit Cars, Motorbikes and Trucks.",
                 "error"
             )
+
         else:
+
             flash(
                 "Your business account is not approved to post in this category. "
                 "Please contact MOTTECK if you need additional categories.",
                 "error"
             )
-        return redirect(url_for("submit_post"))        
+
+        return redirect(url_for("submit_post"))
 
     # ================= PRICE =================
 
@@ -2860,6 +2899,7 @@ def submit_post():
     price = None
 
     if price_raw:
+
         try:
             price = float(price_raw)
 
@@ -2867,7 +2907,12 @@ def submit_post():
                 raise ValueError("Negative price")
 
         except (ValueError, TypeError):
-            flash("Please enter a valid price.", "error")
+
+            flash(
+                "Please enter a valid price.",
+                "error"
+            )
+
             return redirect(url_for("submit_post"))
 
     # ================= VEHICLE DETAILS =================
@@ -2880,8 +2925,13 @@ def submit_post():
         or ""
     ).strip()
 
-    year_raw = request.form.get("vehicle_year", "").strip()
-    mileage_raw = request.form.get("mileage", "").strip()
+    year_raw = request.form.get(
+        "vehicle_year", ""
+    ).strip()
+
+    mileage_raw = request.form.get(
+        "mileage", ""
+    ).strip()
 
     condition = (
         request.form.get("condition")
@@ -2893,6 +2943,7 @@ def submit_post():
     mileage = None
 
     if year_raw:
+
         try:
             year = int(year_raw)
 
@@ -2900,10 +2951,16 @@ def submit_post():
                 raise ValueError("Invalid year")
 
         except (ValueError, TypeError):
-            flash("Please enter a valid vehicle year.", "error")
+
+            flash(
+                "Please enter a valid vehicle year.",
+                "error"
+            )
+
             return redirect(url_for("submit_post"))
 
     if mileage_raw:
+
         try:
             mileage = int(
                 mileage_raw.lower()
@@ -2916,7 +2973,12 @@ def submit_post():
                 raise ValueError("Negative mileage")
 
         except (ValueError, TypeError):
-            flash("Please enter a valid mileage.", "error")
+
+            flash(
+                "Please enter a valid mileage.",
+                "error"
+            )
+
             return redirect(url_for("submit_post"))
 
     # ================= PRODUCT DETAILS =================
@@ -2927,8 +2989,13 @@ def submit_post():
         or ""
     ).strip()
 
-    brand = request.form.get("brand", "").strip()
-    part_number = request.form.get("part_number", "").strip()
+    brand = request.form.get(
+        "brand", ""
+    ).strip()
+
+    part_number = request.form.get(
+        "part_number", ""
+    ).strip()
 
     compatibility = (
         request.form.get("compatibility")
@@ -2945,19 +3012,50 @@ def submit_post():
     # ================= OPTIONAL FIELDS =================
 
     fuel = request.form.get("fuel", "").strip()
-    transmission = request.form.get("transmission", "").strip()
 
-    accessory_type = request.form.get("accessory_type", "").strip()
-    accessory_brand = request.form.get("accessory_brand", "").strip()
-    compatible_vehicle = request.form.get("compatible_vehicle", "").strip()
-    accessory_condition = request.form.get("accessory_condition", "").strip()
+    transmission = request.form.get(
+        "transmission", ""
+    ).strip()
 
-    part_name = request.form.get("part_name", "").strip()
-    part_type = request.form.get("part_type", "").strip()
-    part_make = request.form.get("part_make", "").strip()
-    compatible_model = request.form.get("compatible_model", "").strip()
-    part_year = request.form.get("part_year", "").strip()
-    part_condition = request.form.get("part_condition", "").strip()
+    accessory_type = request.form.get(
+        "accessory_type", ""
+    ).strip()
+
+    accessory_brand = request.form.get(
+        "accessory_brand", ""
+    ).strip()
+
+    compatible_vehicle = request.form.get(
+        "compatible_vehicle", ""
+    ).strip()
+
+    accessory_condition = request.form.get(
+        "accessory_condition", ""
+    ).strip()
+
+    part_name = request.form.get(
+        "part_name", ""
+    ).strip()
+
+    part_type = request.form.get(
+        "part_type", ""
+    ).strip()
+
+    part_make = request.form.get(
+        "part_make", ""
+    ).strip()
+
+    compatible_model = request.form.get(
+        "compatible_model", ""
+    ).strip()
+
+    part_year = request.form.get(
+        "part_year", ""
+    ).strip()
+
+    part_condition = request.form.get(
+        "part_condition", ""
+    ).strip()
 
     # ================= ACCOUNT / POST RULES =================
 
@@ -2975,6 +3073,7 @@ def submit_post():
     promotion_price = None
 
     normalized_category = category
+
     is_free_listing_category = (
         normalized_category in FREE_LISTING_CATEGORIES
     )
@@ -2983,7 +3082,8 @@ def submit_post():
 
     if account_type == "individual":
 
-        # Individuals are restricted to For Sale.
+        # Individuals can only submit For Sale listings.
+
         post_type = "for_sale"
 
         listing_duration = (
@@ -2992,19 +3092,22 @@ def submit_post():
             .lower()
         )
 
-        # Support the existing HTML value of 7_days
-        # and the older backend value of 1_week.
+        # Support older HTML value.
+
         if listing_duration == "1_week":
             listing_duration = "7_days"
 
         if listing_duration not in INDIVIDUAL_LISTING_PRICES:
+
             flash(
                 "Please choose a valid listing duration.",
                 "error"
             )
+
             return redirect(url_for("submit_post"))
 
-        # The listing fee is calculated by Flask.
+        # Server-side listing fee calculation.
+
         promotion_price = INDIVIDUAL_LISTING_PRICES[
             listing_duration
         ]
@@ -3018,23 +3121,32 @@ def submit_post():
 
         post_type = requested_type or "normal"
 
-        if post_type not in ("normal", "sponsored", "featured"):
-            flash("Invalid business post type.", "error")
+        if post_type not in (
+            "normal",
+            "sponsored",
+            "featured"
+        ):
+
+            flash(
+                "Invalid business post type.",
+                "error"
+            )
+
             return redirect(url_for("submit_post"))
 
         sale_method = None
         listing_duration = None
         commission_agreed = False
 
-        # Normal listings for accessories and spare parts
-        # are free. Sponsored and Featured remain paid.
+        # Normal business listings.
+
         if post_type == "normal":
 
             promotion_duration = None
             promotion_price = None
 
-        # Sponsored and Featured are paid for all categories,
-        # including accessories and spare parts.
+        # Sponsored and Featured business listings.
+
         elif post_type in ("sponsored", "featured"):
 
             promotion_duration = (
@@ -3046,13 +3158,16 @@ def submit_post():
             valid_durations = PROMOTION_PRICES[post_type]
 
             if promotion_duration not in valid_durations:
+
                 flash(
                     "Please choose a valid promotion duration.",
                     "error"
                 )
+
                 return redirect(url_for("submit_post"))
 
-            # Server-side price calculation.
+            # Calculate price on the server.
+
             promotion_price = valid_durations[
                 promotion_duration
             ]
@@ -3060,17 +3175,22 @@ def submit_post():
     # ================= COLLECT IMAGES =================
 
     image_files = [
-        image for image in request.files.getlist("images")
+        image
+        for image in request.files.getlist("images")
         if image and image.filename
     ]
 
-    max_images = 5 if account_type == "individual" else 10
+    max_images = (
+        5 if account_type == "individual" else 10
+    )
 
     if len(image_files) > max_images:
+
         flash(
             f"You can upload a maximum of {max_images} photos.",
             "error"
         )
+
         return redirect(url_for("submit_post"))
 
     # ================= CLOUDFLARE R2 UPLOAD =================
@@ -3082,6 +3202,7 @@ def submit_post():
     ).rstrip("/")
 
     if image_files and not r2_public_base_url:
+
         app.logger.error(
             "R2_PUBLIC_BASE_URL is missing from Render environment variables."
         )
@@ -3090,20 +3211,26 @@ def submit_post():
             "Image storage is not configured. Please try again later.",
             "error"
         )
+
         return redirect(url_for("submit_post"))
 
     try:
 
         allowed_extensions = {
-            ".jpg", ".jpeg", ".png", ".webp"
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp"
         }
 
         for image_file in image_files:
 
             filename = image_file.filename or ""
+
             extension = os.path.splitext(filename)[1].lower()
 
             if extension not in allowed_extensions:
+
                 raise ValueError(
                     f"Unsupported image extension: {extension}"
                 )
@@ -3143,44 +3270,51 @@ def submit_post():
             "We couldn't upload your images. Please try again.",
             "error"
         )
+
         return redirect(url_for("submit_post"))
 
     # ================= SUBMISSION DATA =================
 
     submission_data = {
-       "user_id": user_id,
 
-       # Seller verification information
-       "account_type": account_type,
-       "submitter_account_type": account_type,
-       "submitter_name": submitter_name,
-       "submitter_phone": submitter_phone,
-       "submitter_email": submitter_email,
-       "business_name": business_name,
-       "submitter_location": submitter_location,
-       "town": submitter_town,
-       "submitter_account_type": account_type,
-       "submitter_name": submitter_name,
-       "submitter_phone": submitter_phone,
-       "submitter_email": submitter_email,
-       "business_name": business_name,
-       "submitter_location": submitter_location,
+        "user_id": user_id,
 
-       # Listing information
-       "title": title,
-       "category": category,
-       "description": description,
-       "image_urls": image_urls,
-       "post_type": post_type,
-       "sale_method": sale_method,
-       "listing_duration": listing_duration,
-       "commission_agreed": commission_agreed,
-       "promotion_duration": promotion_duration,
-       "promotion_price": promotion_price,
-       "status": "pending"
+        # Seller information
+
+        "account_type": account_type,
+        "submitter_account_type": account_type,
+        "submitter_name": submitter_name,
+        "submitter_phone": submitter_phone,
+        "submitter_email": submitter_email,
+        "business_name": business_name,
+        "submitter_location": submitter_location,
+        "town": submitter_town,
+
+        # Listing information
+
+        "title": title,
+        "category": category,
+        "description": description,
+        "image_urls": image_urls,
+
+        # Post rules
+
+        "post_type": post_type,
+        "sale_method": sale_method,
+        "listing_duration": listing_duration,
+        "commission_agreed": commission_agreed,
+
+        # Promotion information
+
+        "promotion_duration": promotion_duration,
+        "promotion_price": promotion_price,
+
+        # Approval status
+
+        "status": "pending"
     }
 
-    # ================= OPTIONAL FIELDS =================
+    # ================= OPTIONAL DATABASE FIELDS =================
 
     optional_fields = {
 
@@ -3230,6 +3364,7 @@ def submit_post():
                 "Your submission could not be saved. Please try again.",
                 "error"
             )
+
             return redirect(url_for("submit_post"))
 
         # ================= SUCCESS MESSAGES =================
@@ -3244,7 +3379,8 @@ def submit_post():
             )
 
         elif account_type == "business" and post_type in (
-            "sponsored", "featured"
+            "sponsored",
+            "featured"
         ):
 
             flash(
@@ -3287,6 +3423,7 @@ def submit_post():
         )
 
         return redirect(url_for("submit_post"))
+
 
 # ================= MY SUBMISSIONS =================
 @app.route("/my-submissions")
