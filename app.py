@@ -2344,6 +2344,238 @@ def create_banner():
 
 
 # =========================================================
+# ADMIN - GET ALL BANNER CAMPAIGNS
+# =========================================================
+
+@app.route("/admin/banners", methods=["GET"])
+def admin_get_banners():
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 403
+
+    try:
+
+        response = (
+            supabase
+            .table("banner_ads")
+            .select("*")
+            .order("created_at", desc=True)
+            .execute()
+        )
+
+        banners = response.data or []
+
+        return jsonify({
+            "success": True,
+            "banners": banners
+        })
+
+    except Exception as e:
+
+        app.logger.exception("ADMIN GET BANNERS ERROR")
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+# =========================================================
+# ADMIN - UPDATE OR DELETE BANNER CAMPAIGN
+# =========================================================
+
+@app.route(
+    "/admin/banners/<banner_id>",
+    methods=["PATCH", "DELETE"]
+)
+def manage_admin_banner(banner_id):
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 403
+
+    try:
+
+        # =========================================
+        # DELETE CAMPAIGN
+        # =========================================
+
+        if request.method == "DELETE":
+
+            response = (
+                supabase
+                .table("banner_ads")
+                .delete()
+                .eq("id", banner_id)
+                .execute()
+            )
+
+            if not response.data:
+                return jsonify({
+                    "success": False,
+                    "error": "Banner campaign was not found or could not be deleted."
+                }), 404
+
+            return jsonify({
+                "success": True,
+                "message": "Banner campaign deleted successfully."
+            })
+
+        # =========================================
+        # UPDATE CAMPAIGN
+        # =========================================
+
+        data = request.get_json(silent=True) or {}
+
+        allowed_fields = {
+            "business_name",
+            "business_category",
+            "title",
+            "description",
+            "button_text",
+            "business_phone",
+            "destination_url",
+            "whatsapp_number",
+            "start_date",
+            "expiry_date",
+            "status",
+            "placements"
+        }
+
+        updates = {
+            key: value
+            for key, value in data.items()
+            if key in allowed_fields
+        }
+
+        if not updates:
+            return jsonify({
+                "success": False,
+                "error": "No valid campaign changes were provided."
+            }), 400
+
+        # Validate campaign status.
+        if "status" in updates:
+            if updates["status"] not in ["draft", "active"]:
+                return jsonify({
+                    "success": False,
+                    "error": "Invalid campaign status."
+                }), 400
+
+        # Validate placements.
+        if "placements" in updates:
+
+            placements = updates["placements"]
+
+            if not isinstance(placements, list) or not placements:
+                return jsonify({
+                    "success": False,
+                    "error": "Select at least one banner placement."
+                }), 400
+
+            placements = [
+                "accessorie" if str(value).lower() == "accessories"
+                else str(value).strip().lower()
+                for value in placements
+            ]
+
+            if any(value not in BANNER_PLACEMENTS for value in placements):
+                return jsonify({
+                    "success": False,
+                    "error": "One or more banner placements are invalid."
+                }), 400
+
+            updates["placements"] = list(dict.fromkeys(placements))
+
+        # Validate dates using supplied values or existing values.
+        if "start_date" in updates or "expiry_date" in updates:
+
+            existing = (
+                supabase
+                .table("banner_ads")
+                .select("start_date,expiry_date")
+                .eq("id", banner_id)
+                .limit(1)
+                .execute()
+                .data
+                or []
+            )
+
+            if not existing:
+                return jsonify({
+                    "success": False,
+                    "error": "Banner campaign not found."
+                }), 404
+
+            start_value = updates.get(
+                "start_date",
+                existing[0].get("start_date")
+            )
+
+            expiry_value = updates.get(
+                "expiry_date",
+                existing[0].get("expiry_date")
+            )
+
+            try:
+                start = date.fromisoformat(start_value)
+                expiry = date.fromisoformat(expiry_value)
+            except (ValueError, TypeError):
+                return jsonify({
+                    "success": False,
+                    "error": "Please provide valid campaign dates."
+                }), 400
+
+            if expiry < start:
+                return jsonify({
+                    "success": False,
+                    "error": "Expiry date cannot be earlier than start date."
+                }), 400
+
+        # Validate destination URL.
+        if updates.get("destination_url"):
+            if not updates["destination_url"].startswith(
+                ("http://", "https://")
+            ):
+                return jsonify({
+                    "success": False,
+                    "error": "Enter a valid destination URL."
+                }), 400
+
+        response = (
+            supabase
+            .table("banner_ads")
+            .update(updates)
+            .eq("id", banner_id)
+            .execute()
+        )
+
+        if not response.data:
+            return jsonify({
+                "success": False,
+                "error": "Banner campaign could not be updated."
+            }), 404
+
+        return jsonify({
+            "success": True,
+            "message": "Banner campaign updated successfully.",
+            "banner": response.data[0]
+        })
+
+    except Exception as e:
+
+        app.logger.exception("MANAGE BANNER ERROR")
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+# =========================================================
 # GET ACTIVE BANNERS BY PLACEMENT
 # =========================================================
 
