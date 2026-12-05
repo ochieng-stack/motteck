@@ -3537,6 +3537,251 @@ def get_post(post_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+# =========================================================
+# ADMIN - UPDATE PUBLISHED POST
+# =========================================================
+
+@app.route("/admin/update-post/<int:post_id>", methods=["POST"])
+def admin_update_published_post(post_id):
+
+    import os
+    import requests
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 403
+
+    try:
+
+        # Confirm the post exists
+        existing_response = (
+            supabase.table("posts")
+            .select("*")
+            .eq("id", post_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not existing_response.data:
+            return jsonify({
+                "success": False,
+                "error": "Post not found."
+            }), 404
+
+        existing_post = existing_response.data[0]
+
+        # Checkbox values
+        is_featured = request.form.get("is_featured") == "on"
+        is_sponsored = request.form.get("is_sponsored") == "on"
+
+        # Promotion expiry
+        sponsored_until = existing_post.get("sponsored_until")
+
+        if is_sponsored:
+            duration = request.form.get("promotion_duration", "")
+
+            duration_days = {
+                "24_hours": 1,
+                "3_days": 3,
+                "1_week": 7,
+                "1_month": 30
+            }
+
+            days = duration_days.get(duration, 30)
+
+            sponsored_until = (
+                datetime.utcnow() + timedelta(days=days)
+            ).isoformat()
+
+        else:
+            sponsored_until = None
+
+        # Keep post type and promotion flags consistent
+        post_type = request.form.get("post_type", "normal").strip().lower()
+
+        if post_type == "featured":
+            is_featured = True
+            is_sponsored = False
+            sponsored_until = None
+
+        elif post_type == "sponsored":
+            is_sponsored = True
+            is_featured = False
+
+            if not sponsored_until:
+                sponsored_until = (
+                    datetime.utcnow() + timedelta(days=30)
+                ).isoformat()
+
+        else:
+            is_featured = False
+            is_sponsored = False
+            sponsored_until = None
+
+        # Build update data
+        update_data = {
+            "title": request.form.get("title", "").strip(),
+            "category": request.form.get("category", "").strip(),
+            "description": request.form.get("description", "").strip(),
+
+            "post_type": post_type,
+            "promotion_duration": request.form.get("promotion_duration") or None,
+
+            "is_featured": is_featured,
+            "is_sponsored": is_sponsored,
+            "sponsored_until": sponsored_until,
+
+            "vehicle_type": request.form.get("vehicle_type") or None,
+            "year": request.form.get("year") or None,
+            "mileage": request.form.get("mileage") or None,
+            "condition": request.form.get("condition") or None,
+            "transmission": request.form.get("transmission") or None,
+            "price": request.form.get("price") or None,
+            "account_type": request.form.get("account_type") or None
+        }
+
+        # Upload replacement image only if one was selected
+        image_file = request.files.get("image")
+
+        if image_file and image_file.filename:
+
+            cloudflare_account_id = os.getenv(
+                "CLOUDFLARE_ACCOUNT_ID"
+            )
+
+            cloudflare_api_token = os.getenv(
+                "CLOUDFLARE_IMAGES_API_TOKEN"
+            )
+
+            delivery_url = os.getenv(
+                "CLOUDFLARE_IMAGES_DELIVERY_URL"
+            )
+
+            if not all([
+                cloudflare_account_id,
+                cloudflare_api_token,
+                delivery_url
+            ]):
+                return jsonify({
+                    "success": False,
+                    "error": "Cloudflare Images is not configured."
+                }), 500
+
+            upload_url = (
+                "https://api.cloudflare.com/client/v4/accounts/"
+                f"{cloudflare_account_id}/images/v1"
+            )
+
+            upload_response = requests.post(
+                upload_url,
+                headers={
+                    "Authorization": f"Bearer {cloudflare_api_token}"
+                },
+                files={
+                    "file": (
+                        image_file.filename,
+                        image_file.stream,
+                        image_file.mimetype
+                    )
+                },
+                timeout=60
+            )
+
+            upload_response.raise_for_status()
+            upload_result = upload_response.json()
+
+            if not upload_result.get("success"):
+                return jsonify({
+                    "success": False,
+                    "error": "Replacement image upload failed."
+                }), 500
+
+            image_id = upload_result["result"]["id"]
+
+            update_data["image_url"] = (
+                f"{delivery_url.rstrip('/')}/{image_id}"
+            )
+
+        # Update Supabase
+        update_response = (
+            supabase.table("posts")
+            .update(update_data)
+            .eq("id", post_id)
+            .execute()
+        )
+
+        if not update_response.data:
+            return jsonify({
+                "success": False,
+                "error": "Post could not be updated."
+            }), 500
+
+        return jsonify({
+            "success": True,
+            "message": "Published post updated successfully."
+        })
+
+    except Exception as e:
+
+        app.logger.exception("ADMIN UPDATE POST ERROR")
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+
+# =========================================================
+# ADMIN - DELETE PUBLISHED POST
+# =========================================================
+
+@app.route("/admin/delete-post/<int:post_id>", methods=["POST"])
+def admin_delete_published_post(post_id):
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 403
+
+    try:
+
+        existing_response = (
+            supabase.table("posts")
+            .select("id")
+            .eq("id", post_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not existing_response.data:
+            return jsonify({
+                "success": False,
+                "error": "Post not found."
+            }), 404
+
+        supabase.table("posts") \
+            .delete() \
+            .eq("id", post_id) \
+            .execute()
+
+        return jsonify({
+            "success": True,
+            "message": "Post deleted successfully."
+        })
+
+    except Exception as e:
+
+        app.logger.exception("ADMIN DELETE POST ERROR")
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+
 # ================= HOME POSTS =================
 
 @app.route("/get_home_posts")
