@@ -154,7 +154,28 @@
                     </p>
 
                 </div>
+                <!-- INDIVIDUAL PHONE -->
+                <label for="individual_phone">
+                    Phone Number
+                </label>
 
+                <input
+                    type="tel"
+                    id="individual_phone"
+                    name="individual_phone"
+                    placeholder="e.g. 0712 345 678"
+                > 
+                <!-- INDIVIDUAL LOCATION -->
+
+                <label for="individual_location">
+                    Location
+                </label> 
+                    <input
+                        type="text"
+                        id="individual_location"
+                        name="individual_location"
+                        placeholder="e.g. Nairobi, Kisumu, Mombasa"
+                    >   
             </div>
 
 
@@ -461,6 +482,11 @@ const businessSection =
 const individualSection =
     document.getElementById("individual-section");
 
+const individualPhone =
+    document.getElementById("individual_phone");
+
+const individualLocation =
+    document.getElementById("individual_location");
 
 /* =========================================================
    BUSINESS FIELD ELEMENTS
@@ -606,7 +632,18 @@ function toggleAccountFields() {
     individualSection.style.display =
         isIndividual ? "block" : "none";
 
+    /* INDIVIDUAL FIELD REQUIREMENTS */
 
+    individualPhone.required = isIndividual;
+    individualLocation.required = isIndividual;
+
+    /* CLEAR INDIVIDUAL DATA WHEN BUSINESS IS SELECTED */
+
+    if (!isIndividual) {
+        individualPhone.value = "";
+        individualLocation.value = "";
+    }
+    
     /* BUSINESS FIELD REQUIREMENTS */
 
     businessName.required = isBusiness;
