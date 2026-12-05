@@ -3491,6 +3491,60 @@ def get_posts():
             "error": str(e)
         }), 500
 
+# =========================================================
+# ADMIN - LOAD ALL PUBLISHED POSTS
+# =========================================================
+
+@app.route("/admin/posts")
+def admin_published_posts():
+
+    # Only allow admin access
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 403
+
+    try:
+
+        posts = (
+            supabase
+            .table("posts")
+            .select("*")
+            .execute()
+            .data
+            or []
+        )
+
+        # Add author/profile information
+        posts = enrich_posts_with_profiles(
+            posts,
+            None
+        )
+
+        # Newest posts first
+        posts.sort(
+            key=lambda x: x.get("created_at", ""),
+            reverse=True
+        )
+
+        return jsonify({
+            "success": True,
+            "posts": posts
+        })
+
+    except Exception as e:
+
+        print(
+            "ADMIN PUBLISHED POSTS ERROR:",
+            repr(e)
+        )
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
 # ================= GET SINGLE POST (EDIT) =================
 @app.route("/get_post/<int:post_id>")
 def get_post(post_id):
