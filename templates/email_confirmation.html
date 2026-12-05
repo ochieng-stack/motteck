@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Confirm Your Email | MOTTECK</title>
+    <title>Confirm Your Email | MOTTECK Network</title>
 
     <style>
         * {
@@ -14,118 +14,257 @@
 
         body {
             margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: #111;
-            color: #fff;
-            font-family: Arial, sans-serif;
+            padding: 40px 15px;
+            background: #f3f5f8;
+            color: #263445;
+            font-family: Arial, Helvetica, sans-serif;
         }
 
-        .confirmation-card {
+        .email-wrapper {
             width: 100%;
-            max-width: 460px;
-            padding: 40px 28px;
-            background: #1c1c1c;
-            border: 1px solid #333;
+            max-width: 540px;
+            margin: 30px auto;
+            background: #ffffff;
+            border: 1px solid #e5e9ef;
             border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(20, 35, 55, 0.06);
+        }
+
+        .header {
+            padding: 30px 20px;
+            background: #ffffff;
+            text-align: center;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .brand {
+            margin: 0;
+            color: #172b45;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand-subtitle {
+            margin-top: 5px;
+            color: #718096;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 4px;
+        }
+
+        .content {
+            padding: 42px 35px;
             text-align: center;
         }
 
-        .mail-icon {
-            font-size: 55px;
-            margin-bottom: 20px;
+        .icon-circle {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf3fa;
+            border-radius: 50%;
+            color: #24476b;
+            font-size: 35px;
         }
 
         h1 {
+            margin: 0 0 16px;
+            color: #1c2d42;
             font-size: 27px;
-            margin-bottom: 15px;
+            font-weight: 700;
         }
 
         p {
-            color: #bbb;
-            line-height: 1.7;
+            margin: 12px 0;
+            color: #64748b;
             font-size: 15px;
+            line-height: 1.8;
         }
 
         .email-address {
-            color: #fff;
-            font-weight: bold;
+            display: inline-block;
+            max-width: 100%;
+            margin: 12px 0 20px;
+            padding: 12px 18px;
+            background: #f5f7fa;
+            border: 1px solid #e7ebf0;
+            border-radius: 7px;
+            color: #243b53;
+            font-size: 15px;
+            font-weight: 700;
             overflow-wrap: anywhere;
         }
 
         .notice {
-            margin: 25px 0;
-            padding: 15px;
-            background: #292929;
+            margin: 20px 0 28px;
+            padding: 18px;
+            background: #f5f8fc;
+            border: 1px solid #e5edf6;
             border-radius: 8px;
-            color: #ddd;
+            color: #52657a;
             font-size: 14px;
-            line-height: 1.6;
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        .notice strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #263d59;
         }
 
         .login-link {
             display: inline-block;
-            margin-top: 15px;
-            padding: 13px 25px;
-            background: #fff;
-            color: #111;
+            padding: 14px 32px;
+            background: #203b5b;
+            color: #ffffff;
             text-decoration: none;
             border-radius: 6px;
-            font-weight: bold;
+            font-size: 14px;
+            font-weight: 700;
+            transition: background 0.2s ease;
         }
 
         .login-link:hover {
-            background: #ddd;
+            background: #142b45;
         }
 
-        .brand {
-            margin-top: 30px;
-            color: #888;
-            font-size: 13px;
+        .footer {
+            padding: 22px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #edf0f4;
+            text-align: center;
+        }
+
+        .footer-brand {
+            margin: 0 0 8px;
+            color: #344b66;
+            font-size: 12px;
+            font-weight: 700;
             letter-spacing: 2px;
+        }
+
+        .footer-text {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .email-wrapper {
+                margin: 15px auto;
+            }
+
+            .content {
+                padding: 35px 22px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="confirmation-card">
+    <div class="email-wrapper">
 
-        <div class="mail-icon">✉️</div>
+        <!-- BRAND HEADER -->
 
-        <h1>Check Your Email!</h1>
+        <div class="header">
 
-        <p>
-            Your MOTTECK account has been created successfully.
-        </p>
+            <div class="brand">
+                MOTTECK
+            </div>
 
-        <p>
-            We've sent a confirmation link to:
-        </p>
+            <div class="brand-subtitle">
+                NETWORK
+            </div>
 
-        <p class="email-address">
-            {{ email }}
-        </p>
-
-        <div class="notice">
-            Please open your email and click the
-            confirmation link to verify your email address.
-
-            <br><br>
-
-            You must confirm your email before you can log in.
-            If you don't see the message, check your spam or junk folder.
         </div>
 
-        <a href="{{ url_for('login_user') }}" class="login-link">
-            Go to Login
-        </a>
 
-        <div class="brand">
-            MOTTECK NETWORK
+        <!-- MAIN CONTENT -->
+
+        <div class="content">
+
+            <div class="icon-circle">
+                &#9993;
+            </div>
+
+            <h1>Check Your Email</h1>
+
+            <p>
+                Your MOTTECK account has been created successfully.
+                We're pleased to have you join our network.
+            </p>
+
+            <p>
+                We've sent a confirmation link to:
+            </p>
+
+            <div class="email-address">
+                {{ email }}
+            </div>
+
+            <!-- IMPORTANT NOTICE -->
+
+            <div class="notice">
+
+                <strong>One more step to get started</strong>
+
+                Please open your email and click the confirmation
+                link to verify your email address.
+
+                <br><br>
+
+                You must confirm your email before you can log in.
+
+                <br><br>
+
+                If you don't see the message, please check your
+                spam or junk folder.
+
+            </div>
+
+            <!-- LOGIN BUTTON -->
+
+            <a href="{{ url_for('login_user') }}" class="login-link">
+                Go to Login
+            </a>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="footer">
+
+            <p class="footer-brand">
+                MOTTECK NETWORK
+            </p>
+
+            <p class="footer-text">
+                Connecting you to the right automotive businesses
+                and opportunities.
+            </p>
+
+            <p class="footer-text" style="margin-top: 12px;">
+                &copy; {{ now.year if now is defined else 2026 }}
+                MOTTECK Network. All rights reserved.
+            </p>
+
         </div>
 
     </div>
