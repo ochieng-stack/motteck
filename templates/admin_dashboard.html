@@ -2381,11 +2381,26 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="pending-submitter-card">
                         <div class="pending-avatar" id="detailSubmitterInitials">?</div>
 
-                        <div class="pending-submitter-info">
-                            <strong id="detailSubmitterName">—</strong>
-                            <span id="detailSubmitterEmail">—</span>
-                            <span id="detailSubmitterPhone">—</span>
-                        </div>
+                    <div class="pending-submitter-info">
+
+                        <strong id="detailSubmitterName">—</strong>
+
+                        <span>
+                            Account Type:
+                            <strong id="detailSubmitterType">—</strong>
+                        </span>
+
+                        <span id="detailBusinessName" style="display:none;">
+                            Business: —
+                        </span>
+
+                        <span id="detailSubmitterEmail">—</span>
+
+                        <span id="detailSubmitterPhone">—</span>
+ 
+                        <span id="detailSubmitterLocation">—</span>
+
+                      </div>
                     </div>
                 </div>
 
@@ -5527,6 +5542,7 @@ function renderPendingPosts() {
    OPEN SUBMISSION DETAILS
 ========================================================= */
 
+
 function openPendingDetails(submissionId) {
 
     const submission = allSubmissions.find(
@@ -5552,6 +5568,8 @@ function openPendingDetails(submissionId) {
         }
 
     };
+
+    /* POST INFORMATION */
 
     setText(
         "detailPostTitle",
@@ -5588,24 +5606,81 @@ function openPendingDetails(submissionId) {
         pendingFormatDate(submission.created_at)
     );
 
+
+    /* =====================================
+       SELLER INFORMATION
+    ===================================== */
+
+    const accountType = String(
+        submission.submitter_account_type ||
+        submission.account_type ||
+        ""
+    ).toLowerCase();
+
+    const isBusiness = accountType === "business";
+
+    const sellerName =
+        submission.submitter_name || "Unknown user";
+
     setText(
         "detailSubmitterName",
-        submission.submitter_name || "Unknown user"
+        sellerName
+    );
+
+    setText(
+        "detailSubmitterType",
+        isBusiness ? "Business" : "Individual"
     );
 
     setText(
         "detailSubmitterEmail",
-        submission.submitter_email || "Not available"
+        "Email: " + (
+            submission.submitter_email || "Not available"
+        )
     );
 
     setText(
         "detailSubmitterPhone",
-        submission.submitter_phone || "Not available"
+        "Phone: " + (
+            submission.submitter_phone || "Not available"
+        )
     );
 
-    const initials = String(
-        submission.submitter_name || "?"
-    )
+    setText(
+        "detailSubmitterLocation",
+        "Seller location: " + (
+            submission.submitter_location || "Not provided"
+        )
+    );
+
+
+    /* BUSINESS NAME */
+
+    const businessElement = document.getElementById(
+        "detailBusinessName"
+    );
+
+    if (businessElement) {
+
+        if (isBusiness && submission.business_name) {
+
+            businessElement.style.display = "block";
+
+            businessElement.textContent =
+                "Business: " + submission.business_name;
+
+        } else {
+
+            businessElement.style.display = "none";
+
+        }
+
+    }
+
+
+    /* SELLER INITIALS */
+
+    const initials = String(sellerName)
         .trim()
         .split(/\s+/)
         .slice(0, 2)
@@ -5618,7 +5693,9 @@ function openPendingDetails(submissionId) {
     );
 
 
-    /* PHOTO GALLERY */
+    /* =====================================
+       PHOTO GALLERY
+    ===================================== */
 
     const gallery = document.getElementById(
         "pendingPhotoGallery"
@@ -5650,7 +5727,9 @@ function openPendingDetails(submissionId) {
     }
 
 
-    /* RESET BUTTONS */
+    /* =====================================
+       RESET BUTTONS
+    ===================================== */
 
     const approveButton = document.getElementById(
         "pendingApproveBtn"
@@ -5670,6 +5749,10 @@ function openPendingDetails(submissionId) {
         rejectButton.textContent = "Reject Post";
     }
 
+
+    /* =====================================
+       OPEN MODAL
+    ===================================== */
 
     const modal = document.getElementById(
         "pendingDetailsModal"
