@@ -2990,62 +2990,6 @@ def manage_admin_banner(banner_id):
             "error": str(e)
         }), 500
 
-# =========================================================
-# GET ACTIVE BANNERS BY PLACEMENT
-# =========================================================
-
-@app.route(
-    "/get_banners/<placement>",
-    methods=["GET"]
-)
-def get_banners(placement):
-
-    try:
-
-        placement = placement.strip().lower()
-
-        if placement not in BANNER_PLACEMENTS:
-
-            return jsonify({
-                "success": False,
-                "error": "Invalid banner placement.",
-                "banners": []
-            }), 400
-
-        today = date.today().isoformat()
-
-        response = (
-            supabase
-            .table("banner_ads")
-            .select(
-                "id,title,image_url,destination_url,placements"
-            )
-            .eq("status", "active")
-            .lte("start_date", today)
-            .gte("expiry_date", today)
-            .contains("placements", [placement])
-            .order("created_at", desc=True)
-            .execute()
-        )
-
-        banners = response.data or []
-
-        return jsonify({
-            "success": True,
-            "banners": banners
-        })
-
-    except Exception as e:
-
-        app.logger.exception(
-            "GET BANNERS ERROR: %s",
-            e
-        )
-
-        return jsonify({
-            "success": False,
-            "banners": []
-        }), 500
 
 
 # ================= SUBMIT POST =================
