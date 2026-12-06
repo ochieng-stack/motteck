@@ -17,6 +17,7 @@ import re
 from flask import abort
 
 import json
+import traceback
 
 from supabase import create_client
 
@@ -1982,7 +1983,8 @@ def google_callback():
 
     except Exception as e:
         print("GOOGLE CALLBACK ERROR:", repr(e))
-
+         traceback.print_exc()
+         
         return (
             "Google registration failed. Please try again.",
             500
