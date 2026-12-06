@@ -1244,7 +1244,7 @@ async function loadAccessorieBanners() {
 
         const data = await response.json();
 
-        motteckCarBanners =
+        motteckAccessorieBanners =
             Array.isArray(data.banners)
                 ? data.banners
                 : [];
@@ -2404,7 +2404,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     const featuredIds = new Set(
-        featuredCars.map(post => String(post.id))
+         featuredAccessorie.map(post => String(post.id))
     );
 
 
@@ -2470,7 +2470,7 @@ function renderPosts(posts, isSearch = false) {
     let bannerIndex = 0;
 
 
-    regularCars.forEach((post, index) => {
+    regularAccessorie.forEach((post, index) => {
 
         // Display regular Accessorie
         recentHTML += createPostCard(post);
