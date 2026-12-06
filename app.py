@@ -1983,8 +1983,8 @@ def google_callback():
 
     except Exception as e:
         print("GOOGLE CALLBACK ERROR:", repr(e))
-         traceback.print_exc()
-         
+        traceback.print_exc()
+
         return (
             "Google registration failed. Please try again.",
             500
