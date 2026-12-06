@@ -1054,6 +1054,30 @@ if (profileButton && profileDropdown) {
 
 }
 
+/* =========================================================
+   CLOSE OPEN DROPDOWNS WHEN USER SCROLLS
+========================================================= */
+
+window.addEventListener("scroll", function() {
+
+    // Close profile dropdown
+    const profileDropdown =
+        document.querySelector(".profile-dropdown");
+
+    if (profileDropdown) {
+        profileDropdown.classList.remove("active");
+    }
+
+    // Close mobile hamburger menu
+    const mobileMenu =
+        document.getElementById("mobileMenu");
+
+    if (mobileMenu) {
+        mobileMenu.style.display = "none";
+    }
+
+}, { passive: true });
+
 
 /* =========================================================
    CONTACT SELLER BUTTON

@@ -14,6 +14,7 @@
       integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
       crossorigin="anonymous"
       referrerpolicy="no-referrer" />
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>      
 </head>
 
 <body>
@@ -229,7 +230,16 @@
                   required></textarea>
 
     </div>
+    
+    <!-- GOOGLE RECAPTCHA -->
 
+    <div class="recaptcha-container">
+
+        <div class="g-recaptcha"
+             data-sitekey="{{ RECAPTCHA_SITE_KEY }}">
+        </div>
+
+    </div>
 
     <button type="submit"
             id="submit-btn">
@@ -435,6 +445,30 @@ document.addEventListener("click", function(event) {
     }
 
 });
+
+/* =========================================================
+   CLOSE OPEN DROPDOWNS WHEN USER SCROLLS
+========================================================= */
+
+window.addEventListener("scroll", function() {
+
+    // Close profile dropdown
+    const profileDropdown =
+        document.querySelector(".profile-dropdown");
+
+    if (profileDropdown) {
+        profileDropdown.classList.remove("active");
+    }
+
+    // Close mobile hamburger menu
+    const mobileMenu =
+        document.getElementById("mobileMenu");
+
+    if (mobileMenu) {
+        mobileMenu.style.display = "none";
+    }
+
+}, { passive: true });
 
 
 /* ================= CONTACT FORM ================= */
