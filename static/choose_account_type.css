@@ -1,334 +1,633 @@
 
+/* =====================================================
+   MOTTECK - GOOGLE ACCOUNT REGISTRATION
+   Professional Blue & White Theme
+===================================================== */
+
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f5f6f8;
-    color: #222;
+:root {
+    --primary: #2196f3;
+    --primary-dark: #147ac5;
+    --primary-light: #eaf5ff;
+    --text: #202b38;
+    --muted: #687586;
+    --border: #dfe6ee;
+    --background: #f4f7fb;
+    --white: #ffffff;
+    --success: #16834a;
+    --danger: #d93025;
 }
 
-/* ================= HEADER ================= */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
 
 .site-header {
-    min-height: 70px;
-    background: #ffffff;
-    border-bottom: 1px solid #e5e5e5;
+    width: 100%;
+    height: 68px;
+    background: var(--white);
+    border-bottom: 1px solid #e8edf3;
     display: flex;
     align-items: center;
-    padding: 0 30px;
+    padding: 0 6%;
 }
 
 .logo {
-    text-decoration: none;
-    color: #111;
-    font-size: 24px;
+    color: var(--primary);
+    font-size: 25px;
     font-weight: 800;
     letter-spacing: 1px;
+    text-decoration: none;
 }
 
-/* ================= CONTAINER ================= */
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
 
 .account-container {
-    min-height: calc(100vh - 70px);
+    width: 100%;
+    min-height: calc(100vh - 68px);
+    padding: 45px 20px;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 40px 15px;
 }
-
-/* ================= CARD ================= */
 
 .account-card {
     width: 100%;
-    max-width: 600px;
-    background: #ffffff;
-    padding: 40px;
+    max-width: 760px;
+    background: var(--white);
+    border: 1px solid #e7edf4;
     border-radius: 14px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+    padding: 38px 42px;
+    box-shadow: 0 8px 35px rgba(25, 55, 90, 0.07);
 }
 
-.account-card h1 {
-    text-align: center;
-    font-size: 26px;
+/* =====================================================
+   PAGE HEADING
+===================================================== */
+
+.account-card > h1 {
+    color: #172b42;
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.3;
     margin-bottom: 10px;
 }
 
 .subtitle {
-    text-align: center;
-    color: #777;
-    margin-bottom: 25px;
-    line-height: 1.5;
-}
-
-/* ================= GOOGLE USER DETAILS ================= */
-
-.google-user {
-    text-align: center;
-    background: #f7f7f7;
-    border: 1px solid #e8e8e8;
-    border-radius: 10px;
-    padding: 15px;
-    margin-bottom: 25px;
-}
-
-.google-user p {
-    color: #555;
+    color: var(--muted);
     font-size: 14px;
-    margin-bottom: 5px;
+    margin-bottom: 25px;
 }
 
-.google-user strong {
-    color: #111;
-    font-size: 15px;
+/* =====================================================
+   GOOGLE ACCOUNT DETAILS
+===================================================== */
+
+.google-account-details {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #f8fbff;
+    border: 1px solid #e1ebf6;
+    border-radius: 10px;
+    padding: 15px 17px;
+    margin-bottom: 30px;
+}
+
+.google-account-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--white);
+    border: 1px solid #e3e9f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #4285f4;
+    font-size: 20px;
+}
+
+.google-account-details strong {
+    display: block;
+    font-size: 14px;
+    color: #26374a;
+    margin-bottom: 2px;
     overflow-wrap: anywhere;
 }
 
-/* ================= OPTIONS ================= */
+.google-account-details p {
+    color: var(--muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   FLASH MESSAGES
+===================================================== */
+
+.flash-message {
+    padding: 13px 15px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid transparent;
+}
+
+.flash-message.success {
+    background: #edf9f1;
+    color: #176b39;
+    border-color: #c9ebd4;
+}
+
+.flash-message.error,
+.flash-message.danger {
+    background: #fff0ef;
+    color: #b42318;
+    border-color: #f5cfcb;
+}
+
+.flash-message.warning {
+    background: #fff8e8;
+    color: #8a5a00;
+    border-color: #f2dfb3;
+}
+
+.flash-message.info {
+    background: #eef6ff;
+    color: #155b9b;
+    border-color: #cfe4fa;
+}
+
+/* =====================================================
+   FORM HEADINGS
+===================================================== */
+
+form > h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #24364b;
+    margin-bottom: 5px;
+}
+
+.section-description {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 19px;
+}
+
+.section-heading {
+    border-bottom: 1px solid #e8edf3;
+    padding-bottom: 15px;
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+    color: #24364b;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* =====================================================
+   ACCOUNT TYPE OPTIONS
+===================================================== */
 
 .account-options {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-bottom: 25px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 30px;
 }
 
 .account-option {
     display: block;
+    position: relative;
     cursor: pointer;
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 19px 17px;
+    background: #ffffff;
+    transition: border-color 0.2s ease,
+                background 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
-.account-option input {
+.account-option:hover {
+    border-color: var(--primary);
+    background: #f8fbff;
+}
+
+.account-option:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.10);
+}
+
+.account-option input[type="radio"] {
     position: absolute;
-    opacity: 0;
-    pointer-events: none;
+    top: 15px;
+    right: 15px;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    cursor: pointer;
 }
 
 .option-content {
     display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 20px;
-    border: 2px solid #e2e2e2;
-    border-radius: 12px;
-    transition: 0.2s ease;
+    align-items: flex-start;
+    gap: 13px;
+    padding-right: 12px;
 }
-
-.account-option:hover .option-content {
-    border-color: #999;
-    background: #fafafa;
-}
-
-.account-option input:checked + .option-content {
-    border-color: #111;
-    background: #f5f5f5;
-}
-
-.account-option input:focus-visible + .option-content {
-    outline: 3px solid rgba(33, 150, 243, 0.3);
-}
-
-/* ================= ICON ================= */
 
 .option-icon {
-    width: 55px;
-    height: 55px;
-    min-width: 55px;
-    border-radius: 50%;
-    background: #eeeeee;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
+    background: #e7f3ff;
+    color: var(--primary);
+    border-radius: 9px;
+    font-size: 19px;
 }
 
-/* ================= OPTION TEXT ================= */
-
 .option-content h2 {
-    font-size: 18px;
-    margin-bottom: 6px;
+    color: #26374a;
+    font-size: 16px;
+    margin-bottom: 5px;
 }
 
 .option-content p {
-    color: #777;
-    font-size: 14px;
-    line-height: 1.5;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
 }
 
-/* ================= FORM SECTIONS ================= */
+/* =====================================================
+   INDIVIDUAL / BUSINESS SECTIONS
+===================================================== */
 
-.account-form-section {
-    margin-top: 25px;
-    padding-top: 25px;
-    border-top: 1px solid #eeeeee;
+#individual-section,
+#business-section {
+    margin-top: 28px;
+    padding: 25px;
+    border: 1px solid #e5edf5;
+    background: #fbfdff;
+    border-radius: 11px;
+    animation: sectionAppear 0.25s ease;
 }
 
-.account-form-section h2 {
-    font-size: 19px;
-    margin-bottom: 8px;
+@keyframes sectionAppear {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.account-form-section > p {
-    color: #777;
-    font-size: 14px;
-    line-height: 1.5;
-    margin-bottom: 20px;
-}
+/* =====================================================
+   FORM LABELS
+===================================================== */
 
-/* ================= FORM GROUPS ================= */
-
-.form-group {
-    margin-bottom: 18px;
-}
-
-.form-group label {
+#individual-section > label,
+#business-section > label {
     display: block;
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 8px;
-    color: #333;
+    color: #35465a;
+    font-size: 13px;
+    font-weight: 650;
+    margin-top: 17px;
+    margin-bottom: 7px;
 }
 
-.form-group input,
-.form-group select,
-.form-group textarea {
+#individual-section > label:first-of-type,
+#business-section > label:first-of-type {
+    margin-top: 0;
+}
+
+#individual-section label span,
+#business-section label span {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+/* =====================================================
+   INPUTS / SELECTS / TEXTAREA
+===================================================== */
+
+#individual-section input,
+#business-section input,
+#business-section select,
+#business-section textarea {
     width: 100%;
-    min-height: 46px;
+    display: block;
+    border: 1px solid #d7e0e9;
+    border-radius: 8px;
     padding: 12px 13px;
-    border: 1px solid #d8d8d8;
-    border-radius: 8px;
-    background: #fff;
-    color: #222;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #26374a;
+    background: #ffffff;
     outline: none;
-    transition: 0.2s ease;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
-.form-group textarea {
-    min-height: 100px;
+#individual-section input,
+#business-section input,
+#business-section select {
+    min-height: 45px;
+}
+
+#business-section textarea {
     resize: vertical;
-    line-height: 1.5;
+    min-height: 105px;
+    line-height: 1.6;
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-    border-color: #111;
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+#individual-section input:focus,
+#business-section input:focus,
+#business-section select:focus,
+#business-section textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.12);
 }
 
-.form-group input::placeholder,
-.form-group textarea::placeholder {
-    color: #999;
+#individual-section input::placeholder,
+#business-section input::placeholder,
+#business-section textarea::placeholder {
+    color: #9aa7b5;
 }
 
-/* ================= POSTING CATEGORIES ================= */
-
-.category-options {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.category-option {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 12px;
-    border: 1px solid #e2e2e2;
-    border-radius: 8px;
-    font-size: 14px;
+#business-section select {
     cursor: pointer;
 }
 
-.category-option input {
+/* =====================================================
+   POSTING CATEGORIES
+===================================================== */
+
+#posting-categories-section {
+    margin-top: 22px;
+    padding: 17px;
+    border: 1px solid #d9e9f8;
+    border-radius: 9px;
+    background: #f3f9ff;
+}
+
+#posting-categories-section > label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #263f58;
+    margin-bottom: 5px;
+}
+
+#posting-category-help {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 13px;
+}
+
+#posting-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+#posting-categories label {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    margin: 0 !important;
+    border: 1px solid #d7e5f3;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #34495e;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#posting-categories label:hover {
+    border-color: var(--primary);
+    background: #f1f8ff;
+}
+
+#posting-categories input[type="checkbox"] {
     width: 16px;
     height: 16px;
     min-height: auto;
-    accent-color: #111;
+    margin: 0 !important;
+    accent-color: var(--primary);
+    cursor: pointer;
 }
 
-/* ================= NOTICE ================= */
+#posting-categories-section small {
+    display: block;
+    color: #718096;
+    font-size: 11px;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+/* =====================================================
+   BUSINESS VERIFICATION NOTICE
+===================================================== */
 
 .verification-notice {
-    padding: 14px;
-    background: #f7f7f7;
-    border: 1px solid #e5e5e5;
-    border-radius: 8px;
-    color: #555;
-    font-size: 13px;
-    line-height: 1.6;
-    margin: 20px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-top: 25px;
+    padding: 17px;
+    background: #f0f7ff;
+    border: 1px solid #d6e9fb;
+    border-radius: 9px;
 }
 
-/* ================= BUTTON ================= */
+.verification-notice > i {
+    color: var(--primary);
+    font-size: 21px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.verification-notice strong {
+    display: block;
+    font-size: 13px;
+    color: #23486b;
+    margin-bottom: 7px;
+}
+
+.verification-notice p {
+    color: #586b7d;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 5px;
+}
+
+/* =====================================================
+   SUBMIT BUTTON
+===================================================== */
 
 .continue-btn {
     width: 100%;
-    min-height: 50px;
-    margin-top: 25px;
+    min-height: 49px;
+    margin-top: 28px;
+    padding: 13px 20px;
     border: none;
     border-radius: 8px;
-    background: #111;
-    color: white;
-    font-size: 16px;
-    font-weight: 600;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
-    transition: 0.2s ease;
+    transition: background 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
 .continue-btn:hover {
-    background: #333;
+    background: var(--primary-dark);
+    box-shadow: 0 5px 14px rgba(33, 150, 243, 0.22);
 }
 
 .continue-btn:active {
-    transform: scale(0.98);
+    transform: scale(0.99);
 }
 
-/* ================= MOBILE ================= */
+.continue-btn:focus-visible {
+    outline: 3px solid rgba(33, 150, 243, 0.3);
+    outline-offset: 3px;
+}
 
-@media (max-width: 600px) {
+/* =====================================================
+   RESPONSIVE DESIGN - TABLETS
+===================================================== */
 
-    .site-header {
-        padding: 0 18px;
-    }
+@media (max-width: 700px) {
 
     .account-container {
-        padding: 25px 12px;
+        padding: 25px 15px;
     }
 
     .account-card {
-        padding: 25px 20px;
+        padding: 28px 24px;
     }
 
-    .account-card h1 {
+    .account-card > h1 {
+        font-size: 23px;
+    }
+
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN - MOBILE
+===================================================== */
+
+@media (max-width: 520px) {
+
+    .site-header {
+        height: 60px;
+        padding: 0 18px;
+    }
+
+    .logo {
         font-size: 22px;
     }
 
-    .option-content {
-        padding: 16px;
+    .account-container {
+        padding: 15px 10px 30px;
     }
 
-    .option-icon {
-        width: 45px;
-        height: 45px;
-        min-width: 45px;
-        font-size: 20px;
+    .account-card {
+        padding: 23px 17px;
+        border-radius: 11px;
     }
 
-    .option-content h2 {
-        font-size: 16px;
+    .account-card > h1 {
+        font-size: 21px;
     }
 
-    .option-content p {
+    .subtitle {
         font-size: 13px;
     }
 
-    .category-options {
-        grid-template-columns: 1fr;
+    .google-account-details {
+        padding: 12px;
+        gap: 11px;
     }
+
+    .account-options {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .account-option {
+        padding: 16px;
+    }
+
+    #individual-section,
+    #business-section {
+        padding: 18px 14px;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+    }
+
+    .verification-notice {
+        padding: 13px;
+    }
+
+    .continue-btn {
+        min-height: 47px;
+    }
+
+}
+
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
 }
