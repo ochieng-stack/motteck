@@ -2123,7 +2123,9 @@ def google_callback():
             return "Google login failed: no authorization code received.", 400
 
         # Exchange Google authorization code for Supabase session
-        auth_response = supabase.auth.exchange_code_for_session(code)
+        auth_response = supabase.auth.exchange_code_for_session({
+            "auth_code": code
+        })
 
         supabase_session = auth_response.session
 
