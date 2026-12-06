@@ -2648,7 +2648,93 @@ def create_banner():
 
         return redirect(url_for("admin_dashboard"))
 
+# =========================================================
+# GET ACTIVE BANNERS FOR WEBSITE
+# =========================================================
 
+@app.route("/get_banners/<placement>", methods=["GET"])
+def get_banners(placement):
+
+    try:
+        placement = placement.strip().lower()
+
+        if placement == "accessories":
+            placement = "accessorie"
+
+        allowed_placements = [
+            "homepage",
+            "car",
+            "motobike",
+            "truck",
+            "spare_part",
+            "accessorie"
+        ]
+
+        if placement not in allowed_placements:
+            return jsonify({
+                "success": False,
+                "banners": []
+            }), 400
+
+        today = datetime.now(timezone.utc).date().isoformat()
+
+        response = (
+            supabase.table("banner_ads")
+            .select(
+                "id, business_name, title, description, "
+                "image_url, placements, button_text, "
+                "destination_url, business_phone, "
+                "whatsapp_number, start_date, expiry_date"
+            )
+            .eq("status", "active")
+            .lte("start_date", today)
+            .gte("expiry_date", today)
+            .execute()
+        )
+
+        all_banners = response.data or []
+
+        active_banners = []
+
+        for banner in all_banners:
+
+            banner_placements = banner.get("placements") or []
+
+            # Support JSON arrays and comma-separated values.
+            if isinstance(banner_placements, str):
+                try:
+                    banner_placements = json.loads(banner_placements)
+                except (json.JSONDecodeError, TypeError):
+                    banner_placements = [
+                        item.strip()
+                        for item in banner_placements.split(",")
+                    ]
+
+            if not isinstance(banner_placements, list):
+                continue
+
+            normalized_placements = [
+                str(item).strip().lower()
+                for item in banner_placements
+            ]
+
+            if placement in normalized_placements:
+                active_banners.append(banner)
+
+        return jsonify({
+            "success": True,
+            "banners": active_banners
+        })
+
+    except Exception as e:
+
+        app.logger.exception("GET BANNERS ERROR")
+
+        return jsonify({
+            "success": False,
+            "banners": [],
+            "error": str(e)
+        }), 500
 
 # =========================================================
 # ADMIN - GET ALL BANNER CAMPAIGNS
