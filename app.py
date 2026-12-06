@@ -16,6 +16,8 @@ import secrets
 import re
 from flask import abort
 
+import json
+
 from supabase import create_client
 
 import bcrypt
@@ -1885,20 +1887,17 @@ def google_login():
         print("GOOGLE LOGIN ERROR:", repr(e))
         return "Google login failed. Please try again.", 500
         
-
-# ================= GOOGLE CALLBACK =================
+ # =================  GOOGLE CALLBACK =================
 
 @app.route("/auth/callback")
 def google_callback():
-
     try:
         code = request.args.get("code")
 
         if not code:
             return "Google login failed: no authorization code received.", 400
 
-        # EXCHANGE GOOGLE AUTHORIZATION CODE WITH SUPABASE
-
+        # Exchange Google authorization code for Supabase session
         auth_response = supabase.auth.exchange_code_for_session(code)
 
         supabase_session = auth_response.session
@@ -1916,83 +1915,78 @@ def google_callback():
         if not email:
             return "Google login failed: no email returned.", 400
 
-        # GET GOOGLE USER INFORMATION
+        # ================= GOOGLE USER METADATA =================
 
         metadata = user.user_metadata or {}
+
+        # Handle metadata returned as a JSON string
+        if isinstance(metadata, str):
+            try:
+                metadata = json.loads(metadata)
+            except (json.JSONDecodeError, TypeError):
+                metadata = {}
+
+        # Ensure metadata is a dictionary
+        if not isinstance(metadata, dict):
+            metadata = {}
 
         full_name = (
             metadata.get("full_name")
             or metadata.get("name")
-            or ""
+            or email.split("@")[0]
         )
 
         profile_image = (
             metadata.get("avatar_url")
             or metadata.get("picture")
-            or ""
+            or None
         )
 
-        user_id = str(user.id)
-
-        # CHECK WHETHER THIS USER ALREADY HAS A MOTTECK PROFILE
+        # ================= CHECK EXISTING PROFILE =================
 
         profile_response = (
-            supabase
-            .table("profiles")
-            .select("id, full_name, account_type, profile_image")
-            .eq("id", user_id)
+            supabase.table("profiles")
+            .select("id, full_name, account_type")
+            .eq("id", str(user.id))
             .execute()
         )
 
-        profile = profile_response.data
+        profiles = profile_response.data or []
 
-        # =============================================
-        # EXISTING MOTTECK USER
-        # =============================================
+        # ================= EXISTING USER =================
 
-        if profile:
-
-            profile = profile[0]
+        if profiles:
+            profile = profiles[0]
 
             session["user_logged_in"] = True
-            session["user_id"] = user_id
+            session["user_id"] = str(user.id)
             session["email"] = email
             session["full_name"] = profile.get("full_name") or full_name
             session["account_type"] = profile.get("account_type")
-
-            # Clear temporary Google registration details
 
             session.pop("google_user_id", None)
             session.pop("google_email", None)
             session.pop("google_full_name", None)
             session.pop("google_profile_image", None)
 
-            print("GOOGLE LOGIN SUCCESS:", email)
-
             return redirect(url_for("home"))
 
-        # =============================================
-        # NEW GOOGLE USER
-        # =============================================
+        # ================= NEW GOOGLE USER =================
 
-        # Store Google details temporarily.
-        # Do not create the MOTTECK profile yet.
-
-        session["google_user_id"] = user_id
+        session["google_user_id"] = str(user.id)
         session["google_email"] = email
         session["google_full_name"] = full_name
         session["google_profile_image"] = profile_image
 
-        print("NEW GOOGLE REGISTRATION:", email)
-
         return redirect(url_for("choose_account_type"))
 
     except Exception as e:
-
         print("GOOGLE CALLBACK ERROR:", repr(e))
 
-        return "Google registration failed. Please try again.", 500
-
+        return (
+            "Google registration failed. Please try again.",
+            500
+        )
 
 # =========================================================
 # COMPLETE GOOGLE REGISTRATION
