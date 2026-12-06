@@ -1,13 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Choose Account Type | MOTTECK</title>
+    <title>Complete Registration | MOTTECK</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='choose_account_type.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
 </head>
 
 <body>
@@ -25,15 +29,63 @@
 
     <div class="account-card">
 
-        <h1>Choose Your Account Type</h1>
+        <h1>Complete Your MOTTECK Registration</h1>
 
         <p class="subtitle">
-            How would you like to use MOTTECK?
+            Welcome, {{ session.get("google_full_name", "Google User") }}!
+            Choose your account type and complete your details.
         </p>
 
 
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+        {% endwith %}
+
+
+        <!-- GOOGLE ACCOUNT DETAILS -->
+
+        <div class="google-account-details">
+
+            <div class="google-account-icon">
+                <i class="fab fa-google"></i>
+            </div>
+
+            <div>
+                <strong>{{ session.get("google_full_name", "") }}</strong>
+
+                <p>{{ session.get("google_email", "") }}</p>
+            </div>
+
+        </div>
+
+
         <form method="POST"
-              action="{{ url_for('choose_account_type') }}">
+              action="{{ url_for('choose_account_type') }}"
+              id="google-registration-form">
+
+
+            <!-- ========================================= -->
+            <!-- ACCOUNT TYPE -->
+            <!-- ========================================= -->
+
+            <h2>Choose Your Account Type</h2>
+
+            <p class="section-description">
+                How would you like to use MOTTECK?
+            </p>
+
 
             <div class="account-options">
 
@@ -51,7 +103,7 @@
                     <div class="option-content">
 
                         <div class="option-icon">
-                            👤
+                            <i class="fa-solid fa-user"></i>
                         </div>
 
                         <div>
@@ -82,7 +134,7 @@
                     <div class="option-content">
 
                         <div class="option-icon">
-                            🏢
+                            <i class="fa-solid fa-building"></i>
                         </div>
 
                         <div>
@@ -101,8 +153,293 @@
             </div>
 
 
-            <button type="submit" class="continue-btn">
-                Continue
+            <!-- ========================================= -->
+            <!-- INDIVIDUAL INFORMATION -->
+            <!-- ========================================= -->
+
+            <div id="individual-section" style="display:none;">
+
+                <div class="section-heading">
+
+                    <h2>Individual Account Information</h2>
+
+                    <p>
+                        Complete your personal details to finish
+                        creating your MOTTECK account.
+                    </p>
+
+                </div>
+
+
+                <label for="individual_phone">
+                    Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="individual_phone"
+                    name="individual_phone"
+                    placeholder="e.g. 0712 345 678"
+                >
+
+
+                <label for="individual_location">
+                    Location
+                </label>
+
+                <input
+                    type="text"
+                    id="individual_location"
+                    name="individual_location"
+                    placeholder="e.g. Nairobi, Kisumu, Mombasa"
+                >
+
+            </div>
+
+
+            <!-- ========================================= -->
+            <!-- BUSINESS INFORMATION -->
+            <!-- ========================================= -->
+
+            <div id="business-section" style="display:none;">
+
+                <div class="section-heading">
+
+                    <h2>Business Information</h2>
+
+                    <p>
+                        Tell us about your business so MOTTECK can
+                        help maintain a safe and trustworthy marketplace.
+                    </p>
+
+                </div>
+
+
+                <!-- BUSINESS NAME -->
+
+                <label for="business_name">
+                    Business Name
+                </label>
+
+                <input
+                    type="text"
+                    id="business_name"
+                    name="business_name"
+                    placeholder="Enter your registered business name"
+                >
+
+
+                <!-- BUSINESS CATEGORY -->
+
+                <label for="business_category">
+                    Business Category
+                </label>
+
+                <select
+                    id="business_category"
+                    name="business_category"
+                >
+
+                    <option value="">Choose Business Category</option>
+
+                    <option value="car_dealer">
+                        Car Dealer
+                    </option>
+
+                    <option value="truck_dealer">
+                        Truck Dealer
+                    </option>
+
+                    <option value="motorcycle_dealer">
+                        Motorcycle Dealer
+                    </option>
+
+                    <option value="spare_parts">
+                        Spare Parts / Accessories Shop
+                    </option>
+
+                </select>
+
+
+                <!-- POSTING CATEGORIES -->
+
+                <div id="posting-categories-section"
+                     style="display:none;">
+
+                    <label>
+                        Categories Your Business Deals In
+                    </label>
+
+                    <p id="posting-category-help">
+                        Select the categories your business sells.
+                        These determine which submission forms
+                        are available to you.
+                    </p>
+
+                    <div id="posting-categories"></div>
+
+                    <small>
+                        You can request additional categories
+                        through MOTTECK for approval.
+                    </small>
+
+                </div>
+
+
+                <!-- REPRESENTATIVE -->
+
+                <label for="business_representative">
+                    Owner / Business Representative
+                </label>
+
+                <input
+                    type="text"
+                    id="business_representative"
+                    name="business_representative"
+                    placeholder="Enter representative's name"
+                >
+
+
+                <!-- BUSINESS PHONE -->
+
+                <label for="business_phone">
+                    Business Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="business_phone"
+                    name="business_phone"
+                    placeholder="e.g. 0712 345 678"
+                >
+
+
+                <!-- BUSINESS LOCATION -->
+
+                <label for="business_location">
+                    Physical Business Location
+                </label>
+
+                <input
+                    type="text"
+                    id="business_location"
+                    name="business_location"
+                    placeholder="e.g. Shop 12, Industrial Area"
+                >
+
+
+                <!-- TOWN -->
+
+                <label for="business_town">
+                    Town / City
+                </label>
+
+                <input
+                    type="text"
+                    id="business_town"
+                    name="business_town"
+                    placeholder="e.g. Nairobi"
+                >
+
+
+                <!-- DESCRIPTION -->
+
+                <label for="business_description">
+                    Business Description
+                </label>
+
+                <textarea
+                    id="business_description"
+                    name="business_description"
+                    rows="4"
+                    placeholder="Briefly describe what your business does..."
+                ></textarea>
+
+
+                <!-- YEARS OPERATING -->
+
+                <label for="business_years">
+                    How Long Has the Business Operated?
+                </label>
+
+                <input
+                    type="text"
+                    id="business_years"
+                    name="business_years"
+                    placeholder="e.g. 3 years"
+                >
+
+
+                <!-- WEBSITE -->
+
+                <label for="business_website">
+                    Business Website <span>(Optional)</span>
+                </label>
+
+                <input
+                    type="url"
+                    id="business_website"
+                    name="business_website"
+                    placeholder="https://example.com"
+                >
+
+
+                <!-- SOCIAL MEDIA -->
+
+                <label for="business_social_media">
+                    Business Social Media <span>(Optional)</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="business_social_media"
+                    name="business_social_media"
+                    placeholder="Facebook, Instagram, TikTok, etc."
+                >
+
+
+                <!-- VERIFICATION NOTICE -->
+
+                <div class="verification-notice">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    <div>
+
+                        <strong>Business Verification</strong>
+
+                        <p>
+                            Your business account will initially be
+                            marked as pending verification.
+                        </p>
+
+                        <p>
+                            MOTTECK may contact you or visit your
+                            business premises to confirm that the
+                            business is genuine.
+                        </p>
+
+                        <p>
+                            Providing false or misleading information
+                            may result in your account being restricted
+                            or removed.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SUBMIT -->
+
+            <button
+                type="submit"
+                class="continue-btn"
+                id="continue-btn"
+            >
+                Complete Registration
             </button>
 
         </form>
@@ -110,6 +447,351 @@
     </div>
 
 </main>
+
+
+<!-- ========================================= -->
+<!-- JAVASCRIPT -->
+<!-- ========================================= -->
+
+<script>
+
+const form = document.getElementById(
+    "google-registration-form"
+);
+
+const individualSection = document.getElementById(
+    "individual-section"
+);
+
+const businessSection = document.getElementById(
+    "business-section"
+);
+
+const accountTypeRadios = document.querySelectorAll(
+    'input[name="account_type"]'
+);
+
+
+const individualPhone = document.getElementById(
+    "individual_phone"
+);
+
+const individualLocation = document.getElementById(
+    "individual_location"
+);
+
+
+const businessName = document.getElementById(
+    "business_name"
+);
+
+const businessCategory = document.getElementById(
+    "business_category"
+);
+
+const businessRepresentative = document.getElementById(
+    "business_representative"
+);
+
+const businessPhone = document.getElementById(
+    "business_phone"
+);
+
+const businessLocation = document.getElementById(
+    "business_location"
+);
+
+const businessTown = document.getElementById(
+    "business_town"
+);
+
+const businessDescription = document.getElementById(
+    "business_description"
+);
+
+const businessYears = document.getElementById(
+    "business_years"
+);
+
+const businessWebsite = document.getElementById(
+    "business_website"
+);
+
+const businessSocialMedia = document.getElementById(
+    "business_social_media"
+);
+
+
+const postingCategoriesSection = document.getElementById(
+    "posting-categories-section"
+);
+
+const postingCategoriesContainer = document.getElementById(
+    "posting-categories"
+);
+
+
+/* =========================================
+   BUSINESS POSTING CATEGORY OPTIONS
+========================================= */
+
+const categoryOptions = {
+
+    car_dealer: [
+        {value: "car", label: "Cars"},
+        {value: "truck", label: "Trucks"}
+    ],
+
+    truck_dealer: [
+        {value: "truck", label: "Trucks"}
+    ],
+
+    motorcycle_dealer: [
+        {value: "motobike", label: "Motorbikes"}
+    ],
+
+    spare_parts: [
+        {value: "spare_part", label: "Spare Parts"},
+        {value: "accessorie", label: "Accessories"}
+    ]
+
+};
+
+
+/* =========================================
+   UPDATE POSTING CATEGORIES
+========================================= */
+
+function updatePostingCategories() {
+
+    const selectedCategory = businessCategory.value;
+
+    const options = categoryOptions[selectedCategory];
+
+    postingCategoriesContainer.innerHTML = "";
+
+    if (!options) {
+
+        postingCategoriesSection.style.display = "none";
+
+        return;
+    }
+
+    postingCategoriesSection.style.display = "block";
+
+    options.forEach(option => {
+
+        const label = document.createElement("label");
+
+        label.style.display = "block";
+        label.style.margin = "10px 0";
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.name = "allowed_categories";
+        checkbox.value = option.value;
+        checkbox.style.marginRight = "8px";
+
+        label.appendChild(checkbox);
+
+        label.appendChild(
+            document.createTextNode(option.label)
+        );
+
+        postingCategoriesContainer.appendChild(label);
+
+    });
+
+}
+
+
+businessCategory.addEventListener(
+    "change",
+    updatePostingCategories
+);
+
+
+/* =========================================
+   SHOW / HIDE ACCOUNT SECTIONS
+========================================= */
+
+function toggleAccountFields() {
+
+    const selected = document.querySelector(
+        'input[name="account_type"]:checked'
+    );
+
+    const type = selected ? selected.value : "";
+
+
+    const isIndividual = type === "individual";
+
+    const isBusiness = type === "business";
+
+
+    individualSection.style.display =
+        isIndividual ? "block" : "none";
+
+    businessSection.style.display =
+        isBusiness ? "block" : "none";
+
+
+    /* INDIVIDUAL REQUIREMENTS */
+
+    individualPhone.required = isIndividual;
+    individualLocation.required = isIndividual;
+
+
+    /* BUSINESS REQUIREMENTS */
+
+    businessName.required = isBusiness;
+    businessCategory.required = isBusiness;
+    businessRepresentative.required = isBusiness;
+    businessPhone.required = isBusiness;
+    businessLocation.required = isBusiness;
+    businessTown.required = isBusiness;
+    businessDescription.required = isBusiness;
+    businessYears.required = isBusiness;
+
+
+    /* DISABLE HIDDEN SECTION FIELDS */
+
+    individualPhone.disabled = !isIndividual;
+    individualLocation.disabled = !isIndividual;
+
+    const businessFields = [
+        businessName,
+        businessCategory,
+        businessRepresentative,
+        businessPhone,
+        businessLocation,
+        businessTown,
+        businessDescription,
+        businessYears,
+        businessWebsite,
+        businessSocialMedia
+    ];
+
+    businessFields.forEach(field => {
+        field.disabled = !isBusiness;
+    });
+
+
+    postingCategoriesContainer
+        .querySelectorAll('input[name="allowed_categories"]')
+        .forEach(checkbox => {
+            checkbox.disabled = !isBusiness;
+        });
+
+
+    if (!isBusiness) {
+
+        postingCategoriesContainer.innerHTML = "";
+
+        postingCategoriesSection.style.display = "none";
+
+        businessCategory.value = "";
+
+    }
+
+}
+
+
+accountTypeRadios.forEach(radio => {
+
+    radio.addEventListener(
+        "change",
+        toggleAccountFields
+    );
+
+});
+
+
+/* =========================================
+   FORM VALIDATION
+========================================= */
+
+form.addEventListener("submit", function(e) {
+
+    const selected = document.querySelector(
+        'input[name="account_type"]:checked'
+    );
+
+    if (!selected) {
+
+        e.preventDefault();
+
+        alert("Please choose an account type.");
+
+        return;
+    }
+
+
+    if (selected.value === "individual") {
+
+        if (
+            !individualPhone.value.trim() ||
+            !individualLocation.value.trim()
+        ) {
+
+            e.preventDefault();
+
+            alert("Please complete your phone number and location.");
+
+            return;
+        }
+
+    }
+
+
+    if (selected.value === "business") {
+
+        if (
+            !businessName.value.trim() ||
+            !businessCategory.value ||
+            !businessRepresentative.value.trim() ||
+            !businessPhone.value.trim() ||
+            !businessLocation.value.trim() ||
+            !businessTown.value.trim() ||
+            !businessDescription.value.trim() ||
+            !businessYears.value.trim()
+        ) {
+
+            e.preventDefault();
+
+            alert("Please complete all required business information.");
+
+            return;
+        }
+
+
+        const selectedCategories = postingCategoriesContainer
+            .querySelectorAll(
+                'input[name="allowed_categories"]:checked'
+            );
+
+        if (selectedCategories.length === 0) {
+
+            e.preventDefault();
+
+            alert(
+                "Please select at least one category your business deals in."
+            );
+
+            return;
+        }
+
+    }
+
+});
+
+
+/* INITIAL STATE */
+
+toggleAccountFields();
+
+</script>
 
 </body>
 </html>
