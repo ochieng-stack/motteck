@@ -3,7 +3,7 @@ import os
 import time
 import resend
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from dotenv import load_dotenv
 from email.message import EmailMessage
 from flask import flash
@@ -2394,15 +2394,6 @@ def choose_account_type():
 
     return render_template("choose_account_type.html")
 
-# =========================================================
-# MOTTECK BANNER ADVERTISEMENTS
-# =========================================================
-
-import os
-import requests
-
-from datetime import date
-
 
 # =========================================================
 # ALLOWED BANNER PLACEMENTS
@@ -2420,12 +2411,10 @@ BANNER_PLACEMENTS = {
 
 # =========================================================
 # CREATE BANNER ADVERTISEMENT
+# CLOUDFLARE R2 + SUPABASE
 # =========================================================
 
-@app.route(
-    "/admin/banners/create",
-    methods=["POST"]
-)
+@app.route("/admin/banners/create", methods=["POST"])
 def create_banner():
 
     # ADMIN AUTHENTICATION
@@ -2433,54 +2422,24 @@ def create_banner():
         return redirect(url_for("login"))
 
     try:
-
         # -----------------------------------------
         # GET FORM INFORMATION
         # -----------------------------------------
 
-        business_name = request.form.get(
-            "business_name", ""
-        ).strip()
+        business_name = request.form.get("business_name", "").strip()
+        business_category = request.form.get("business_category", "").strip()
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
 
-        business_category = request.form.get(
-            "business_category", ""
-        ).strip()
+        button_text = request.form.get("button_text", "Learn More").strip()
+        business_phone = request.form.get("business_phone", "").strip()
+        destination_url = request.form.get("destination_url", "").strip()
+        whatsapp_number = request.form.get("whatsapp_number", "").strip()
 
-        title = request.form.get(
-            "title", ""
-        ).strip()
+        start_date = request.form.get("start_date", "").strip()
+        expiry_date = request.form.get("expiry_date", "").strip()
 
-        description = request.form.get(
-            "description", ""
-        ).strip()
-
-        button_text = request.form.get(
-            "button_text", "Learn More"
-        ).strip()
-
-        business_phone = request.form.get(
-            "business_phone", ""
-        ).strip()
-
-        destination_url = request.form.get(
-            "destination_url", ""
-        ).strip()
-
-        whatsapp_number = request.form.get(
-            "whatsapp_number", ""
-        ).strip()
-
-        start_date = request.form.get(
-            "start_date", ""
-        ).strip()
-
-        expiry_date = request.form.get(
-            "expiry_date", ""
-        ).strip()
-
-        status = request.form.get(
-            "status", "draft"
-        ).strip().lower()
+        status = request.form.get("status", "draft").strip().lower()
 
         image_file = request.files.get("image")
 
@@ -2496,30 +2455,29 @@ def create_banner():
             start_date,
             expiry_date
         ]):
-
-            flash(
-                "Please complete all required banner fields.",
-                "error"
-            )
-
+            flash("Please complete all required banner fields.", "error")
             return redirect(url_for("admin_dashboard"))
 
         if not image_file or not image_file.filename:
-
-            flash(
-                "Please upload a banner image.",
-                "error"
-            )
-
+            flash("Please upload a banner image.", "error")
             return redirect(url_for("admin_dashboard"))
 
-        if not image_file.mimetype or not image_file.mimetype.startswith("image/"):
+        # -----------------------------------------
+        # VALIDATE IMAGE
+        # -----------------------------------------
 
-            flash(
-                "Please upload a valid image.",
-                "error"
-            )
+        allowed_extensions = {"jpg", "jpeg", "png", "webp"}
 
+        filename = image_file.filename.lower()
+
+        if "." not in filename:
+            flash("Invalid banner image file.", "error")
+            return redirect(url_for("admin_dashboard"))
+
+        extension = filename.rsplit(".", 1)[1]
+
+        if extension not in allowed_extensions:
+            flash("Upload a JPG, JPEG, PNG or WEBP banner image.", "error")
             return redirect(url_for("admin_dashboard"))
 
         # -----------------------------------------
@@ -2532,7 +2490,6 @@ def create_banner():
             if value.strip()
         ]
 
-        # Normalize possible older form values.
         placements = [
             "accessorie" if value == "accessories" else value
             for value in placements
@@ -2541,12 +2498,7 @@ def create_banner():
         placements = list(dict.fromkeys(placements))
 
         if not placements:
-
-            flash(
-                "Select at least one advertisement placement.",
-                "error"
-            )
-
+            flash("Select at least one advertisement placement.", "error")
             return redirect(url_for("admin_dashboard"))
 
         invalid_placements = [
@@ -2555,39 +2507,23 @@ def create_banner():
         ]
 
         if invalid_placements:
-
-            flash(
-                "One or more selected banner placements are invalid.",
-                "error"
-            )
-
+            flash("One or more selected banner placements are invalid.", "error")
             return redirect(url_for("admin_dashboard"))
 
         # -----------------------------------------
-        # VALIDATE CAMPAIGN DATES
+        # VALIDATE DATES
         # -----------------------------------------
 
         try:
-
             start = date.fromisoformat(start_date)
             expiry = date.fromisoformat(expiry_date)
 
         except ValueError:
-
-            flash(
-                "Please enter valid campaign dates.",
-                "error"
-            )
-
+            flash("Please enter valid campaign dates.", "error")
             return redirect(url_for("admin_dashboard"))
 
         if expiry < start:
-
-            flash(
-                "Expiry date cannot be earlier than start date.",
-                "error"
-            )
-
+            flash("Expiry date cannot be earlier than start date.", "error")
             return redirect(url_for("admin_dashboard"))
 
         # -----------------------------------------
@@ -2595,7 +2531,6 @@ def create_banner():
         # -----------------------------------------
 
         if status not in ["draft", "active"]:
-
             status = "draft"
 
         # -----------------------------------------
@@ -2605,127 +2540,71 @@ def create_banner():
         if destination_url and not destination_url.startswith(
             ("http://", "https://")
         ):
-
-            flash(
-                "Enter a valid advertisement destination URL.",
-                "error"
-            )
-
+            flash("Enter a valid advertisement destination URL.", "error")
             return redirect(url_for("admin_dashboard"))
 
         # -----------------------------------------
-        # CLOUDFLARE IMAGES CONFIGURATION
+        # CHECK R2 CONFIGURATION
         # -----------------------------------------
 
-        cloudflare_account_id = os.getenv(
-            "CLOUDFLARE_ACCOUNT_ID"
-        )
-
-        cloudflare_api_token = os.getenv(
-            "CLOUDFLARE_IMAGES_API_TOKEN"
-        )
-
-        delivery_url = os.getenv(
-            "CLOUDFLARE_IMAGES_DELIVERY_URL"
-        )
+        public_base_url = os.environ.get(
+            "R2_PUBLIC_BASE_URL", ""
+        ).rstrip("/")
 
         if not all([
-            cloudflare_account_id,
-            cloudflare_api_token,
-            delivery_url
+            R2_ACCOUNT_ID,
+            R2_ACCESS_KEY_ID,
+            R2_SECRET_ACCESS_KEY,
+            R2_BUCKET_NAME,
+            R2_ENDPOINT,
+            public_base_url
         ]):
-
-            flash(
-                "Cloudflare Images is not configured.",
-                "error"
-            )
-
+            app.logger.error("Banner upload failed: R2 configuration incomplete.")
+            flash("Banner image storage is not fully configured.", "error")
             return redirect(url_for("admin_dashboard"))
 
         # -----------------------------------------
-        # UPLOAD BANNER IMAGE
+        # UPLOAD IMAGE TO CLOUDFLARE R2
         # -----------------------------------------
 
-        upload_url = (
-            "https://api.cloudflare.com/client/v4/accounts/"
-            f"{cloudflare_account_id}/images/v1"
+        image_file.seek(0)
+
+        image_key = (
+            f"motteck/banners/{uuid.uuid4().hex}.{extension}"
         )
 
-        headers = {
-            "Authorization": f"Bearer {cloudflare_api_token}"
-        }
-
-        upload_response = requests.post(
-            upload_url,
-            headers=headers,
-            files={
-                "file": (
-                    image_file.filename,
-                    image_file.stream,
-                    image_file.mimetype
-                )
-            },
-            timeout=60
+        content_type = (
+            image_file.mimetype or "image/jpeg"
         )
 
-        upload_response.raise_for_status()
-
-        upload_result = upload_response.json()
-
-        if not upload_result.get("success"):
-
-            app.logger.error(
-                "BANNER CLOUDFLARE ERROR: %s",
-                upload_result.get("errors")
-            )
-
-            flash(
-                "Banner image upload failed.",
-                "error"
-            )
-
-            return redirect(url_for("admin_dashboard"))
-
-        image_id = upload_result["result"]["id"]
-
-        image_url = (
-            f"{delivery_url.rstrip('/')}/{image_id}"
+        r2_client.upload_fileobj(
+            image_file,
+            R2_BUCKET_NAME,
+            image_key,
+            ExtraArgs={"ContentType": content_type}
         )
+
+        image_url = f"{public_base_url}/{image_key}"
 
         # -----------------------------------------
-        # SAVE BANNER IN SUPABASE
+        # SAVE BANNER DETAILS TO SUPABASE
         # -----------------------------------------
 
         banner_data = {
-
             "business_name": business_name,
-
             "business_category": business_category,
-
             "title": title,
-
             "description": description,
-
             "image_url": image_url,
-
-            "image_id": image_id,
-
+            "image_id": image_key,
             "placements": placements,
-
             "button_text": button_text,
-
             "business_phone": business_phone or None,
-
             "destination_url": destination_url or None,
-
             "whatsapp_number": whatsapp_number or None,
-
             "start_date": start_date,
-
             "expiry_date": expiry_date,
-
             "status": status
-
         }
 
         response = (
@@ -2736,13 +2615,21 @@ def create_banner():
         )
 
         if not response.data:
-
-            flash(
-                "Banner could not be saved. Please try again.",
-                "error"
+            app.logger.error(
+                "Banner Supabase insert returned no rows."
             )
 
+            flash(
+                "Banner image uploaded, but banner details could not be saved.",
+                "error"
+            )
             return redirect(url_for("admin_dashboard"))
+
+        app.logger.info(
+            "BANNER CREATED: id=%s image=%s",
+            response.data[0].get("id"),
+            image_key
+        )
 
         flash(
             "Banner advertisement created successfully!",
@@ -2751,19 +2638,16 @@ def create_banner():
 
         return redirect(url_for("admin_dashboard"))
 
-    except Exception as e:
-
-        app.logger.exception(
-            "CREATE BANNER ERROR: %s",
-            e
-        )
+    except Exception:
+        app.logger.exception("CREATE BANNER ERROR")
 
         flash(
-            "Unable to create banner advertisement. Please try again.",
+            "Unable to create banner advertisement. Please check the server logs.",
             "error"
         )
 
         return redirect(url_for("admin_dashboard"))
+
 
 
 # =========================================================
