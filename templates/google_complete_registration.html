@@ -4,194 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Complete Registration | MOTTECK</title>
 
     <link rel="stylesheet"
+          href="{{ url_for('static', filename='google_complete_registration.css') }}">
+    <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 25px 15px;
-            background: #f5f6f8;
-            color: #222;
-            font-family: Arial, sans-serif;
-        }
-
-        .registration-container {
-            max-width: 650px;
-            margin: 25px auto;
-            padding: 30px;
-            background: #fff;
-            border: 1px solid #e5e5e5;
-            border-radius: 12px;
-        }
-
-        .logo {
-            text-align: center;
-            color: #2196f3;
-            font-size: 27px;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        h2 {
-            text-align: center;
-            margin: 10px 0;
-        }
-
-        .intro {
-            text-align: center;
-            color: #666;
-            font-size: 14px;
-            line-height: 1.6;
-            margin-bottom: 25px;
-        }
-
-        .google-account {
-            background: #f1f7fd;
-            border: 1px solid #d6e8f8;
-            padding: 13px;
-            border-radius: 7px;
-            margin-bottom: 22px;
-            overflow-wrap: anywhere;
-        }
-
-        .google-account strong {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .form-group {
-            margin-bottom: 17px;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 7px;
-            font-size: 14px;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 15px;
-            font-family: inherit;
-            background: #fff;
-        }
-
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: #2196f3;
-        }
-
-        input[readonly] {
-            background: #f1f1f1;
-            color: #555;
-        }
-
-        textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        .section-title {
-            font-size: 17px;
-            margin: 25px 0 15px;
-            padding-bottom: 9px;
-            border-bottom: 1px solid #e5e5e5;
-        }
-
-        .category-options {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-        }
-
-        .category-option {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 11px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-weight: normal;
-            margin: 0;
-        }
-
-        .category-option input {
-            width: auto;
-            margin: 0;
-        }
-
-        .notice {
-            background: #f5f8fb;
-            border-left: 4px solid #2196f3;
-            padding: 12px;
-            font-size: 13px;
-            line-height: 1.5;
-            margin-top: 15px;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 7px;
-            background: #2196f3;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 15px;
-        }
-
-        .submit-btn:hover {
-            background: #1479c9;
-        }
-
-        .flash-message {
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            background: #fff0f0;
-            color: #a40000;
-            font-size: 14px;
-        }
-
-        .flash-message.success {
-            background: #eef6ff;
-            color: #145a91;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        @media (max-width: 500px) {
-            .registration-container {
-                padding: 20px;
-            }
-
-            .category-options {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
 </head>
 
 <body>
 
 <div class="registration-container">
-
-    <div class="logo">MOTTECK</div>
 
     <h2>Complete Your Registration</h2>
 
@@ -200,10 +25,24 @@
         Complete the details below to create your MOTTECK account.
     </p>
 
+    <!-- GOOGLE ACCOUNT -->
+
     <div class="google-account">
-        <strong><i class="fab fa-google"></i> Google account</strong>
-        {{ session.get("google_pending_email", "") }}
+
+        <div class="google-icon">
+            <i class="fab fa-google"></i>
+        </div>
+
+        <div>
+            <strong>Google account</strong>
+            <span>
+                {{ session.get("google_pending_email", "") }}
+            </span>
+        </div>
+
     </div>
+
+    <!-- FLASH MESSAGES -->
 
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
@@ -213,54 +52,74 @@
         {% endfor %}
     {% endwith %}
 
+    <!-- REGISTRATION FORM -->
+
     <form method="POST"
           action="{{ url_for('google_complete_registration') }}"
           id="googleRegistrationForm">
 
         <div class="form-group">
+
             <label for="full_name">Full Name *</label>
+
             <input
                 type="text"
                 id="full_name"
                 name="full_name"
                 value="{{ session.get('google_pending_name', '') }}"
+                placeholder="Enter your full name"
                 required
             >
+
         </div>
 
         <div class="form-group">
+
             <label for="account_type">Account Type *</label>
+
             <select id="account_type" name="account_type" required>
+
                 <option value="">Select account type</option>
                 <option value="individual">Individual</option>
                 <option value="business">Business</option>
+
             </select>
+
         </div>
 
         <!-- INDIVIDUAL DETAILS -->
 
         <div id="individualSection" class="hidden">
 
-            <h3 class="section-title">Individual Details</h3>
+            <h3 class="section-title">
+                <i class="fas fa-user"></i>
+                Individual Details
+            </h3>
 
             <div class="form-group">
+
                 <label for="individual_phone">Phone Number *</label>
+
                 <input
                     type="tel"
                     id="individual_phone"
                     name="individual_phone"
                     placeholder="Enter your phone number"
                 >
+
             </div>
 
             <div class="form-group">
+
                 <label for="individual_location">Location *</label>
+
                 <input
                     type="text"
                     id="individual_location"
                     name="individual_location"
                     placeholder="Enter your location"
                 >
+
             </div>
 
         </div>
@@ -269,115 +128,168 @@
 
         <div id="businessSection" class="hidden">
 
-            <h3 class="section-title">Business Details</h3>
+            <h3 class="section-title">
+                <i class="fas fa-building"></i>
+                Business Details
+            </h3>
 
             <div class="form-group">
+
                 <label for="business_name">Business Name *</label>
+
                 <input
                     type="text"
                     id="business_name"
                     name="business_name"
+                    placeholder="Enter your business name"
                 >
+
             </div>
 
             <div class="form-group">
+
                 <label for="business_category">Business Category *</label>
+
                 <select id="business_category" name="business_category">
+
                     <option value="">Select business category</option>
                     <option value="car_dealer">Car Dealer</option>
                     <option value="truck_dealer">Truck Dealer</option>
                     <option value="motorcycle_dealer">Motorcycle Dealer</option>
                     <option value="spare_parts">Spare Parts and Accessories</option>
+
                 </select>
+
             </div>
 
             <div class="form-group">
+
                 <label>Posting Categories *</label>
+
                 <div id="posting-categories" class="category-options">
                     <p>Select a business category first.</p>
                 </div>
+
             </div>
 
             <div class="form-group">
-                <label for="business_representative">Business Representative *</label>
+
+                <label for="business_representative">
+                    Business Representative *
+                </label>
+
                 <input
                     type="text"
                     id="business_representative"
                     name="business_representative"
+                    placeholder="Enter representative name"
                 >
+
             </div>
 
             <div class="form-group">
+
                 <label for="business_phone">Business Phone *</label>
+
                 <input
                     type="tel"
                     id="business_phone"
                     name="business_phone"
+                    placeholder="Enter business phone number"
                 >
+
             </div>
 
             <div class="form-group">
+
                 <label for="business_location">Business Location *</label>
+
                 <input
                     type="text"
                     id="business_location"
                     name="business_location"
+                    placeholder="Enter business location"
                 >
+
             </div>
 
             <div class="form-group">
+
                 <label for="business_town">Town *</label>
+
                 <input
                     type="text"
                     id="business_town"
                     name="business_town"
+                    placeholder="Enter your town"
                 >
+
             </div>
 
             <div class="form-group">
-                <label for="business_description">Business Description *</label>
+
+                <label for="business_description">
+                    Business Description *
+                </label>
+
                 <textarea
                     id="business_description"
                     name="business_description"
+                    placeholder="Tell us about your business..."
                 ></textarea>
+
             </div>
 
             <div class="form-group">
+
                 <label for="business_years">Years in Business *</label>
+
                 <input
                     type="text"
                     id="business_years"
                     name="business_years"
+                    placeholder="e.g. 5 years"
                 >
+
             </div>
 
             <div class="form-group">
+
                 <label for="business_website">Business Website</label>
+
                 <input
                     type="url"
                     id="business_website"
                     name="business_website"
                     placeholder="https://example.com"
                 >
+
             </div>
 
             <div class="form-group">
-                <label for="business_social_media">Business Social Media</label>
+
+                <label for="business_social_media">
+                    Business Social Media
+                </label>
+
                 <input
                     type="text"
                     id="business_social_media"
                     name="business_social_media"
                     placeholder="Social media links"
                 >
+
             </div>
 
             <div class="notice">
+                <i class="fas fa-shield-alt"></i>
                 Business accounts may be subject to MOTTECK verification.
             </div>
 
         </div>
 
         <button type="submit" class="submit-btn">
+            <i class="fas fa-check-circle"></i>
             Complete MOTTECK Registration
         </button>
 
@@ -495,6 +407,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     updateAccountSections();
+
 });
 </script>
 
