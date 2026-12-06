@@ -76,15 +76,37 @@ FAILED_ATTEMPTS = {}
 LOCK_TIME = 600
 
 RECAPTCHA_SECRET = os.getenv("RECAPTCHA_SECRET")
-
+RECAPTCHA_SITE_KEY = os.getenv("RECAPTCHA_SITE_KEY")
 
 # ================= RECAPTCHA =================
+
 def verify_recaptcha(token):
-    response = requests.post(
-        "https://www.google.com/recaptcha/api/siteverify",
-        data={"secret": RECAPTCHA_SECRET, "response": token}
-    )
-    return response.json().get("success", False)
+
+    if not token or not RECAPTCHA_SECRET:
+        return False
+
+    try:
+
+        response = requests.post(
+            "https://www.google.com/recaptcha/api/siteverify",
+            data={
+                "secret": RECAPTCHA_SECRET,
+                "response": token
+            },
+            timeout=10
+        )
+
+        response.raise_for_status()
+
+        result = response.json()
+
+        return result.get("success") is True
+
+    except Exception as e:
+
+        print("RECAPTCHA VERIFICATION ERROR:", str(e))
+
+        return False
 
 
 # ================= TIME AGO =================
@@ -8230,7 +8252,9 @@ def admin_enable_motteck_request_payment():
             "error": "Unable to activate request payment."
         }), 500
 
+
 # ================= CONTACT =================
+
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
 
@@ -8244,26 +8268,63 @@ def contact():
 
         # ================= VALIDATION =================
 
-        if not firstname or not email or not inquiry_type or not message:
+        if not all([
+            firstname,
+            lastname,
+            email,
+            inquiry_type,
+            message
+        ]):
             return jsonify({
                 "status": "error",
-                "message": "Please fill all required fields"
-            })
+                "message": "Please fill all required fields."
+            }), 400
+
+        # ================= RECAPTCHA VERIFICATION =================
+
+        recaptcha_token = request.form.get(
+            "g-recaptcha-response", ""
+        ).strip()
+
+        if not recaptcha_token:
+
+            return jsonify({
+                "status": "error",
+                "message": "Please complete the reCAPTCHA verification."
+            }), 400
+
+        if not verify_recaptcha(recaptcha_token):
+
+            return jsonify({
+                "status": "error",
+                "message": "reCAPTCHA verification failed. Please try again."
+            }), 400
+
+        # ================= EMAIL CONTENT SECURITY =================
+
+        from html import escape
+
+        safe_firstname = escape(firstname)
+        safe_lastname = escape(lastname)
+        safe_email = escape(email)
+        safe_inquiry_type = escape(inquiry_type)
+        safe_message = escape(message)
 
         try:
 
             # ================= SEND EMAIL =================
 
             resend.Emails.send({
+
                 "from": "contact@mottecknetwork.com",
 
-                # YOUR MOTTECK CONTACT EMAIL
                 "to": "mottecknetwork@gmail.com",
 
-                "subject": f"MOTTECK Contact - {inquiry_type} - {firstname} {lastname}",
+                "subject": (
+                    f"MOTTECK Contact - {inquiry_type} - "
+                    f"{firstname} {lastname}"
+                ),
 
-                # When you click Reply in your email,
-                # the reply will go directly to the person who contacted you.
                 "reply_to": email,
 
                 "html": f"""
@@ -8287,17 +8348,17 @@ def contact():
 
                             <p>
                                 <strong>Inquiry Type:</strong>
-                                {inquiry_type}
+                                {safe_inquiry_type}
                             </p>
 
                             <p>
                                 <strong>Name:</strong>
-                                {firstname} {lastname}
+                                {safe_firstname} {safe_lastname}
                             </p>
 
                             <p>
                                 <strong>Email:</strong>
-                                {email}
+                                {safe_email}
                             </p>
 
                             <hr>
@@ -8310,7 +8371,7 @@ def contact():
                                 white-space: pre-line;
                                 line-height: 1.6;
                             ">
-                                {message}
+                                {safe_message}
                             </p>
 
                         </div>
@@ -8331,9 +8392,13 @@ def contact():
             return jsonify({
                 "status": "error",
                 "message": "Failed to send message"
-            })
+            }), 500
 
-    return render_template("contact.html")
+    return render_template(
+        "contact.html",
+        RECAPTCHA_SITE_KEY=RECAPTCHA_SITE_KEY
+    )
+
 
 # ================= RUN =================
 if __name__ == "__main__":
