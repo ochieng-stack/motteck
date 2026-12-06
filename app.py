@@ -2111,32 +2111,6 @@ def reset_password():
     return render_template("reset_password.html")
 
 
-# ================= GOOGLE LOGIN =================
-
-@app.route("/auth/google")
-def google_login():
-    try:
-        redirect_url = url_for(
-            "google_callback",
-            _external=True,
-            _scheme="https"
-        )
-
-        oauth_response = supabase.auth.sign_in_with_oauth({
-            "provider": "google",
-            "options": {
-                "redirect_to": redirect_url
-            }
-        })
-
-        if not oauth_response or not oauth_response.url:
-            return "Unable to start Google login.", 500
-
-        return redirect(oauth_response.url)
-
-    except Exception as e:
-        print("GOOGLE LOGIN ERROR:", repr(e))
-        return "Google login failed. Please try again.", 500
         
  # =================  GOOGLE CALLBACK =================
 
