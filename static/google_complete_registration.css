@@ -1,0 +1,299 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 35px 15px;
+    background: #f3f6fa;
+    color: #222;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+ /* ================= CONTAINER ================= */
+
+.registration-container {
+    max-width: 650px;
+    margin: 15px auto;
+    padding: 35px 38px;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+}
+
+/* ================= HEADING ================= */
+
+h2 {
+    text-align: center;
+    font-size: 25px;
+    color: #202a35;
+    margin: 0 0 12px;
+    font-weight: 700;
+}
+
+.intro {
+    text-align: center;
+    color: #707985;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 auto 27px;
+    max-width: 450px;
+}
+
+/* ================= GOOGLE ACCOUNT ================= */
+
+.google-account {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    background: #f1f7fd;
+    border: 1px solid #d8eafa;
+    padding: 16px;
+    border-radius: 9px;
+    margin-bottom: 25px;
+    overflow-wrap: anywhere;
+}
+
+.google-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4285f4;
+    font-size: 20px;
+    border: 1px solid #e4eaf0;
+}
+
+.google-account strong {
+    display: block;
+    font-size: 13px;
+    color: #263746;
+    margin-bottom: 5px;
+}
+
+.google-account span {
+    font-size: 14px;
+    color: #526273;
+}
+
+/* ================= FORM ================= */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #303b48;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d8dee6;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: #222;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #a0a8b2;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #2196f3;
+    box-shadow: 0 0 0 3px rgba(33,150,243,0.12);
+}
+
+input[readonly] {
+    background: #f1f1f1;
+    color: #555;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+select {
+    cursor: pointer;
+}
+
+/* ================= SECTION TITLES ================= */
+
+.section-title {
+    font-size: 17px;
+    color: #202a35;
+    margin: 30px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e8edf3;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.section-title i {
+    color: #2196f3;
+}
+
+/* ================= CATEGORY OPTIONS ================= */
+
+.category-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.category-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+    font-weight: normal;
+    margin: 0;
+    cursor: pointer;
+    transition: 0.2s;
+    background: #fff;
+}
+
+.category-option:hover {
+    border-color: #2196f3;
+    background: #f5faff;
+}
+
+.category-option input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #2196f3;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.category-option:has(input:checked) {
+    border-color: #2196f3;
+    background: #f0f8ff;
+}
+
+.category-option span {
+    font-size: 14px;
+    color: #354252;
+}
+
+/* ================= NOTICE ================= */
+
+.notice {
+    background: #f1f7fd;
+    border-left: 4px solid #2196f3;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 18px;
+    border-radius: 5px;
+    color: #46576a;
+}
+
+/* ================= SUBMIT BUTTON ================= */
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #2196f3;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.2s;
+}
+
+.submit-btn:hover {
+    background: #1479c9;
+    box-shadow: 0 5px 14px rgba(33,150,243,0.2);
+}
+
+.submit-btn:active {
+    transform: scale(0.99);
+}
+
+/* ================= FLASH MESSAGES ================= */
+
+.flash-message {
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 17px;
+    background: #fff0f0;
+    color: #a40000;
+    font-size: 14px;
+    border: 1px solid #ffdada;
+}
+
+.flash-message.success {
+    background: #eef6ff;
+    color: #145a91;
+    border-color: #d4e9ff;
+}
+
+/* ================= HIDDEN ================= */
+
+.hidden {
+    display: none !important;
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .registration-container {
+        margin: 8px auto;
+        padding: 25px 19px;
+        border-radius: 11px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    .intro {
+        font-size: 13px;
+    }
+
+    .category-options {
+        grid-template-columns: 1fr;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    .submit-btn {
+        padding: 15px;
+    }
+}
