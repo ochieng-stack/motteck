@@ -1857,7 +1857,6 @@ def reset_password():
 
     return render_template("reset_password.html")
 
- # ================= GOOGLE =================================
 
 # ================= GOOGLE LOGIN =================
 
@@ -1886,16 +1885,20 @@ def google_login():
         print("GOOGLE LOGIN ERROR:", repr(e))
         return "Google login failed. Please try again.", 500
         
- # ================= GOOGLE CALLBACK =================
+
+# ================= GOOGLE CALLBACK =================
+
 @app.route("/auth/callback")
 def google_callback():
+
     try:
         code = request.args.get("code")
 
         if not code:
             return "Google login failed: no authorization code received.", 400
 
-        # Exchange Google's authorization code with Supabase
+        # EXCHANGE GOOGLE AUTHORIZATION CODE WITH SUPABASE
+
         auth_response = supabase.auth.exchange_code_for_session(code)
 
         supabase_session = auth_response.session
@@ -1913,91 +1916,479 @@ def google_callback():
         if not email:
             return "Google login failed: no email returned.", 400
 
-        # Find the MOTTECK profile belonging to this Google user
+        # GET GOOGLE USER INFORMATION
+
+        metadata = user.user_metadata or {}
+
+        full_name = (
+            metadata.get("full_name")
+            or metadata.get("name")
+            or ""
+        )
+
+        profile_image = (
+            metadata.get("avatar_url")
+            or metadata.get("picture")
+            or ""
+        )
+
+        user_id = str(user.id)
+
+        # CHECK WHETHER THIS USER ALREADY HAS A MOTTECK PROFILE
+
         profile_response = (
             supabase
             .table("profiles")
-            .select("id, full_name, account_type")
-            .eq("id", user.id)
+            .select("id, full_name, account_type, profile_image")
+            .eq("id", user_id)
             .execute()
         )
 
         profile = profile_response.data
 
-        if not profile:
-            supabase.auth.sign_out()
-            return redirect(url_for("login_user"))
+        # =============================================
+        # EXISTING MOTTECK USER
+        # =============================================
 
-        profile = profile[0]
+        if profile:
 
-        # Your normal Flask login session
-        session["user_logged_in"] = True
-        session["user_id"] = str(user.id)
-        session["email"] = email
-        session["full_name"] = profile["full_name"]
-        session["account_type"] = profile["account_type"]
+            profile = profile[0]
 
-        print("GOOGLE LOGIN SUCCESS:", email)
-        print("GOOGLE SESSION BEFORE REDIRECT:", dict(session))
-
-
-        return redirect(url_for("home"))
-
-    except Exception as e:
-        print("GOOGLE CALLBACK ERROR:", repr(e))
-        return f"Google login failed: {str(e)}", 500
-
-# ================= CHOOSE GOOGLE ACCOUNT TYPE =================
-@app.route("/choose-account-type", methods=["GET", "POST"])
-def choose_account_type():
-
-    # Make sure this came from Google login
-    if not session.get("google_user_id"):
-        return redirect(url_for("login_user"))
-
-    if request.method == "POST":
-
-        account_type = request.form.get("account_type")
-
-        if account_type not in ["individual", "business"]:
-            flash("Please choose an account type.", "error")
-            return redirect(url_for("choose_account_type"))
-
-        user_id = session.get("google_user_id")
-        email = session.get("google_email")
-        full_name = session.get("google_full_name")
-
-        try:
-            # Create MOTTECK profile
-            supabase.table("profiles").insert({
-                "id": user_id,
-                "full_name": full_name,
-                "account_type": account_type
-            }).execute()
-
-            # Create normal MOTTECK login session
             session["user_logged_in"] = True
             session["user_id"] = user_id
             session["email"] = email
-            session["full_name"] = full_name
-            session["account_type"] = account_type
+            session["full_name"] = profile.get("full_name") or full_name
+            session["account_type"] = profile.get("account_type")
 
-            # Remove temporary Google information
+            # Clear temporary Google registration details
+
             session.pop("google_user_id", None)
             session.pop("google_email", None)
             session.pop("google_full_name", None)
+            session.pop("google_profile_image", None)
 
-            flash("Welcome to MOTTECK!", "success")
+            print("GOOGLE LOGIN SUCCESS:", email)
+
+            return redirect(url_for("home"))
+
+        # =============================================
+        # NEW GOOGLE USER
+        # =============================================
+
+        # Store Google details temporarily.
+        # Do not create the MOTTECK profile yet.
+
+        session["google_user_id"] = user_id
+        session["google_email"] = email
+        session["google_full_name"] = full_name
+        session["google_profile_image"] = profile_image
+
+        print("NEW GOOGLE REGISTRATION:", email)
+
+        return redirect(url_for("choose_account_type"))
+
+    except Exception as e:
+
+        print("GOOGLE CALLBACK ERROR:", repr(e))
+
+        return "Google registration failed. Please try again.", 500
+
+
+# =========================================================
+# COMPLETE GOOGLE REGISTRATION
+# =========================================================
+
+@app.route("/choose-account-type", methods=["GET", "POST"])
+def choose_account_type():
+
+    # =====================================================
+    # CHECK GOOGLE REGISTRATION SESSION
+    # =====================================================
+
+    if not session.get("google_user_id"):
+        flash("Please continue with Google first.", "error")
+        return redirect(url_for("register"))
+
+    user_id = session.get("google_user_id")
+    email = session.get("google_email")
+    full_name = session.get("google_full_name")
+    profile_image = session.get("google_profile_image")
+
+    if not user_id or not email:
+        flash("Google account information is incomplete.", "error")
+        return redirect(url_for("register"))
+
+    # =====================================================
+    # BUSINESS CATEGORY PERMISSIONS
+    # =====================================================
+
+    category_permissions = {
+        "car_dealer": [
+            "car",
+            "truck"
+        ],
+        "truck_dealer": [
+            "truck"
+        ],
+        "motorcycle_dealer": [
+            "motobike"
+        ],
+        "spare_parts": [
+            "spare_part",
+            "accessorie"
+        ]
+    }
+
+    if request.method == "POST":
+
+        # =================================================
+        # ACCOUNT TYPE
+        # =================================================
+
+        account_type = request.form.get(
+            "account_type", ""
+        ).strip().lower()
+
+        if account_type not in ["individual", "business"]:
+
+            flash("Please choose a valid account type.", "error")
+            return redirect(url_for("choose_account_type"))
+
+        # =================================================
+        # INDIVIDUAL INFORMATION
+        # =================================================
+
+        individual_phone = request.form.get(
+            "individual_phone", ""
+        ).strip()
+
+        individual_location = request.form.get(
+            "individual_location", ""
+        ).strip()
+
+        # =================================================
+        # BUSINESS INFORMATION
+        # =================================================
+
+        business_name = request.form.get(
+            "business_name", ""
+        ).strip()
+
+        business_category = request.form.get(
+            "business_category", ""
+        ).strip()
+
+        business_representative = request.form.get(
+            "business_representative", ""
+        ).strip()
+
+        business_phone = request.form.get(
+            "business_phone", ""
+        ).strip()
+
+        business_location = request.form.get(
+            "business_location", ""
+        ).strip()
+
+        business_town = request.form.get(
+            "business_town", ""
+        ).strip()
+
+        business_description = request.form.get(
+            "business_description", ""
+        ).strip()
+
+        business_years = request.form.get(
+            "business_years", ""
+        ).strip()
+
+        business_website = request.form.get(
+            "business_website", ""
+        ).strip()
+
+        business_social_media = request.form.get(
+            "business_social_media", ""
+        ).strip()
+
+        selected_categories = request.form.getlist(
+            "allowed_categories"
+        )
+
+        allowed_categories = []
+
+        # =================================================
+        # INDIVIDUAL VALIDATION
+        # =================================================
+
+        if account_type == "individual":
+
+            if not individual_phone:
+
+                flash("Please enter your phone number.", "error")
+                return redirect(url_for("choose_account_type"))
+
+            if not individual_location:
+
+                flash("Please enter your location.", "error")
+                return redirect(url_for("choose_account_type"))
+
+        # =================================================
+        # BUSINESS VALIDATION
+        # =================================================
+
+        if account_type == "business":
+
+            if not business_name:
+
+                flash("Please enter your business name.", "error")
+                return redirect(url_for("choose_account_type"))
+
+            if business_category not in category_permissions:
+
+                flash("Please choose a valid business category.", "error")
+                return redirect(url_for("choose_account_type"))
+
+            if not business_representative:
+
+                flash(
+                    "Please enter the business owner or representative.",
+                    "error"
+                )
+                return redirect(url_for("choose_account_type"))
+
+            if not business_phone:
+
+                flash("Please enter your business phone number.", "error")
+                return redirect(url_for("choose_account_type"))
+
+            if not business_location:
+
+                flash("Please enter your physical business location.", "error")
+                return redirect(url_for("choose_account_type"))
+
+            if not business_town:
+
+                flash("Please enter your town or city.", "error")
+                return redirect(url_for("choose_account_type"))
+
+            if not business_description:
+
+                flash("Please describe your business.", "error")
+                return redirect(url_for("choose_account_type"))
+
+            if not business_years:
+
+                flash(
+                    "Please tell us how long the business has operated.",
+                    "error"
+                )
+                return redirect(url_for("choose_account_type"))
+
+            # ---------------------------------------------
+            # VALIDATE POSTING CATEGORIES
+            # ---------------------------------------------
+
+            permitted_categories = category_permissions[
+                business_category
+            ]
+
+            # Remove duplicates while preserving order
+
+            selected_categories = list(
+                dict.fromkeys(selected_categories)
+            )
+
+            # Reject categories not allowed for this business
+
+            if any(
+                category not in permitted_categories
+                for category in selected_categories
+            ):
+
+                flash(
+                    "One or more selected posting categories are not allowed.",
+                    "error"
+                )
+                return redirect(url_for("choose_account_type"))
+
+            if not selected_categories:
+
+                flash(
+                    "Please select at least one category your business deals in.",
+                    "error"
+                )
+                return redirect(url_for("choose_account_type"))
+
+            allowed_categories = selected_categories
+
+        # =================================================
+        # CREATE MOTTECK PROFILE
+        # =================================================
+
+        try:
+
+            # ---------------------------------------------
+            # CHECK PROFILE DOES NOT ALREADY EXIST
+            # ---------------------------------------------
+
+            existing_profile = (
+                supabase
+                .table("profiles")
+                .select("id")
+                .eq("id", user_id)
+                .execute()
+            )
+
+            if existing_profile.data:
+
+                flash(
+                    "Your MOTTECK account already exists. Please log in.",
+                    "error"
+                )
+
+                return redirect(url_for("login_user"))
+
+            # ---------------------------------------------
+            # BASE PROFILE DATA
+            # ---------------------------------------------
+
+            profile_data = {
+                "id": user_id,
+                "full_name": full_name,
+                "account_type": account_type,
+                "allowed_categories": allowed_categories,
+                "is_verified": False
+            }
+
+            # ---------------------------------------------
+            # GOOGLE PROFILE IMAGE
+            # ---------------------------------------------
+
+            if profile_image:
+
+                profile_data["profile_image"] = profile_image
+
+            # ---------------------------------------------
+            # INDIVIDUAL PROFILE DATA
+            # ---------------------------------------------
+
+            if account_type == "individual":
+
+                profile_data.update({
+
+                    "phone": individual_phone,
+
+                    "business_location": individual_location
+
+                })
+
+            # ---------------------------------------------
+            # BUSINESS PROFILE DATA
+            # ---------------------------------------------
+
+            if account_type == "business":
+
+                profile_data.update({
+
+                    "business_name": business_name,
+
+                    "business_category": business_category,
+
+                    "business_representative": business_representative,
+
+                    "business_phone": business_phone,
+
+                    "business_location": business_location,
+
+                    "business_town": business_town,
+
+                    "business_description": business_description,
+
+                    "business_years": business_years,
+
+                    "business_website": business_website or None,
+
+                    "business_social_media": business_social_media or None
+
+                })
+
+            # ---------------------------------------------
+            # SAVE PROFILE TO SUPABASE
+            # ---------------------------------------------
+
+            profile_response = (
+                supabase
+                .table("profiles")
+                .insert(profile_data)
+                .execute()
+            )
+
+            if not profile_response.data:
+
+                flash(
+                    "Your MOTTECK profile could not be created. Please try again.",
+                    "error"
+                )
+
+                return redirect(url_for("choose_account_type"))
+
+            # =================================================
+            # CREATE NORMAL MOTTECK LOGIN SESSION
+            # =================================================
+
+            session["user_logged_in"] = True
+
+            session["user_id"] = user_id
+
+            session["email"] = email
+
+            session["full_name"] = full_name
+
+            session["account_type"] = account_type
+
+            # =================================================
+            # CLEAR TEMPORARY GOOGLE REGISTRATION INFORMATION
+            # =================================================
+
+            session.pop("google_user_id", None)
+
+            session.pop("google_email", None)
+
+            session.pop("google_full_name", None)
+
+            session.pop("google_profile_image", None)
+
+            # =================================================
+            # REGISTRATION SUCCESS
+            # =================================================
+
+            flash(
+                "Welcome to MOTTECK! Your account has been created successfully.",
+                "success"
+            )
+
+            print("GOOGLE REGISTRATION SUCCESS:", email)
+            print("GOOGLE ACCOUNT TYPE:", account_type)
 
             return redirect(url_for("home"))
 
         except Exception as e:
-            print("PROFILE CREATION ERROR:", str(e))
 
-            flash("Unable to create your MOTTECK account.", "error")
+            print("GOOGLE PROFILE CREATION ERROR:", repr(e))
+
+            flash(
+                "We couldn't complete your MOTTECK registration. Please try again.",
+                "error"
+            )
+
             return redirect(url_for("choose_account_type"))
 
+    # =====================================================
+    # DISPLAY ACCOUNT TYPE PAGE
+    # =====================================================
+
     return render_template("choose_account_type.html")
+
 # =========================================================
 # MOTTECK BANNER ADVERTISEMENTS
 # =========================================================
