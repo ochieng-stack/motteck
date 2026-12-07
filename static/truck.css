@@ -2005,3 +2005,57 @@ body{
     object-fit: cover;
     object-position: center;
 }
+
+
+/* =========================================================
+   TRUCK SEARCH AUTOCOMPLETE
+========================================================= */
+
+.truck-search-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.truck-search-wrapper .search-input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.truck-search-suggestions {
+    display: none;
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+    z-index: 9999;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.truck-search-suggestion {
+    display: block;
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-bottom: 1px solid #eeeeee;
+    background: #ffffff;
+    color: #222222;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.truck-search-suggestion:hover {
+    background: #f0f7ff;
+    color: #2196f3;
+}
+
+.truck-search-all {
+    color: #2196f3;
+    font-weight: 600;
+    border-bottom: none;
+}

@@ -2064,3 +2064,48 @@ input:focus-visible {
     object-position: center;
 }
 
+.accessorie-search-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.accessorie-search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+    overflow: hidden;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.accessorie-search-suggestion,
+.accessorie-search-all {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    background: #fff;
+    color: #333;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.accessorie-search-suggestion:hover,
+.accessorie-search-all:hover {
+    background: #f1f7ff;
+    color: #2196f3;
+}
+
+.accessorie-search-all {
+    border-top: 1px solid #eee;
+    color: #2196f3;
+    font-weight: 600;
+}
+
