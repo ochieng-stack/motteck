@@ -17,21 +17,40 @@
     <div class="nav-left">
         <a href="{{ url_for('home') }}" class="logo">MOTTECK</a>
     </div>
-
+    
     <div class="nav-center">
-        <form action="#" method="GET" class="search-form" id="homeSearchForm">
-            <input
-                type="text"
-                id="searchInput"
-                placeholder="Search cars, trucks, bikes, spare parts, accessories..."
-                autocomplete="off"
-                aria-label="Search MOTTECK"
-                required
-            >
-            <button type="submit" aria-label="Search">
-                <i class="fa fa-search"></i>
-            </button>
-        </form>
+        
+        <div class="home-search-wrapper">
+            <form action="#" method="GET"
+                  class="search-form"
+                  id="homeSearchForm">
+                  
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search cars, trucks, bikes, spare parts, accessories..."
+                    autocomplete="off"
+                    aria-label="Search MOTTECK"
+                    aria-autocomplete="list"
+                    aria-controls="homeSearchSuggestions"
+                    required
+                >
+
+                <button type="submit" aria-label="Search">
+                    <i class="fa fa-search"></i>
+                </button>
+
+            </form>
+
+            <!-- SEARCH AUTOCOMPLETE -->
+            <div id="homeSearchSuggestions"
+                 class="home-search-suggestions"
+                 role="listbox"
+                 style="display:none;">
+            </div>
+
+         </div>
+
     </div>
 
     <div class="nav-right">
@@ -1431,6 +1450,7 @@ async function loadHomePosts() {
         String(Date.now())
     );
 }
+
 /* =========================================================
    HOMEPAGE SEARCH
 ========================================================= */

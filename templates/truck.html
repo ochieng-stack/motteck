@@ -412,17 +412,66 @@
 
     <!-- SEARCH -->
 
-    <div class="category-search">
+
+<div class="category-search">
+
+    <div class="truck-search-wrapper">
 
         <input
             type="text"
             id="truckSearch"
             class="search-input"
-            placeholder="Search trucks & buses only..."
+            placeholder="Search trucks & buses by make or model..."
             autocomplete="off"
+            aria-label="Search trucks and buses"
+            aria-autocomplete="list"
+            aria-controls="truckSearchSuggestions"
         >
 
+        <div
+            id="truckSearchSuggestions"
+            class="truck-search-suggestions"
+            role="listbox"
+            style="display:none;"
+        ></div>
+
     </div>
+
+</div>
+
+<!-- =====================================
+     TRUCK SEARCH RESULTS
+===================================== -->
+
+<section
+    id="truck-search-results-section"
+    class="recent-section"
+    style="display:none;"
+>
+
+    <div class="recent-header">
+
+        <div class="recent-title">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <h2 id="truck-search-results-title">
+                Truck Search Results
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="recent-line"></div>
+
+    <div
+        id="truck-search-results"
+        class="post-container"
+    ></div>
+
+</section>
+
 
 <!-- =====================================
      FEATURED TRUCKS
@@ -2259,182 +2308,121 @@ async function copyPostLink(url) {
 
     }
 }
+
+/* =========================================================
+   MOTTECK TRUCK SEARCH CONFIGURATION
+========================================================= */
+
+const TRUCK_SEARCH_CATEGORY = "truck";
+
+let motteckCategoryPosts = [];
+let truckSearchTimer = null;
+
+
 /* =========================================================
    LOAD CATEGORY POSTS
 ========================================================= */
 
 async function loadCategoryPosts() {
 
+    const saved = localStorage.getItem(CACHE_KEY);
+    const savedTime = localStorage.getItem(CACHE_TIME_KEY);
 
-    const saved =
-        localStorage.getItem(
-            CACHE_KEY
-        );
+    // Show cached posts first
+    if (saved && savedTime) {
 
+        const age = Date.now() - parseInt(savedTime);
 
-    const savedTime =
-        localStorage.getItem(
-            CACHE_TIME_KEY
-        );
-
-
-    /*
-       Show cached posts first.
-    */
-
-    if (
-        saved &&
-        savedTime
-    ) {
-
-
-        const age =
-            Date.now() -
-            parseInt(savedTime);
-
-
-        if (
-            age <
-            CACHE_MINUTES *
-            60 *
-            1000
-        ) {
-
+        if (age < CACHE_MINUTES * 60 * 1000) {
 
             try {
 
                 const cachedPosts = JSON.parse(saved);
+
                 motteckCategoryPosts = cachedPosts;
+
                 renderPosts(cachedPosts);
 
             } catch (error) {
 
-                console.error(
-                    "Cache error:",
-                    error
-                );
+                console.error("Truck cache error:", error);
 
             }
-
         }
-
     }
 
-
-
-    /*
-       Get latest posts from database.
-    */
-
+    // Get latest published posts
     try {
 
-
-        const response =
-            await fetch(
-                "/get_posts",
-                {
-                    credentials:
-                        "same-origin"
-                }
-            );
-
+        const response = await fetch("/get_posts", {
+            credentials: "same-origin"
+        });
 
         if (!response.ok) {
-
-            throw new Error(
-                "Failed to load posts"
-            );
-
+            throw new Error("Failed to load posts");
         }
 
+        const data = await response.json();
 
-        const data =
-            await response.json();
+        const posts = Array.isArray(data)
+            ? data
+            : (data.posts || data.data || []);
 
+        // Trucks and buses only
+        const categoryPosts = posts.filter(post => {
 
-        const posts =
-            Array.isArray(data)
-                ? data
-                : (
-                    data.posts ||
-                    data.data ||
-                    []
-                );
+            const postCategory = String(
+                post.category || ""
+            ).toLowerCase().trim();
 
+            return ["truck", "trucks"].includes(postCategory);
 
-        const categoryPosts =
-            posts.filter(
-                post => {
-                    
-                    const postCategory = String(
-                        post.category || ""
-                    ).toLowerCase().trim();
-                    
-                    return ["truck", "trucks"].includes(postCategory);
-
-                }
-            );
-
+        });
 
         motteckCategoryPosts = categoryPosts;
 
         // Load current truck advertisements
         await loadTruckBanners();
-        // Render truck together with their banners
+
+        // Render normal truck feed
         renderPosts(categoryPosts);
 
-
+        // Save category cache
         localStorage.setItem(
             CACHE_KEY,
-            JSON.stringify(
-                categoryPosts
-            )
+            JSON.stringify(categoryPosts)
         );
-
 
         localStorage.setItem(
             CACHE_TIME_KEY,
             Date.now()
         );
 
-
     } catch (error) {
 
+        console.error("Truck category load error:", error);
 
-        console.error(
-            "Category load error:",
-            error
-        );
+        const postContainer = document.getElementById("truckPost");
 
-
-        if (
-            !postContainer.innerHTML.trim()
-        ) {
+        if (postContainer && !postContainer.innerHTML.trim()) {
 
             postContainer.innerHTML = `
-
                 <p style="
                     grid-column:1/-1;
                     text-align:center;
                     padding:40px;
                     color:#777;
                 ">
-
                     Unable to load posts right now.
-
                 </p>
-
             `;
-
         }
-
     }
-
 }
 
 
 /* =========================================================
-   FEATURED AND RECENT truck
+   FEATURED AND SPONSORED TRUCKS
 ========================================================= */
 
 function isFeaturedTruckPost(post) {
@@ -2461,10 +2449,35 @@ function isSponsoredTruckPost(post) {
 
 
 /* =========================================================
-   RENDER POSTS
+   GET TRUCK BANNERS
+   Supports either existing variable spelling.
 ========================================================= */
 
-function renderPosts(posts, isSearch = false) {
+function getTruckBannerList() {
+
+    if (
+        typeof motteckTruckBanners !== "undefined" &&
+        Array.isArray(motteckTruckBanners)
+    ) {
+        return motteckTruckBanners;
+    }
+
+    if (
+        typeof mottecktruckBanners !== "undefined" &&
+        Array.isArray(mottecktruckBanners)
+    ) {
+        return mottecktruckBanners;
+    }
+
+    return [];
+}
+
+
+/* =========================================================
+   RENDER NORMAL TRUCK POSTS
+========================================================= */
+
+function renderPosts(posts) {
 
     const featuredSection =
         document.getElementById("featured-section");
@@ -2475,93 +2488,92 @@ function renderPosts(posts, isSearch = false) {
     const recentSection =
         document.getElementById("recent-section");
 
+    const postContainer =
+        document.getElementById("truckPost");
 
-    if (
-        !Array.isArray(posts) ||
-        posts.length === 0
-    ) {
+    const searchSection =
+        document.getElementById("truck-search-results-section");
 
-        featuredSection.style.display = "none";
+    // Hide search results when restoring normal feed
+    if (searchSection) {
+        searchSection.style.display = "none";
+    }
 
-        postContainer.innerHTML = `
+    if (featuredSection) {
+        featuredSection.style.display = "";
+    }
 
-            <div class="no-posts">
+    if (recentSection) {
+        recentSection.style.display = "";
+    }
 
-                <h3>No posts yet</h3>
+    if (!Array.isArray(posts) || posts.length === 0) {
 
-                <p>
-                    There are no published
-                    posts in the Truck & Bus category yet.
-                </p>
+        if (featuredSection) {
+            featuredSection.style.display = "none";
+        }
 
-            </div>
+        if (featuredContainer) {
+            featuredContainer.innerHTML = "";
+        }
 
-        `;
+        if (postContainer) {
+
+            postContainer.innerHTML = `
+                <div class="no-posts">
+                    <h3>No posts yet</h3>
+                    <p>
+                        There are no published posts
+                        in the Truck & Bus category yet.
+                    </p>
+                </div>
+            `;
+        }
 
         return;
-
     }
 
 
     /* =====================================
-       SEARCH RESULTS
-       No banner advertisements in search
+       FEATURED TRUCKS - MAXIMUM 4
     ===================================== */
 
-    if (isSearch) {
-
-        featuredSection.style.display = "none";
-
-        postContainer.innerHTML = posts
-            .map(post => createPostCard(post))
-            .join("");
-
-        initLikes();
-
-        return;
-
-    }
-
-
-    /* =====================================
-       GET FEATURED TRUCK
-       MAXIMUM 4
-    ===================================== */
-
-    const featuredCars = posts
+    const featuredTruck = posts
         .filter(post => isFeaturedTruckPost(post))
         .slice(0, 4);
-
 
     const featuredIds = new Set(
         featuredTruck.map(post => String(post.id))
     );
 
 
-    /* =====================================
-       DISPLAY FEATURED SECTION
-    ===================================== */
+    if (featuredTruck.length > 0) {
 
-    if (featuredCars.length > 0) {
+        if (featuredSection) {
+            featuredSection.style.display = "";
+        }
 
-        featuredSection.style.display = "";
+        if (featuredContainer) {
 
-        featuredContainer.innerHTML = featuredTruck
-            .map(post => createPostCard(post))
-            .join("");
+            featuredContainer.innerHTML = featuredTruck
+                .map(post => createPostCard(post))
+                .join("");
+        }
 
     } else {
 
-        featuredSection.style.display = "none";
+        if (featuredSection) {
+            featuredSection.style.display = "none";
+        }
 
-        featuredContainer.innerHTML = "";
-
+        if (featuredContainer) {
+            featuredContainer.innerHTML = "";
+        }
     }
 
 
     /* =====================================
-       REMOVE FEATURED TRUCK & BUS
-       FROM RECENT TRUCK & BUS
+       REMOVE FEATURED FROM RECENT
     ===================================== */
 
     const remainingTruck = posts.filter(post => {
@@ -2581,7 +2593,6 @@ function renderPosts(posts, isSearch = false) {
 
     });
 
-
     const sponsoredTruck = remainingTruck.filter(post => {
 
         return isSponsoredTruckPost(post);
@@ -2590,7 +2601,7 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       BUILD RECENT TRUCK & BUS FEED
+       BUILD RECENT TRUCK FEED
     ===================================== */
 
     let recentHTML = "";
@@ -2599,69 +2610,71 @@ function renderPosts(posts, isSearch = false) {
 
     let bannerIndex = 0;
 
+    const truckBanners = getTruckBannerList();
 
-    regularCars.forEach((post, index) => {
+    regularTruck.forEach((post, index) => {
 
-        // Display regular truck
         recentHTML += createPostCard(post);
 
-
-        // After every 3 regular truck
+        // After every 3 regular trucks
         if ((index + 1) % 3 === 0) {
 
-
-            // Preserve your existing sponsored-post position
-            if (sponsoredIndex < sponsoredCars.length) {
+            // Insert sponsored truck
+            if (sponsoredIndex < sponsoredTruck.length) {
 
                 recentHTML += createPostCard(
                     sponsoredTruck[sponsoredIndex]
                 );
 
                 sponsoredIndex++;
-
             }
 
-
-            // Insert one banner after the sponsored post
-            if (bannerIndex < motteckCarBanners.length) {
+            // Insert truck banner
+            if (bannerIndex < truckBanners.length) {
 
                 recentHTML += createBannerCard(
-                    mottecktruckBanners[bannerIndex]
+                    truckBanners[bannerIndex]
                 );
 
                 bannerIndex++;
-
             }
-
         }
-
     });
 
 
+    // Display any remaining sponsored posts
+    while (sponsoredIndex < sponsoredTruck.length) {
+
+        recentHTML += createPostCard(
+            sponsoredTruck[sponsoredIndex]
+        );
+
+        sponsoredIndex++;
+    }
+
+
     /* =====================================
-       DISPLAY RECENT TRUCK
+       DISPLAY RECENT TRUCKS
     ===================================== */
 
-    if (!recentHTML.trim()) {
+    if (postContainer) {
 
-        postContainer.innerHTML = `
+        if (!recentHTML.trim()) {
 
-            <div class="no-posts">
+            postContainer.innerHTML = `
+                <div class="no-posts">
+                    <h3>No recent trucks yet</h3>
+                    <p>
+                        Check back later for more truck listings.
+                    </p>
+                </div>
+            `;
 
-                <h3>No recent truck yet</h3>
+        } else {
 
-                <p>
-                    Check back later for more truck listings.
-                </p>
+            postContainer.innerHTML = recentHTML;
 
-            </div>
-
-        `;
-
-    } else {
-
-        postContainer.innerHTML = recentHTML;
-
+        }
     }
 
 
@@ -2675,133 +2688,382 @@ function renderPosts(posts, isSearch = false) {
 
 
 /* =========================================================
-   SEARCH
+   RENDER TRUCK SEARCH RESULTS
 ========================================================= */
 
-let motteckCategoryPosts = [];
+function renderTruckSearchResults(posts, query) {
 
+    const searchSection =
+        document.getElementById("truck-search-results-section");
 
-function searchCategoryPosts(query) {
+    const searchContainer =
+        document.getElementById("truck-search-results");
 
-    const q = String(query || "")
-        .trim()
-        .toLowerCase();
+    const searchTitle =
+        document.getElementById("truck-search-results-title");
 
+    const featuredSection =
+        document.getElementById("featured-section");
 
-    /* =====================================
-       RESTORE NORMAL DISPLAY
-    ===================================== */
+    const recentSection =
+        document.getElementById("recent-section");
 
-    if (!q) {
-
-        renderPosts(motteckCategoryPosts);
-
+    if (!searchSection || !searchContainer) {
+        console.error("Truck search results HTML is missing.");
         return;
-
     }
 
+    // Hide normal feed while searching
+    if (featuredSection) {
+        featuredSection.style.display = "none";
+    }
 
-    /* =====================================
-       SEARCH truck & BUS
-    ===================================== */
+    if (recentSection) {
+        recentSection.style.display = "none";
+    }
 
-    const results = motteckCategoryPosts.filter(post => {
+    searchSection.style.display = "";
 
-        const searchableText = [
+    if (searchTitle) {
+        searchTitle.textContent = `Truck Search Results for "${query}"`;
+    }
 
-            post.title,
-            post.description,
-            post.category,
-            post.post_type,
-            post.type,
-            post.listing_type,
-            post.content_type,
-            post.make,
-            post.model,
-            post.year,
-            post.location,
-            post.town,
-            post.business_name,
-            post.full_name,
-            post.author_name
+    if (!posts.length) {
 
-        ]
-        .filter(value =>
-            value !== null &&
-            value !== undefined
-        )
-        .map(value =>
-            String(value).toLowerCase()
-        )
-        .join(" ");
-
-
-        return searchableText.includes(q);
-
-    });
-
-
-    /* =====================================
-       NO SEARCH RESULTS
-    ===================================== */
-
-    if (!results.length) {
-
-        document
-            .getElementById("featured-section")
-            .style.display = "none";
-
-
-        postContainer.innerHTML = `
-
+        searchContainer.innerHTML = `
             <div class="no-posts">
-
                 <h3>No results found</h3>
-
                 <p>
-                    We couldn't find a truck & bus matching
+                    We couldn't find a truck or bus matching
                     "${escapeHTML(query)}".
                 </p>
-
             </div>
-
         `;
 
         return;
-
     }
 
+    searchContainer.innerHTML = posts
+        .map(post => createPostCard(post))
+        .join("");
 
-    /* =====================================
-       DISPLAY SEARCH RESULTS
-    ===================================== */
-
-    renderPosts(results, true);
+    initLikes();
 
 }
 
 
-document
-    .getElementById("truckSearch")
-    ?.addEventListener("input", function() {
+/* =========================================================
+   SEARCH TRUCKS USING SHARED FLASK ENDPOINT
+========================================================= */
 
-        searchCategoryPosts(this.value);
+async function performTruckSearch(query) {
+
+    const searchText = String(query || "").trim();
+
+    if (!searchText) {
+        return;
+    }
+
+    const searchContainer =
+        document.getElementById("truck-search-results");
+
+    if (searchContainer) {
+        searchContainer.innerHTML = `
+            <p style="text-align:center;padding:30px;color:#777;">
+                Searching trucks and buses...
+            </p>
+        `;
+    }
+
+    try {
+
+        const params = new URLSearchParams({
+            q: searchText,
+            category: TRUCK_SEARCH_CATEGORY,
+            limit: "60"
+        });
+
+        const response = await fetch(
+            `/motteck-search?${params.toString()}`,
+            {
+                credentials: "same-origin"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Truck search request failed");
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.error || "Unable to search trucks");
+        }
+
+        // Main Flask endpoint returns results
+        const results = Array.isArray(data.results)
+            ? data.results
+            : [];
+
+        renderTruckSearchResults(results, searchText);
+
+    } catch (error) {
+
+        console.error("Truck search error:", error);
+
+        const searchSection =
+            document.getElementById("truck-search-results-section");
+
+        const searchContainer =
+            document.getElementById("truck-search-results");
+
+        const featuredSection =
+            document.getElementById("featured-section");
+
+        const recentSection =
+            document.getElementById("recent-section");
+
+        if (featuredSection) {
+            featuredSection.style.display = "none";
+        }
+
+        if (recentSection) {
+            recentSection.style.display = "none";
+        }
+
+        if (searchSection) {
+            searchSection.style.display = "";
+        }
+
+        if (searchContainer) {
+
+            searchContainer.innerHTML = `
+                <div class="no-posts">
+                    <h3>Search unavailable</h3>
+                    <p>Please try again in a moment.</p>
+                </div>
+            `;
+        }
+    }
+}
+
+
+/* =========================================================
+   TRUCK SEARCH AUTOCOMPLETE
+========================================================= */
+
+async function loadTruckSearchSuggestions(query) {
+
+    const suggestionBox =
+        document.getElementById("truckSearchSuggestions");
+
+    if (!suggestionBox) {
+        return;
+    }
+
+    const searchText = String(query || "").trim();
+
+    if (searchText.length < 2) {
+
+        suggestionBox.style.display = "none";
+        suggestionBox.innerHTML = "";
+
+        return;
+    }
+
+    try {
+
+        const params = new URLSearchParams({
+            q: searchText,
+            category: TRUCK_SEARCH_CATEGORY
+        });
+
+        const response = await fetch(
+            `/motteck-search-suggestions?${params.toString()}`,
+            {
+                credentials: "same-origin"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load suggestions");
+        }
+
+        const data = await response.json();
+
+        const suggestions = Array.isArray(data.suggestions)
+            ? data.suggestions
+            : [];
+
+        suggestionBox.innerHTML = "";
+
+        if (!suggestions.length) {
+
+            suggestionBox.style.display = "none";
+
+            return;
+        }
+
+        suggestions.forEach(suggestion => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "truck-search-suggestion";
+            button.setAttribute("role", "option");
+
+            button.textContent =
+                suggestion.label + " · Trucks";
+
+            button.dataset.searchValue = suggestion.label;
+
+            suggestionBox.appendChild(button);
+
+        });
+
+        // Add option to search the exact entered phrase
+        const allResultsButton = document.createElement("button");
+
+        allResultsButton.type = "button";
+        allResultsButton.className =
+            "truck-search-suggestion truck-search-all";
+
+        allResultsButton.setAttribute("role", "option");
+
+        allResultsButton.textContent =
+            `Search all truck results for "${searchText}"`;
+
+        allResultsButton.dataset.searchValue = searchText;
+
+        suggestionBox.appendChild(allResultsButton);
+
+        suggestionBox.style.display = "block";
+
+    } catch (error) {
+
+        console.error("Truck suggestions error:", error);
+
+        suggestionBox.style.display = "none";
+    }
+}
+
+
+/* =========================================================
+   INITIALIZE TRUCK SEARCH
+========================================================= */
+
+function initTruckSearch() {
+
+    const searchInput =
+        document.getElementById("truckSearch");
+
+    const suggestionBox =
+        document.getElementById("truckSearchSuggestions");
+
+    if (!searchInput || !suggestionBox) {
+        console.error("Truck search HTML elements are missing.");
+        return;
+    }
+
+    // Suggestions while typing
+    searchInput.addEventListener("input", function() {
+
+        const query = this.value.trim();
+
+        clearTimeout(truckSearchTimer);
+
+        if (!query) {
+
+            suggestionBox.style.display = "none";
+            suggestionBox.innerHTML = "";
+
+            renderPosts(motteckCategoryPosts);
+
+            return;
+        }
+
+        truckSearchTimer = setTimeout(() => {
+
+            loadTruckSearchSuggestions(query);
+
+        }, 300);
 
     });
 
 
+    // Search when Enter is pressed
+    searchInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            const query = this.value.trim();
+
+            suggestionBox.style.display = "none";
+
+            performTruckSearch(query);
+        }
+
+        if (event.key === "Escape") {
+
+            suggestionBox.style.display = "none";
+
+        }
+    });
+
+
+    // Select a suggestion
+    suggestionBox.addEventListener("click", function(event) {
+
+        const button = event.target.closest(
+            ".truck-search-suggestion"
+        );
+
+        if (!button) {
+            return;
+        }
+
+        const selectedValue =
+            button.dataset.searchValue || "";
+
+        searchInput.value = selectedValue;
+
+        suggestionBox.style.display = "none";
+
+        performTruckSearch(selectedValue);
+
+    });
+
+
+    // Close suggestions when clicking outside
+    document.addEventListener("click", function(event) {
+
+        if (
+            !searchInput.contains(event.target) &&
+            !suggestionBox.contains(event.target)
+        ) {
+
+            suggestionBox.style.display = "none";
+
+        }
+    });
+
+}
+
+
 /* =========================================================
-   START
+   START TRUCK PAGE
 ========================================================= */
 
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
+document.addEventListener("DOMContentLoaded", function() {
 
-        loadCategoryPosts();
+    initTruckSearch();
 
-    }
-);
+    loadCategoryPosts();
+
+});
+
 
 
 </script>

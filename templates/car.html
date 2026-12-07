@@ -412,17 +412,59 @@
 
     <!-- SEARCH -->
 
-    <div class="category-search">
+
+<div class="category-search">
+
+    <div class="car-search-wrapper">
 
         <input
             type="text"
             id="carSearch"
             class="search-input"
-            placeholder="Search cars only..."
+            placeholder="Search cars by make, model or variant..."
             autocomplete="off"
+            aria-label="Search cars"
+            aria-autocomplete="list"
+            aria-controls="carSearchSuggestions"
         >
 
+        <div
+            id="carSearchSuggestions"
+            class="car-search-suggestions"
+            role="listbox"
+            style="display:none;"
+        ></div>
+
     </div>
+
+</div>
+
+<!-- =====================================
+     CAR SEARCH RESULTS
+===================================== -->
+
+<section
+    id="car-search-results-section"
+    class="recent-section"
+    style="display:none;"
+>
+
+    <div class="recent-header">
+        <div class="recent-title">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <h2 id="car-search-results-title">Car Search Results</h2>
+        </div>
+    </div>
+
+    <div class="recent-line"></div>
+
+    <div
+        id="car-search-results"
+        class="post-container"
+    ></div>
+
+</section>
+
 
 <!-- =====================================
      FEATURED CARS
@@ -2258,6 +2300,7 @@ async function copyPostLink(url) {
 
     }
 }
+
 /* =========================================================
    LOAD CATEGORY POSTS
 ========================================================= */
