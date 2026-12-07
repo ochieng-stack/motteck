@@ -4148,8 +4148,8 @@ def enrich_posts_with_profiles(posts, viewer_id=None):
         )
 
     return posts  
-  
-# =========================================================
+
+# ==  =======================================================
 # GET POSTS
 # =========================================================
 
@@ -4659,6 +4659,587 @@ def get_home_posts():
         }), 500
 
 
+# =========================================================
+# MOTTECK - UNIVERSAL HOMEPAGE SEARCH
+# =========================================================
+
+@app.route("/search_posts", methods=["GET"])
+def search_posts():
+
+    try:
+        search_text = request.args.get("q", "").strip()
+
+        if not search_text:
+            return jsonify({
+                "success": True,
+                "posts": [],
+                "total": 0
+            })
+
+        # =========================================
+        # DETECT CATEGORY FROM SEARCH PHRASE
+        # =========================================
+
+        category_filter = None
+
+        category_patterns = [
+            (r"\b(spare[\s_-]*parts?)\b", "spare_part"),
+            (r"\b(accessories|accessory)\b", "accessorie"),
+            (r"\b(cars?|sedans?)\b", "car"),
+            (r"\b(trucks?)\b", "truck"),
+            (r"\b(motorbikes?|motorcycles?|bikes?)\b", "motobike")
+        ]
+
+        for pattern, category in category_patterns:
+
+            match = re.search(
+                pattern,
+                search_text,
+                flags=re.IGNORECASE
+            )
+
+            if match:
+                category_filter = category
+
+                search_text = (
+                    search_text[:match.start()] +
+                    " " +
+                    search_text[match.end():]
+                ).strip()
+
+                break
+
+        # =========================================
+        # CLEAN SEARCH TERMS
+        # =========================================
+
+        search_terms = list(dict.fromkeys(
+            re.findall(r"[a-zA-Z0-9]+", search_text.lower())
+        ))
+
+        if not search_terms and not category_filter:
+            return jsonify({
+                "success": True,
+                "posts": [],
+                "total": 0
+            })
+
+        # =========================================
+        # SEARCHABLE DATABASE COLUMNS
+        # =========================================
+
+        searchable_fields = [
+            "title",
+            "description",
+            "category",
+            "post_type",
+            "location",
+            "brand",
+            "product_name",
+            "accessory_type",
+            "accessory_brand",
+            "compatible_vehicle",
+            "part_name",
+            "part_type",
+            "part_make",
+            "compatible_model",
+            "part_year",
+            "part_number",
+            "part_condition",
+            "accessory_condition",
+            "compatibility",
+            "vehicle_type",
+            "vehicle_year",
+            "condition"
+        ]
+
+        # =========================================
+        # BUILD DATABASE SEARCH
+        # =========================================
+
+        query = (
+            supabase
+            .table("posts")
+            .select("*")
+        )
+
+        # Restrict results only when a category was specified.
+        if category_filter:
+            query = query.eq("category", category_filter)
+
+        # Every search word must match at least one field.
+        # Different words can match different fields.
+        for term in search_terms:
+
+            conditions = ",".join(
+                f"{field}.ilike.%{term}%"
+                for field in searchable_fields
+            )
+
+            query = query.or_(conditions)
+
+        # Return newest matching published listings first.
+        response = (
+            query
+            .order("created_at", desc=True)
+            .limit(60)
+            .execute()
+        )
+
+        posts = response.data or []
+
+        return jsonify({
+            "success": True,
+            "posts": posts,
+            "total": len(posts),
+            "category": category_filter
+        })
+
+    except Exception as e:
+
+        print("MOTTECK SEARCH ERROR:", repr(e))
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to search MOTTECK listings.",
+            "posts": [],
+            "total": 0
+        }), 500
+
+
+# =========================================================
+# MOTTECK UNIVERSAL SEARCH SYSTEM
+# Homepage + Cars + Trucks + Motorbikes + Spare Parts
+# + Accessories
+# =========================================================
+
+import re
+from flask import request, jsonify
+
+
+# ---------------------------------------------------------
+# CATEGORY ALIASES
+# ---------------------------------------------------------
+
+SEARCH_CATEGORY_ALIASES = {
+    "car": ["car", "cars"],
+    "truck": ["truck", "trucks"],
+    "motobike": ["motobike", "motorbike", "motorbikes",
+                 "motorcycle", "motorcycles", "bike", "bikes"],
+    "spare_part": ["spare_part", "spare_parts",
+                   "spare part", "spare parts"],
+    "accessorie": ["accessorie", "accessories",
+                   "accessory", "accessorie"]
+}
+
+
+def normalize_search_text(value):
+    """Normalize values for consistent matching."""
+    if value is None:
+        return ""
+
+    value = str(value).lower().strip()
+    value = re.sub(r"[_-]+", " ", value)
+    value = re.sub(r"\s+", " ", value)
+
+    return value
+
+
+def normalize_search_category(category):
+    category = normalize_search_text(category)
+
+    for canonical, aliases in SEARCH_CATEGORY_ALIASES.items():
+        if category in [
+            normalize_search_text(alias) for alias in aliases
+        ]:
+            return canonical
+
+    return None
+
+
+# ---------------------------------------------------------
+# FETCH ALL PUBLISHED POSTS
+# Uses pagination to avoid Supabase's default row limit.
+# ---------------------------------------------------------
+
+def get_all_published_search_posts():
+
+    all_posts = []
+    page_size = 500
+    start = 0
+
+    while True:
+
+        response = (
+            supabase.table("posts")
+            .select("*")
+            .range(start, start + page_size - 1)
+            .execute()
+        )
+
+        batch = response.data or []
+
+        if not batch:
+            break
+
+        all_posts.extend(batch)
+
+        if len(batch) < page_size:
+            break
+
+        start += page_size
+
+    return all_posts
+
+
+# ---------------------------------------------------------
+# BUILD SEARCHABLE TEXT FROM A POST
+# ---------------------------------------------------------
+
+def get_post_search_text(post):
+
+    fields = [
+        "title",
+        "description",
+        "category",
+        "post_type",
+        "vehicle_type",
+        "vehicle_year",
+        "brand",
+        "price",
+        "location",
+        "condition",
+        "fuel",
+        "transmission",
+        "mileage",
+
+        # Accessories
+        "product_name",
+        "accessory_type",
+        "accessory_brand",
+        "compatible_vehicle",
+        "accessory_condition",
+
+        # Spare parts
+        "part_name",
+        "part_type",
+        "part_make",
+        "compatible_model",
+        "part_year",
+        "part_number",
+        "part_condition",
+
+        # Other product details
+        "compatibility"
+    ]
+
+    values = []
+
+    for field in fields:
+        value = post.get(field)
+
+        if value is not None:
+            values.append(str(value))
+
+    return normalize_search_text(" ".join(values))
+
+
+# ---------------------------------------------------------
+# GET CATEGORY POSTS
+# ---------------------------------------------------------
+
+def filter_search_posts_by_category(posts, category=None):
+
+    if not category or category == "all":
+        return posts
+
+    canonical = normalize_search_category(category)
+
+    if not canonical:
+        return []
+
+    allowed = [
+        normalize_search_text(value)
+        for value in SEARCH_CATEGORY_ALIASES[canonical]
+    ]
+
+    return [
+        post for post in posts
+        if normalize_search_text(post.get("category")) in allowed
+    ]
+
+
+# ---------------------------------------------------------
+# MATCH SEARCH QUERY
+# ---------------------------------------------------------
+
+def search_post_matches(post, query):
+
+    query = normalize_search_text(query)
+
+    if not query:
+        return False
+
+    searchable_text = get_post_search_text(post)
+
+    terms = query.split()
+
+    return all(term in searchable_text for term in terms)
+
+
+# ---------------------------------------------------------
+# GET DISTINCT SUGGESTIONS FROM REAL POSTS
+# ---------------------------------------------------------
+
+def get_search_suggestions(posts, query, category=None):
+
+    query = normalize_search_text(query)
+
+    if not query:
+        return []
+
+    suggestions = []
+    seen = set()
+
+    for post in posts:
+
+        post_category = normalize_search_category(
+            post.get("category")
+        )
+
+        if not post_category:
+            continue
+
+        # Category-specific labels
+        if category and category != "all":
+
+            canonical = normalize_search_category(category)
+
+            if post_category != canonical:
+                continue
+
+        # Build possible suggestion labels from real records
+        candidates = []
+
+        brand = post.get("brand")
+        vehicle_type = post.get("vehicle_type")
+        title = post.get("title")
+
+        product_name = post.get("product_name")
+        part_name = post.get("part_name")
+        part_number = post.get("part_number")
+
+        compatible_model = post.get("compatible_model")
+        compatible_vehicle = post.get("compatible_vehicle")
+
+        if post_category in ("car", "truck", "motobike"):
+
+            if brand and vehicle_type:
+                candidates.append(
+                    f"{brand} {vehicle_type}"
+                )
+
+            if title:
+                candidates.append(title)
+
+        elif post_category == "spare_part":
+
+            if part_name:
+                candidates.append(part_name)
+
+            if part_number:
+                candidates.append(part_number)
+
+            if compatible_model:
+                candidates.append(compatible_model)
+
+            if post.get("part_make") and compatible_model:
+                candidates.append(
+                    f"{post.get('part_make')} {compatible_model}"
+                )
+
+        elif post_category == "accessorie":
+
+            if product_name:
+                candidates.append(product_name)
+
+            if compatible_vehicle:
+                candidates.append(compatible_vehicle)
+
+            if post.get("accessory_brand"):
+                candidates.append(
+                    post.get("accessory_brand")
+                )
+
+        for candidate in candidates:
+
+            candidate = str(candidate).strip()
+
+            if not candidate:
+                continue
+
+            normalized = normalize_search_text(candidate)
+
+            if query not in normalized:
+                continue
+
+            if normalized in seen:
+                continue
+
+            seen.add(normalized)
+
+            suggestions.append({
+                "label": candidate,
+                "category": post_category,
+                "category_label": {
+                    "car": "Cars",
+                    "truck": "Trucks",
+                    "motobike": "Motorbikes",
+                    "spare_part": "Spare Parts",
+                    "accessorie": "Accessories"
+                }.get(post_category, "Other")
+            })
+
+    return suggestions[:15]
+
+
+# ---------------------------------------------------------
+# UNIVERSAL SEARCH API
+# ---------------------------------------------------------
+
+@app.route("/motteck-search", methods=["GET"])
+def motteck_search():
+
+    try:
+
+        query = request.args.get("q", "").strip()
+
+        category = request.args.get("category", "all").strip()
+
+        limit = request.args.get("limit", 60, type=int)
+
+        limit = max(1, min(limit, 100))
+
+        if not query:
+
+            return jsonify({
+                "success": True,
+                "query": "",
+                "suggestions": [],
+                "results": [],
+                "total": 0
+            })
+
+        # Load all published listings
+        all_posts = get_all_published_search_posts()
+
+        # Restrict category when requested
+        category_posts = filter_search_posts_by_category(
+            all_posts,
+            category
+        )
+
+        # Generate suggestions from actual published records
+        suggestions = get_search_suggestions(
+            category_posts,
+            query,
+            category
+        )
+
+        # Match actual posts
+        matched_posts = [
+            post for post in category_posts
+            if search_post_matches(post, query)
+        ]
+
+        # Newest matching posts first
+        matched_posts.sort(
+            key=lambda post: post.get("created_at") or "",
+            reverse=True
+        )
+
+        total = len(matched_posts)
+
+        matched_posts = matched_posts[:limit]
+
+        # Enrich results with existing profile information
+        viewer_id = None
+
+        if session.get("user_logged_in") and session.get("user_id"):
+            viewer_id = str(session["user_id"])
+
+        matched_posts = enrich_posts_with_profiles(
+            matched_posts,
+            viewer_id
+        )
+
+        return jsonify({
+            "success": True,
+            "query": query,
+            "category": category,
+            "suggestions": suggestions,
+            "results": matched_posts,
+            "total": total
+        })
+
+    except Exception as e:
+
+        print("MOTTECK UNIVERSAL SEARCH ERROR:", repr(e))
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to search listings.",
+            "suggestions": [],
+            "results": [],
+            "total": 0
+        }), 500
+
+
+# ---------------------------------------------------------
+# SEARCH SUGGESTIONS API
+# ---------------------------------------------------------
+
+@app.route("/motteck-search-suggestions", methods=["GET"])
+def motteck_search_suggestions():
+
+    try:
+
+        query = request.args.get("q", "").strip()
+
+        category = request.args.get("category", "all").strip()
+
+        if not query:
+            return jsonify({
+                "success": True,
+                "suggestions": []
+            })
+
+        posts = get_all_published_search_posts()
+
+        category_posts = filter_search_posts_by_category(
+            posts,
+            category
+        )
+
+        suggestions = get_search_suggestions(
+            category_posts,
+            query,
+            category
+        )
+
+        return jsonify({
+            "success": True,
+            "suggestions": suggestions
+        })
+
+    except Exception as e:
+
+        print("MOTTECK SEARCH SUGGESTIONS ERROR:", repr(e))
+
+        return jsonify({
+            "success": False,
+            "suggestions": []
+        }), 500
 
 # ================= ADD POST =================
 @app.route('/add_post', methods=['POST'])
