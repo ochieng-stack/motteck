@@ -161,11 +161,22 @@
     </ul>
 </section>
 
+
 <!-- SEARCH RESULTS -->
+
 <section class="pagethree" id="search-results-section" style="display:none;">
-    <h2 class="brows" id="search-results-title">Search Results</h2>
-    <div id="search-results" class="post-container"></div>
+
+    <h2 class="brows" id="search-results-title">
+        Search Results
+    </h2>
+
+    <div
+        id="search-results"
+        class="post-container"
+    ></div>
+
 </section>
+
 
 <!-- FEATURED CAROUSEL -->
 <section class="pagethree" id="featured-section">
@@ -1281,9 +1292,13 @@ function insertHomepageBanners(posts, banners) {
 /* =========================================================
    RENDER HOMEPAGE DATA
 ========================================================= */
+
 let motteckSearchPosts = [];
+let motteckHomepageData = null;
 
 function renderHomepagePosts(data) {
+
+    motteckHomepageData = data;
 
     const featured = document.getElementById("featured-posts");
     const recent = document.getElementById("recent-posts");
@@ -1294,13 +1309,11 @@ function renderHomepagePosts(data) {
     const recentPosts = data.recent || [];
     const homepageBanners = data.homepage_banners || [];
 
-    // FEATURED POSTS
     featured.innerHTML = featuredPosts
         .slice(0, 8)
         .map(post => createPostCard(post))
         .join("");
 
-    // RECENT POSTS + BANNER ADVERTISEMENTS
     recent.innerHTML = insertHomepageBanners(
         recentPosts,
         homepageBanners
@@ -1503,31 +1516,78 @@ function searchPostMatches(post, query) {
 }
 
 function performHomepageSearch(query) {
+    const exploreSection = document.getElementById("categories");
     const section = document.getElementById("search-results-section");
     const results = document.getElementById("search-results");
     const title = document.getElementById("search-results-title");
+
+    const featuredSection = document.getElementById("featured-section");
+    const recentSection = document.getElementById("recent-section");
 
     if (!section || !results || !title) return;
 
     const cleanQuery = String(query || "").trim();
 
+    // =====================================
+    // CLEAR SEARCH - RESTORE HOMEPAGE
+    // =====================================
+
     if (!cleanQuery) {
+
         section.style.display = "none";
         results.innerHTML = "";
+
+        if (featuredSection) {
+            featuredSection.style.display = "";
+        }
+
+        if (recentSection) {
+            recentSection.style.display = "";
+        }
+
+        if (motteckHomepageData) {
+            renderHomepagePosts(motteckHomepageData);
+        }
+        
+        if (exploreSection) exploreSection.style.display = "";
+
+        if (featuredSection) featuredSection.style.display = "";
+
+        if (recentSection) recentSection.style.display = "";
+
         return;
     }
+
+    // =====================================
+    // SEARCH MODE - HIDE NORMAL FEED
+    // =====================================
+
+    if (exploreSection) exploreSection.style.display = "none";
+
+    if (featuredSection) featuredSection.style.display = "none";
+
+    if (recentSection) recentSection.style.display = "none";
+
+    if (featuredSection) {
+        featuredSection.style.display = "none";
+    }
+
+    if (recentSection) {
+        recentSection.style.display = "none";
+    }
+
+    section.style.display = "block";
 
     const matchedPosts = motteckSearchPosts.filter(post =>
         searchPostMatches(post, cleanQuery)
     );
-
-    section.style.display = "block";
 
     title.textContent = matchedPosts.length
         ? `Results for "${cleanQuery}"`
         : `No results for "${cleanQuery}"`;
 
     if (!matchedPosts.length) {
+
         results.innerHTML = `
             <div class="home-search-empty">
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -1538,6 +1598,7 @@ function performHomepageSearch(query) {
                 </small>
             </div>
         `;
+
         return;
     }
 
@@ -1547,10 +1608,6 @@ function performHomepageSearch(query) {
 
     initPostFeatures();
 
-    section.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
 }
 
 function initHomepageSearch() {
