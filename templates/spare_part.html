@@ -979,7 +979,7 @@ function getCategoryLabel(value) {
 
     if (
         categoryValue === "accessorie" ||
-        categoryValue === "accessorie"
+        categoryValue === "accessories"
     ) {
         return "Accessorie";
     }
@@ -1172,6 +1172,7 @@ function createAuthorHeader(post) {
 
     `;
 }
+
 /* =========================================================
    TOGGLE FOR FOLLOW
 ========================================================= */
@@ -1313,7 +1314,7 @@ async function loadSpare_partBanners() {
 
         const data = await response.json();
 
-        motteckCarBanners =
+        motteckSpare_partBanners =
             Array.isArray(data.banners)
                 ? data.banners
                 : [];
@@ -2207,7 +2208,7 @@ async function copyPostLink(url) {
 const SPARE_PART_SEARCH_CATEGORY = "spare_part";
 
 let motteckCategoryPosts = [];
-let sparePartSearchTimer = null;
+let spare_PartSearchTimer = null;
 
 
 /* =========================================================
@@ -2362,7 +2363,7 @@ function isSponsoredSpare_partPost(post) {
    GET SPARE-PART BANNERS SAFELY
 ========================================================= */
 
-function getSparePartBannerList() {
+function getSpare_PartBannerList() {
 
     if (
         typeof motteckSpare_partBanners !== "undefined" &&
@@ -2523,7 +2524,7 @@ function renderPosts(posts) {
     let sponsoredIndex = 0;
     let bannerIndex = 0;
 
-    const banners = getSparePartBannerList();
+    const banners = getSpare_PartBannerList();
 
 
     regularSpare_part.forEach((post, index) => {
@@ -2614,7 +2615,7 @@ function renderPosts(posts) {
    No featured posts or banner advertisements
 ========================================================= */
 
-function renderSparePartSearchResults(posts, query) {
+function renderSpare_PartSearchResults(posts, query) {
 
     const featuredSection =
         document.getElementById("featured-section");
@@ -2647,13 +2648,13 @@ function renderSparePartSearchResults(posts, query) {
     if (searchTitle) {
 
         searchTitle.textContent =
-            `Spare-part results for "${query}"`;
+            `Spare_part results for "${query}"`;
 
     }
 
     if (!searchContainer) {
 
-        console.error("Spare-part search results container not found.");
+        console.error("Spare_part search results container not found.");
 
         return;
 
@@ -2691,7 +2692,7 @@ function renderSparePartSearchResults(posts, query) {
    Searches all published spare part listings
 ========================================================= */
 
-async function performSparePartSearch(query) {
+async function performSpare_PartSearch(query) {
 
     const q = String(query || "").trim();
 
@@ -2756,7 +2757,7 @@ async function performSparePartSearch(query) {
         });
 
         if (!response.ok) {
-            throw new Error("Spare-part search failed");
+            throw new Error("Spare_part search failed");
         }
 
         const data = await response.json();
@@ -2765,7 +2766,7 @@ async function performSparePartSearch(query) {
             throw new Error(data.message || "Search was unsuccessful");
         }
 
-        renderSparePartSearchResults(
+        renderSpare_PartSearchResults(
             data.results || [],
             q
         );
@@ -2773,7 +2774,7 @@ async function performSparePartSearch(query) {
 
     } catch (error) {
 
-        console.error("Spare-part search error:", error);
+        console.error("Spare_part search error:", error);
 
         if (searchContainer) {
 
@@ -2798,12 +2799,12 @@ async function performSparePartSearch(query) {
    LOAD SPARE-PART SEARCH SUGGESTIONS
 ========================================================= */
 
-async function loadSparePartSearchSuggestions(query) {
+async function loadSpare_PartSearchSuggestions(query) {
 
     const q = String(query || "").trim();
 
     const suggestionsBox =
-        document.getElementById("sparePartSearchSuggestions");
+        document.getElementById("spare_PartSearchSuggestions");
 
 
     if (!suggestionsBox) return;
@@ -2882,7 +2883,7 @@ async function loadSparePartSearchSuggestions(query) {
 
     } catch (error) {
 
-        console.error("Spare-part suggestions error:", error);
+        console.error("Spare_part suggestions error:", error);
 
         suggestionsBox.style.display = "none";
 
@@ -2895,18 +2896,18 @@ async function loadSparePartSearchSuggestions(query) {
    INITIALIZE SPARE-PART SEARCH
 ========================================================= */
 
-function initSparePartSearch() {
+function initSpare_PartSearch() {
 
     const searchInput =
-        document.getElementById("sparePartSearch");
+        document.getElementById("spare_PartSearch");
 
     const suggestionsBox =
-        document.getElementById("sparePartSearchSuggestions");
+        document.getElementById("spare_PartSearchSuggestions");
 
 
     if (!searchInput || !suggestionsBox) {
 
-        console.warn("Spare-part search HTML elements not found.");
+        console.warn("Spare part search HTML elements not found.");
 
         return;
 
@@ -2918,7 +2919,7 @@ function initSparePartSearch() {
 
         const query = this.value.trim();
 
-        clearTimeout(sparePartSearchTimer);
+        clearTimeout(spare_PartSearchTimer);
 
 
         if (!query) {
@@ -2933,9 +2934,9 @@ function initSparePartSearch() {
         }
 
 
-        sparePartSearchTimer = setTimeout(() => {
+        spare_PartSearchTimer = setTimeout(() => {
 
-            loadSparePartSearchSuggestions(query);
+            loadSpare_PartSearchSuggestions(query);
 
         }, 300);
 
@@ -2949,11 +2950,11 @@ function initSparePartSearch() {
 
             event.preventDefault();
 
-            clearTimeout(sparePartSearchTimer);
+            clearTimeout(spare_PartSearchTimer);
 
             suggestionsBox.style.display = "none";
 
-            performSparePartSearch(this.value);
+            performSpare_PartSearch(this.value);
 
         }
 
@@ -2979,7 +2980,7 @@ function initSparePartSearch() {
 
         suggestionsBox.style.display = "none";
 
-        performSparePartSearch(selectedQuery);
+        performSpare_PartSearch(selectedQuery);
 
     });
 
@@ -3007,7 +3008,7 @@ function initSparePartSearch() {
 
 document.addEventListener("DOMContentLoaded", function() {
 
-    initSparePartSearch();
+    initSpare_PartSearch();
 
     loadCategoryPosts();
 
