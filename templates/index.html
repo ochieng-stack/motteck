@@ -1465,57 +1465,177 @@ async function loadHomePosts() {
 }
 
 /* =========================================================
-   HOMEPAGE SEARCH
+   HOMEPAGE UNIVERSAL SEARCH + LIVE SUGGESTIONS
 ========================================================= */
-function normalizeSearchValue(value) {
-    return String(value || "").toLowerCase().trim();
+
+let homepageSuggestionTimer = null;
+let homepageSuggestionRequestId = 0;
+
+
+// ---------------------------------------------------------
+// HIDE SUGGESTIONS
+// ---------------------------------------------------------
+
+function hideHomepageSuggestions() {
+
+    const dropdown = document.getElementById("homeSearchSuggestions");
+
+    if (!dropdown) return;
+
+    dropdown.style.display = "none";
+    dropdown.innerHTML = "";
 }
 
-function collectHomeSearchPosts(data) {
-    const allPosts = [
-        ...(data.featured || []),
-        ...(data.recent || [])
-    ];
 
-    const unique = new Map();
+// ---------------------------------------------------------
+// DISPLAY REAL DATABASE SUGGESTIONS
+// ---------------------------------------------------------
 
-    allPosts.forEach(post => {
-        if (post && post.id) unique.set(String(post.id), post);
+function showHomepageSuggestions(suggestions) {
+
+    const dropdown = document.getElementById("homeSearchSuggestions");
+
+    if (!dropdown) return;
+
+    dropdown.innerHTML = "";
+
+    // Only show suggestions with actual matching listings
+    const validSuggestions = (suggestions || []).filter(item =>
+        item &&
+        item.label &&
+        Number(item.count) > 0
+    );
+
+    if (!validSuggestions.length) {
+        hideHomepageSuggestions();
+        return;
+    }
+
+    validSuggestions.forEach(suggestion => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "home-search-suggestion";
+        button.setAttribute("role", "option");
+
+        const details = document.createElement("span");
+        details.className = "home-suggestion-details";
+
+        const label = document.createElement("strong");
+        label.textContent = suggestion.label;
+
+        const category = document.createElement("small");
+        category.textContent =
+            suggestion.category_label || "All categories";
+
+        details.appendChild(label);
+        details.appendChild(category);
+
+        const count = document.createElement("span");
+        count.className = "home-suggestion-count";
+        count.textContent = `${suggestion.count} listings`;
+
+        button.appendChild(details);
+        button.appendChild(count);
+
+        button.addEventListener("click", () => {
+
+            const input = document.getElementById("searchInput");
+
+            if (!input) return;
+
+            const selectedCategory =
+                suggestion.category || "all";
+
+            // All-results suggestion uses the original search phrase.
+            // Category suggestions use their actual suggested label.
+            const selectedQuery =
+                selectedCategory === "all"
+                    ? input.value.trim()
+                    : suggestion.label;
+
+            input.value = selectedQuery;
+
+            hideHomepageSuggestions();
+
+            performHomepageSearch(
+                selectedQuery,
+                selectedCategory
+            );
+
+        });
+
+        dropdown.appendChild(button);
+
     });
 
-    motteckSearchPosts = Array.from(unique.values());
+    dropdown.style.display = "block";
 }
 
-function searchPostMatches(post, query) {
-    const q = normalizeSearchValue(query);
-    if (!q) return false;
 
-    const searchableText = [
-        post.title,
-        post.description,
-        post.category,
-        post.post_type,
-        post.type,
-        post.listing_type,
-        post.content_type,
-        post.make,
-        post.model,
-        post.year,
-        post.location,
-        post.town,
-        post.business_name,
-        post.full_name
-    ]
-    .filter(value => value !== null && value !== undefined)
-    .map(value => normalizeSearchValue(value))
-    .join(" ");
+// ---------------------------------------------------------
+// FETCH LIVE HOMEPAGE SUGGESTIONS
+// ---------------------------------------------------------
 
-    return q.split(/\s+/).filter(Boolean).every(term =>
-        searchableText.includes(term)
-    );
+async function fetchHomepageSuggestions(query) {
+
+    const dropdown = document.getElementById("homeSearchSuggestions");
+
+    if (!dropdown) return;
+
+    const cleanQuery = query.trim();
+
+    if (cleanQuery.length < 2) {
+        hideHomepageSuggestions();
+        return;
+    }
+
+    const requestId = ++homepageSuggestionRequestId;
+
+    try {
+
+        const params = new URLSearchParams({
+            q: cleanQuery,
+            category: "all"
+        });
+
+        const response = await fetch(
+            `/motteck-search-suggestions?${params.toString()}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Suggestions request failed");
+        }
+
+        const data = await response.json();
+
+        // Ignore old responses if the user has typed something newer
+        if (requestId !== homepageSuggestionRequestId) return;
+
+        if (!data.success) {
+            hideHomepageSuggestions();
+            return;
+        }
+
+        showHomepageSuggestions(data.suggestions || []);
+
+    } catch (error) {
+
+        console.error("HOMEPAGE SUGGESTIONS ERROR:", error);
+
+        hideHomepageSuggestions();
+
+    }
 }
 
-function performHomepageSearch(query) {
+
+// ---------------------------------------------------------
+// HOMEPAGE SEARCH RESULTS
+// ---------------------------------------------------------
+
+async function performHomepageSearch(query, category = "all") {
+
     const exploreSection = document.getElementById("categories");
     const section = document.getElementById("search-results-section");
     const results = document.getElementById("search-results");
@@ -1528,99 +1648,199 @@ function performHomepageSearch(query) {
 
     const cleanQuery = String(query || "").trim();
 
-    // =====================================
+    hideHomepageSuggestions();
+
+    // -----------------------------------------------------
     // CLEAR SEARCH - RESTORE HOMEPAGE
-    // =====================================
+    // -----------------------------------------------------
 
     if (!cleanQuery) {
 
         section.style.display = "none";
         results.innerHTML = "";
 
-        if (featuredSection) {
-            featuredSection.style.display = "";
-        }
-
-        if (recentSection) {
-            recentSection.style.display = "";
-        }
+        if (exploreSection) exploreSection.style.display = "";
+        if (featuredSection) featuredSection.style.display = "";
+        if (recentSection) recentSection.style.display = "";
 
         if (motteckHomepageData) {
             renderHomepagePosts(motteckHomepageData);
         }
-        
-        if (exploreSection) exploreSection.style.display = "";
-
-        if (featuredSection) featuredSection.style.display = "";
-
-        if (recentSection) recentSection.style.display = "";
 
         return;
     }
 
-    // =====================================
-    // SEARCH MODE - HIDE NORMAL FEED
-    // =====================================
+    // -----------------------------------------------------
+    // SEARCH MODE - HIDE NORMAL HOMEPAGE FEED
+    // -----------------------------------------------------
 
     if (exploreSection) exploreSection.style.display = "none";
-
     if (featuredSection) featuredSection.style.display = "none";
-
     if (recentSection) recentSection.style.display = "none";
-
-    if (featuredSection) {
-        featuredSection.style.display = "none";
-    }
-
-    if (recentSection) {
-        recentSection.style.display = "none";
-    }
 
     section.style.display = "block";
 
-    const matchedPosts = motteckSearchPosts.filter(post =>
-        searchPostMatches(post, cleanQuery)
-    );
+    results.innerHTML = `
+        <div class="home-search-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <p>Searching MOTTECK...</p>
+        </div>
+    `;
 
-    title.textContent = matchedPosts.length
-        ? `Results for "${cleanQuery}"`
-        : `No results for "${cleanQuery}"`;
+    try {
 
-    if (!matchedPosts.length) {
+        const params = new URLSearchParams({
+            q: cleanQuery,
+            category: category || "all"
+        });
+
+        const response = await fetch(
+            `/motteck-search?${params.toString()}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Search request failed");
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error("Search was unsuccessful");
+        }
+
+        const matchedPosts = data.results || [];
+
+        const categoryName =
+            category === "all"
+                ? "all categories"
+                : category.replace("_", " ");
+
+        title.textContent =
+            `Results for "${cleanQuery}"`;
+
+        if (!matchedPosts.length) {
+
+            results.innerHTML = `
+                <div class="home-search-empty">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <p>No matching MOTTECK listings were found.</p>
+                    <small>
+                        Try another vehicle, spare part,
+                        accessory, or search phrase.
+                    </small>
+                </div>
+            `;
+
+            return;
+        }
+
+        results.innerHTML = matchedPosts
+            .map(post => createPostCard(post))
+            .join("");
+
+        if (typeof initPostFeatures === "function") {
+            initPostFeatures();
+        }
+
+    } catch (error) {
+
+        console.error("HOMEPAGE SEARCH ERROR:", error);
+
+        title.textContent = "Search Results";
 
         results.innerHTML = `
             <div class="home-search-empty">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <p>No matching MOTTECK posts were found.</p>
-                <small>
-                    Try a vehicle name, category, spare part,
-                    service, or guide topic.
-                </small>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p>We could not complete your search.</p>
+                <small>Please try again.</small>
             </div>
         `;
 
-        return;
     }
-
-    results.innerHTML = matchedPosts
-        .map(post => createPostCard(post))
-        .join("");
-
-    initPostFeatures();
-
 }
+
+
+// ---------------------------------------------------------
+// INITIALIZE HOMEPAGE SEARCH
+// ---------------------------------------------------------
 
 function initHomepageSearch() {
+
     const form = document.getElementById("homeSearchForm");
     const input = document.getElementById("searchInput");
+    const dropdown = document.getElementById("homeSearchSuggestions");
 
-    if (!form || !input) return;
+    if (!form || !input || !dropdown) return;
 
-    form.addEventListener("submit", event => {
-        event.preventDefault();
-        performHomepageSearch(input.value);
+    // Prevent duplicate event listeners if initialized again
+    if (form.dataset.homeSearchInitialized === "true") return;
+
+    form.dataset.homeSearchInitialized = "true";
+
+    // LIVE TYPING
+    input.addEventListener("input", () => {
+
+        const query = input.value.trim();
+
+        clearTimeout(homepageSuggestionTimer);
+
+        if (query.length < 2) {
+            homepageSuggestionRequestId++;
+            hideHomepageSuggestions();
+
+            if (!query) {
+                performHomepageSearch("");
+            }
+
+            return;
+        }
+
+        homepageSuggestionTimer = setTimeout(() => {
+            fetchHomepageSuggestions(query);
+        }, 250);
+
     });
+
+
+    // SUBMIT SEARCH
+    form.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const query = input.value.trim();
+
+        if (!query) return;
+
+        homepageSuggestionRequestId++;
+
+        hideHomepageSuggestions();
+
+        performHomepageSearch(query, "all");
+
+    });
+
+
+    // CLOSE DROPDOWN WHEN CLICKING OUTSIDE
+    document.addEventListener("click", event => {
+
+        if (!event.target.closest(".home-search-wrapper")) {
+            hideHomepageSuggestions();
+        }
+
+    });
+
+
+    // ESCAPE KEY CLOSES DROPDOWN
+    input.addEventListener("keydown", event => {
+
+        if (event.key === "Escape") {
+            hideHomepageSuggestions();
+        }
+
+    });
+
 }
+
 
 /* =========================================================
    START
