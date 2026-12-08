@@ -2442,3 +2442,52 @@ body {
     background: #cccccc;
     border-radius: 10px;
 }
+
+/* =========================================================
+   HOMEPAGE SEARCH ICON POSITION
+========================================================= */
+
+#homeSearchForm {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+}
+
+#homeSearchForm #searchInput {
+    display: block !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding-right: 55px !important;
+}
+
+#homeSearchForm button[type="submit"] {
+    position: absolute !important;
+    right: 10px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+    border: none !important;
+    color: #2196f3 !important;
+
+    cursor: pointer !important;
+    z-index: 5 !important;
+}
+
+#homeSearchForm button[type="submit"] i {
+    font-size: 18px !important;
+    color: #2196f3 !important;
+}
