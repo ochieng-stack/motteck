@@ -8,7 +8,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title> SPAREPARTS | MOTTECK</title>
+    <title> SPARE PART | MOTTECK</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='spare_part.css') }}">
@@ -391,354 +391,7 @@
     </a>
 
 
-    <a href="{{ url_for('spare_part') }}" class="active">
-        SPARE PARTS
-    </a>
-
-
-</nav>
-
-
-
-<!-- =========================================================
-     MAIN
-========================================================= -->
-
-                </span>
-
-                <i class="fa-solid fa-chevron-down profile-arrow"></i>
-
-            </button>
-
-
-            <div
-                class="profile-menu"
-                id="profileMenu"
-            >
-
-
-                <div class="profile-menu-header">
-
-                    {% if session.get("account_type") == "business" %}
-
-                    <i class="fa-solid fa-building"></i>
-
-                    <div>
-
-                        <strong>
-                            {{ session.get("full_name") }}
-                        </strong>
-
-                        <small>
-                            Business Account
-                        </small>
-
-                    </div>
-
-                    {% else %}
-
-                    <i class="fa-solid fa-user"></i>
-
-                    <div>
-
-                        <strong>
-                            {{ session.get("full_name") }}
-                        </strong>
-
-                        <small>
-                            Individual Account
-                        </small>
-
-                    </div>
-
-                    {% endif %}
-
-                </div>
-
-
-                <div class="profile-menu-divider"></div>
-
-
-                <a
-                    href="{{ url_for('profile') }}"
-                    class="profile-menu-item"
-                >
-
-                    <i class="fa-solid fa-user"></i>
-
-                    <span>
-                        View Profile
-                    </span>
-
-                </a>
-
-                <a
-                    href="{{ url_for('public_profile', user_id=session.get('user_id')) }}"
-                    class="profile-menu-item"
-                >
-
-                    <i class="fa-solid fa-user"></i>
-
-                    <span>
-                        View Public Profile
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="{{ url_for('settings') }}"
-                    class="profile-menu-item"
-                >
-
-                    <i class="fa-solid fa-gear"></i>
-
-                    <span>
-                        Settings
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="{{ url_for('submit_post') }}"
-                    class="profile-menu-item"
-                >
-
-                    <i class="fa-solid fa-pen-to-square"></i>
-
-                    <span>
-                        Submit Post
-                    </span>
-
-                </a>
-
-
-                {% if session.get("account_type") == "business" %}
-
-                <a
-                    href="{{ url_for('dashboard') }}"
-                    class="profile-menu-item"
-                >
-
-                    <i class="fa-solid fa-chart-line"></i>
-
-                    <span>
-                        Business Dashboard
-                    </span>
-
-                </a>
-
-                {% endif %}
-
-
-                <a
-                    href="{{ url_for('my_submissions') }}"
-                    class="profile-menu-item"
-                >
-
-                    <i class="fa-solid fa-file-lines"></i>
-
-                    <span>
-                        My Submissions
-                    </span>
-
-                </a>
-
-
-                <div class="profile-menu-divider"></div>
-
-
-                <a
-                    href="{{ url_for('user_logout') }}"
-                    class="profile-menu-item logout-item"
-                >
-
-                    <i class="fa-solid fa-right-from-bracket"></i>
-
-                    <span>
-                        Logout
-                    </span>
-
-                </a>
-
-
-            </div>
-
-        </div>
-
-
-        {% else %}
-
-
-        <!-- LOGIN / SIGN UP -->
-
-        <div class="auth-buttons">
-
-            <a
-                href="{{ url_for('login_user') }}"
-                class="login-btn"
-            >
-                Login
-            </a>
-
-
-            <a
-                href="{{ url_for('register') }}"
-                class="signup-btn"
-            >
-                Sign Up
-            </a>
-
-        </div>
-
-
-        {% endif %}
-
-
-        <!-- HAMBURGER -->
-
-        <button
-            class="menu-btn"
-            onclick="toggleMenu()"
-            type="button"
-        >
-
-            <i class="fa-solid fa-bars"></i>
-
-        </button>
-
-
-    </div>
-
-</header>
-
-
-
-<!-- =========================================================
-     MOBILE MENU
-========================================================= -->
-
-<div
-    id="mobileMenu"
-    class="mobile-menu"
->
-
-
-    <a href="{{ url_for('home') }}">
-
-        <i class="fa-solid fa-house"></i>
-
-        Home
-
-    </a>
-
-
-    <a href="{{ url_for('about') }}">
-
-        <i class="fa-solid fa-circle-info"></i>
-
-        About
-
-    </a>
-
-
-    <a href="{{ url_for('sell_on_motteck') }}">
-
-         <i class="fa-solid fa-store"></i>
-          Sell on MOTTECK
-
-    </a>
-
-
-    <a href="{{ url_for('car') }}">
-
-        <i class="fa-solid fa-car"></i>
-
-        Cars
-
-    </a>
-
-
-    <a href="{{ url_for('truck') }}">
-
-        <i class="fa-solid fa-truck"></i>
-        <i class="fa-solid fa-bus"></i>
-
-        Trucks/ Bus
-
-    </a>
-
-
-    <a href="{{ url_for('motobike') }}">
-
-        <i class="fa-solid fa-motorcycle"></i>
-
-        Bikes
-
-    </a>
-
-
-    <a href="{{ url_for('accessorie') }}">
-
-        <i class="fa-solid fa-car-side"></i>
-
-        Accessorie
-
-    </a>
-
-
-    <a href="{{ url_for('spare_part') }}">
-
-        <i class="fa-solid fa-screwdriver-wrench"></i>
-
-        Spare Part
-
-    </a>
-
-
-    <a href="{{ url_for('contact') }}">
-
-        <i class="fas fa-envelope"></i>
-
-        Contact
-
-    </a>
-
-
-</div>
-
-
-
-<!-- =========================================================
-     CATEGORY NAVIGATION
-========================================================= -->
-
-<nav class="category-nav">
-
-
-    <a
-        href="{{ url_for('car') }}">
-        CAR
-    </a>
-
-
-    <a href="{{ url_for('truck') }}">
-        TRUCK/BUS
-    </a>
-
-
-    <a href="{{ url_for('motobike') }}">
-        BIKES
-    </a>
-
-
-    <a href="{{ url_for('accessorie') }}">
-        ACCESSORIE
-    </a>
-
-
-    <a href="{{ url_for('spare_part') }}" class="active">
+    <a href="{{ url_for('spare_part') }}" class="active" >
         SPARE PARTS
     </a>
 
@@ -753,51 +406,94 @@
 
 <section class="main-section">
 
+
     <!-- SEARCH -->
 
-    <div class="category-search">
 
-        <div class="spare-part-search-wrapper">
+<div class="category-search">
 
-            <input
-                type="text"
-                id="sparePartSearch"
-                class="search-input"
-                placeholder="Search spare parts by make, model or part number..."
-                autocomplete="off"
-                aria-label="Search spare parts"
-                aria-autocomplete="list"
-                aria-controls="sparePartSearchSuggestions"
-            >
+    <div class="spare_part-search-wrapper">
 
-            <div
-                id="sparePartSearchSuggestions"
-                class="spare-part-search-suggestions"
-                role="listbox"
-                style="display:none;"
-            ></div>
+        <input
+            type="text"
+            id="spare_partSearch"
+            class="search-input"
+            placeholder="Search spare_part by make or model..."
+            autocomplete="off"
+            aria-label="Search sparepart"
+            aria-autocomplete="list"
+            aria-controls="spare_partSearchSuggestions"
+        >
+
+        <div
+            id="spare_partSearchSuggestions"
+            class="spare_part-search-suggestions"
+            role="listbox"
+            style="display:none;"
+        ></div>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     SPARE PART SEARCH RESULTS
+===================================== -->
+
+<section
+    id="spare_part-search-results-section"
+    class="recent-section"
+    style="display:none;"
+>
+
+    <div class="recent-header">
+
+        <div class="recent-title">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <h2 id="spare_part-search-results-title">
+                Accessorie Search Results
+            </h2>
 
         </div>
 
     </div>
 
-    <!-- FEATURED SPARE PART -->
+    <div class="recent-line"></div>
 
-    <section id="featured-section" class="featured-section">
-
-        <h2>Featured Spare part</h2>
-
-        <div
-            id="featured-posts"
-            class="post-container featured-posts"
-        ></div>
-
-    </section>
+    <div
+        id="spare_part-search-results"
+        class="post-container"
+    ></div>
 
 </section>
 
+
+
+    <!-- POSTS -->
+
 <!-- =====================================
-     RECENT SPARE PART
+     FEATURED ACCESSORIE
+===================================== -->
+
+<section
+    id="featured-section"
+    class="featured-section"
+>
+
+    <h2>Featured Accessorie</h2>
+
+    <div
+        id="featured-posts"
+        class="post-container featured-posts"
+    ></div>
+
+</section>
+
+
+<!-- =====================================
+     RECENT Accessorie
 ===================================== -->
 
 <section
@@ -805,7 +501,7 @@
     class="recent-section"
 >
 
-    <h2>Recent Spare part</h2>
+    <h2>Recent Accessorie</h2>
 
     <div
         id="spare_partPost"
@@ -2588,7 +2284,7 @@ async function loadCategoryPosts() {
         motteckCategoryPosts = categoryPosts;
 
 
-        // Load current spare-part advertisements
+        // Load current spare_part advertisements
         await loadSpare_partBanners();
 
 
@@ -2698,7 +2394,7 @@ function renderPosts(posts) {
         document.getElementById("recent-section");
 
     const searchSection =
-        document.getElementById("spare-part-search-results-section");
+        document.getElementById("spare_part-search-results-section");
 
 
     // Restore normal page sections
@@ -2731,7 +2427,7 @@ function renderPosts(posts) {
                 <div class="no-posts">
                     <h3>No posts yet</h3>
                     <p>
-                        There are no published spare-part listings yet.
+                        There are no published spare part listings yet.
                     </p>
                 </div>
             `;
@@ -2890,7 +2586,7 @@ function renderPosts(posts) {
                 <div class="no-posts">
                     <h3>No recent spare parts yet</h3>
                     <p>
-                        Check back later for more spare-part listings.
+                        Check back later for more spare part listings.
                     </p>
                 </div>
             `;
@@ -2927,13 +2623,13 @@ function renderSparePartSearchResults(posts, query) {
         document.getElementById("recent-section");
 
     const searchSection =
-        document.getElementById("spare-part-search-results-section");
+        document.getElementById("spare_part-search-results-section");
 
     const searchContainer =
-        document.getElementById("spare-part-search-results");
+        document.getElementById("spare_part-search-results");
 
     const searchTitle =
-        document.getElementById("spare-part-search-results-title");
+        document.getElementById("spare_part-search-results-title");
 
 
     if (featuredSection) {
@@ -2992,7 +2688,7 @@ function renderSparePartSearchResults(posts, query) {
 
 /* =========================================================
    PERFORM SPARE-PART SEARCH
-   Searches all published spare-part listings
+   Searches all published spare part listings
 ========================================================= */
 
 async function performSparePartSearch(query) {
@@ -3009,10 +2705,10 @@ async function performSparePartSearch(query) {
 
 
     const searchContainer =
-        document.getElementById("spare-part-search-results");
+        document.getElementById("spare_part-search-results");
 
     const searchSection =
-        document.getElementById("spare-part-search-results-section");
+        document.getElementById("spare_part-search-results-section");
 
     const featuredSection =
         document.getElementById("featured-section");
@@ -3134,7 +2830,7 @@ async function loadSparePartSearchSuggestions(query) {
         });
 
         if (!response.ok) {
-            throw new Error("Could not load spare-part suggestions");
+            throw new Error("Could not load spare part suggestions");
         }
 
         const data = await response.json();
@@ -3157,7 +2853,7 @@ async function loadSparePartSearchSuggestions(query) {
             html += `
                 <button
                     type="button"
-                    class="spare-part-search-suggestion"
+                    class="spare_part-search-suggestion"
                     data-query="${escapeHTML(label)}"
                     role="option">
                     ${escapeHTML(label)}
@@ -3167,14 +2863,14 @@ async function loadSparePartSearchSuggestions(query) {
         });
 
 
-        // Search all matching spare-part results
+        // Search all matching spare_part results
         html += `
             <button
                 type="button"
-                class="spare-part-search-all"
+                class="spare_part-search-all"
                 data-query="${escapeHTML(q)}"
                 role="option">
-                Search all spare-part results for
+                Search all spare_part results for
                 "${escapeHTML(q)}"
             </button>
         `;
