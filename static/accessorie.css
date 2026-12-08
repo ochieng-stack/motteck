@@ -477,50 +477,89 @@ input:focus-visible {
     color: #fff;
 }
 
-/* =========================================================
-   7. SEARCH
-========================================================= */
 
-.category-search {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+/* =========================================
+   MOTTECK ACCESSORIES SEARCH BAR
+========================================= */
 
+.category-search:has(#accessorieSearch) {
     width: 100%;
-    margin: 125px auto 16px;
-    padding: 10px 16px 4px;
+    margin-top: 140px;
+    padding: 0 15px 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+
+    position: sticky;
+    top: 110px;
+    z-index: 900;
+
+    background: #f8f9fb;
+    transition: box-shadow 0.25s ease;
 }
 
-.search-input {
-    display: block;
+/* Search wrapper */
+.category-search:has(#accessorieSearch) .accessorie-search-wrapper {
     width: 100%;
     max-width: 500px;
-    min-height: 46px;
+    position: relative;
+}
 
-    padding: 12px 19px;
-    border: 1px solid #e5e7eb;
-    border-radius: var(--mp-pill);
+/* Search input */
+.category-search:has(#accessorieSearch) #accessorieSearch {
+    width: 100%;
+    padding: 14px 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
     outline: none;
-
-    background: #fff;
+    font-size: 16px;
+    background: #ffffff;
     color: #222;
-    font-size: 14px;
+    box-sizing: border-box;
 
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: box-shadow 0.25s ease,
+                border-color 0.25s ease;
 }
 
-.search-input::placeholder {
-    color: #888;
+/* Focus */
+.category-search:has(#accessorieSearch) #accessorieSearch:focus {
+    border-color: #2196f3;
+    box-shadow: 0 6px 18px rgba(33, 150, 243, 0.18);
 }
 
-.search-input:focus {
-    border-color: var(--mp-blue);
-    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.12);
+/* Autocomplete suggestions */
+.category-search:has(#accessorieSearch) .accessorie-search-suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    max-height: 320px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
 }
+
+/* Mobile */
+@media (max-width: 600px) {
+
+    .category-search:has(#accessorieSearch) {
+        margin-top: 120px;
+        padding: 0 12px 10px;
+        top: 110px;
+    }
+
+    .category-search:has(#accessorieSearch) #accessorieSearch {
+        font-size: 14px;
+        padding: 13px 18px;
+    }
+
+}
+
 
 /* =========================================================
    8. ACCESSORIE POST GRID

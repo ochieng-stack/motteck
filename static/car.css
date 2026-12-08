@@ -120,28 +120,89 @@ body{
     border-bottom: 1px solid #222;
 }
 
-/* SEARCH BAR */
-.category-search{
+/* =========================================
+   MOTTECK TRUCK SEARCH BAR
+========================================= */
+
+.category-search:has(#carSearch) {
+    width: 100%;
     margin-top: 140px;
+    padding: 0 15px 12px;
     display: flex;
     justify-content: center;
     align-items: center;
+    box-sizing: border-box;
+
+    position: sticky;
+    top: 110px;
+    z-index: 900;
+
+    background: #f8f9fb;
+    transition: box-shadow 0.25s ease;
 }
 
-.search-input {
-    width: 90%;
+/* Search wrapper */
+.category-search:has(#truckSearch) .car-search-wrapper {
+    width: 100%;
     max-width: 500px;
+    position: relative;
+}
+
+/* Input */
+.category-search:has(#carSearch) #carSearch {
+    width: 100%;
     padding: 14px 20px;
-    border: none;
+    border: 1px solid transparent;
     border-radius: 999px;
     outline: none;
     font-size: 16px;
+    background: #ffffff;
+    color: #222;
+    box-sizing: border-box;
+
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+    transition: box-shadow 0.25s ease,
+                border-color 0.25s ease;
 }
 
-.search-input:focus {
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+/* Focus */
+.category-search:has(#carSearch) #carSearch:focus {
+    border-color: #2196f3;
+    box-shadow: 0 6px 18px rgba(33, 150, 243, 0.18);
 }
+
+/* Suggestions */
+.category-search:has(#carSearch) .car-search-suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    max-height: 320px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+
+    .category-search:has(#carSearch) {
+        margin-top: 120px;
+        padding: 0 12px 10px;
+        top: 110px;
+    }
+
+    .category-search:has(#carSearch) #carSearch {
+        font-size: 14px;
+        padding: 13px 18px;
+    }
+
+}
+
+
 
 /* AUTH BUTTONS */
 .auth-buttons{
