@@ -2824,13 +2824,314 @@ function searchCategoryPosts(query) {
 }
 
 
-document
-    .getElementById("carSearch")
-    ?.addEventListener("input", function() {
 
-        searchCategoryPosts(this.value);
+/* =========================================================
+   CAR SEARCH CATEGORY
+========================================================= */
+
+const CAR_SEARCH_CATEGORY = "car";
+
+let carSearchTimer;
+
+
+
+async function performCarSearch(query) {
+
+    const q = String(query || "").trim();
+
+    if (!q) {
+        renderPosts(motteckCategoryPosts);
+        return;
+    }
+
+    const featuredSection =
+        document.getElementById("featured-section");
+
+    const recentSection =
+        document.getElementById("recent-section");
+
+    const searchSection =
+        document.getElementById("car-search-results-section");
+
+    const searchContainer =
+        document.getElementById("car-search-results");
+
+    const searchTitle =
+        document.getElementById("car-search-results-title");
+
+    if (featuredSection) featuredSection.style.display = "none";
+    if (recentSection) recentSection.style.display = "none";
+    if (searchSection) searchSection.style.display = "";
+
+    if (searchTitle) {
+        searchTitle.textContent = `Car Search Results for "${q}"`;
+    }
+
+    if (!searchContainer) return;
+
+    searchContainer.innerHTML = `
+        <div class="no-posts">
+            <p>Searching cars...</p>
+        </div>
+    `;
+
+    try {
+
+        const url =
+            `/motteck-search?q=${encodeURIComponent(q)}` +
+            `&category=${encodeURIComponent(CAR_SEARCH_CATEGORY)}` +
+            `&limit=60`;
+
+        const response = await fetch(url, {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Car search failed");
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message || "Search unsuccessful");
+        }
+
+        const results = data.results || [];
+
+        if (!results.length) {
+
+            searchContainer.innerHTML = `
+                <div class="no-posts">
+                    <h3>No results found</h3>
+                    <p>
+                        We couldn't find a car matching
+                        "${escapeHTML(q)}".
+                    </p>
+                </div>
+            `;
+
+            return;
+        }
+
+        searchContainer.innerHTML = results
+            .map(post => createPostCard(post))
+            .join("");
+
+        initLikes();
+
+    } catch (error) {
+
+        console.error("Car search error:", error);
+
+        searchContainer.innerHTML = `
+            <div class="no-posts">
+                <h3>Search unavailable</h3>
+                <p>Please try again.</p>
+            </div>
+        `;
+
+    }
+}
+
+
+
+/* =========================================================
+   LOAD CAR SEARCH SUGGESTIONS
+========================================================= */
+
+async function loadCarSearchSuggestions(query) {
+
+    const q = String(query || "").trim();
+
+    const suggestionsBox =
+        document.getElementById("carSearchSuggestions");
+
+    if (!suggestionsBox) return;
+
+    if (!q) {
+        suggestionsBox.style.display = "none";
+        suggestionsBox.innerHTML = "";
+        return;
+    }
+
+    try {
+
+        const url =
+            `/motteck-search-suggestions?q=${encodeURIComponent(q)}` +
+            `&category=${encodeURIComponent(CAR_SEARCH_CATEGORY)}`;
+
+        const response = await fetch(url, {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not load car suggestions");
+        }
+
+        const data = await response.json();
+
+        const suggestions = Array.isArray(data.suggestions)
+            ? data.suggestions
+            : [];
+
+        let html = "";
+
+        suggestions.forEach(suggestion => {
+
+            const label = typeof suggestion === "string"
+                ? suggestion
+                : suggestion.label;
+
+            if (!label) return;
+
+            const categoryLabel =
+                typeof suggestion === "object"
+                    ? (suggestion.category_label || "Cars")
+                    : "Cars";
+
+            const count =
+                typeof suggestion === "object"
+                    ? Number(suggestion.count || 0)
+                    : 0;
+
+            html += `
+                <button
+                    type="button"
+                    class="car-search-suggestion"
+                    data-query="${escapeHTML(label)}"
+                    role="option">
+
+                    <span class="car-suggestion-details">
+                        <strong>${escapeHTML(label)}</strong>
+                        <small>${escapeHTML(categoryLabel)}</small>
+                    </span>
+
+                    <span class="car-suggestion-count">
+                        ${count} ${count === 1 ? "listing" : "listings"}
+                    </span>
+
+                </button>
+            `;
+
+        });
+
+        html += `
+            <button
+                type="button"
+                class="car-search-all"
+                data-query="${escapeHTML(q)}"
+                role="option">
+
+                Search all cars for "${escapeHTML(q)}"
+
+            </button>
+        `;
+
+        suggestionsBox.innerHTML = html;
+        suggestionsBox.style.display = "block";
+
+    } catch (error) {
+
+        console.error("Car suggestions error:", error);
+
+        suggestionsBox.style.display = "none";
+
+    }
+
+}
+
+
+/* =========================================================
+   INITIALIZE CAR SEARCH
+========================================================= */
+
+function initCarSearch() {
+
+    const searchInput =
+        document.getElementById("carSearch");
+
+    const suggestionsBox =
+        document.getElementById("carSearchSuggestions");
+
+    if (!searchInput || !suggestionsBox) {
+        console.warn("Car search HTML elements not found.");
+        return;
+    }
+
+    // Handle typing
+    searchInput.addEventListener("input", function() {
+
+        const query = this.value.trim();
+
+        clearTimeout(carSearchTimer);
+
+        if (!query) {
+
+            suggestionsBox.style.display = "none";
+            suggestionsBox.innerHTML = "";
+
+            renderPosts(motteckCategoryPosts);
+
+            return;
+        }
+
+        carSearchTimer = setTimeout(() => {
+            loadCarSearchSuggestions(query);
+        }, 300);
 
     });
+
+    // Handle Enter and Escape
+    searchInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            clearTimeout(carSearchTimer);
+
+            suggestionsBox.style.display = "none";
+
+            performCarSearch(this.value);
+
+        }
+
+        if (event.key === "Escape") {
+            suggestionsBox.style.display = "none";
+        }
+
+    });
+
+    // Select a suggestion
+    suggestionsBox.addEventListener("click", function(event) {
+
+        const suggestion = event.target.closest("[data-query]");
+
+        if (!suggestion) return;
+
+        const selectedQuery = suggestion.dataset.query;
+
+        searchInput.value = selectedQuery;
+
+        suggestionsBox.style.display = "none";
+
+        performCarSearch(selectedQuery);
+
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", function(event) {
+
+        if (
+            !searchInput.contains(event.target) &&
+            !suggestionsBox.contains(event.target)
+        ) {
+            suggestionsBox.style.display = "none";
+        }
+
+    });
+
+}
 
 
 /* =========================================================
@@ -2841,11 +3142,12 @@ document.addEventListener(
     "DOMContentLoaded",
     function() {
 
+        initCarSearch();
+
         loadCategoryPosts();
 
     }
 );
-
 
 </script>
 
