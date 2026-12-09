@@ -2149,3 +2149,88 @@ input:focus-visible {
     color: #2196f3;
     font-weight: 600;
 }
+
+/* =========================================================
+   SPARE PART SEARCH SUGGESTIONS
+========================================================= */
+
+.spare_part-search-wrapper {
+    position: relative !important;
+    width: 100%;
+}
+
+#spare_partSearchSuggestions {
+    display: none;
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-height: 360px;
+    overflow-y: auto;
+    background: #fff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.16);
+    z-index: 2000 !important;
+    padding: 6px 0;
+    box-sizing: border-box;
+}
+
+#spare_partSearchSuggestions .spare_part-search-suggestion {
+    width: 100%;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: none !important;
+    background: #fff !important;
+    color: #222 !important;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+#spare_partSearchSuggestions .spare_part-search-suggestion:hover,
+#spare_partSearchSuggestions .spare_part-search-all:hover {
+    background: #f0f7ff !important;
+}
+
+#spare_partSearchSuggestions .spare_part-suggestion-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+#spare_partSearchSuggestions .spare_part-suggestion-details strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #222 !important;
+}
+
+#spare_partSearchSuggestions .spare_part-suggestion-details small {
+    font-size: 12px;
+    color: #777 !important;
+}
+
+#spare_partSearchSuggestions .spare_part-suggestion-count {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #2196f3 !important;
+    font-weight: 600;
+}
+
+#spare_partSearchSuggestions .spare_part-search-all {
+    width: 100%;
+    display: block;
+    padding: 12px 16px;
+    border: none !important;
+    border-top: 1px solid #eee !important;
+    background: #fff !important;
+    color: #2196f3 !important;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
