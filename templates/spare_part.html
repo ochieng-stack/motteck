@@ -2208,7 +2208,7 @@ async function copyPostLink(url) {
 const SPARE_PART_SEARCH_CATEGORY = "spare_part";
 
 let motteckCategoryPosts = [];
-let spare_PartSearchTimer = null;
+let spare_partSearchTimer = null;
 
 
 /* =========================================================
@@ -2363,7 +2363,7 @@ function isSponsoredSpare_partPost(post) {
    GET SPARE-PART BANNERS SAFELY
 ========================================================= */
 
-function getSpare_PartBannerList() {
+function getSpare_partBannerList() {
 
     if (
         typeof motteckSpare_partBanners !== "undefined" &&
@@ -2524,7 +2524,7 @@ function renderPosts(posts) {
     let sponsoredIndex = 0;
     let bannerIndex = 0;
 
-    const banners = getSpare_PartBannerList();
+    const banners = getSpare_partBannerList();
 
 
     regularSpare_part.forEach((post, index) => {
@@ -2615,7 +2615,7 @@ function renderPosts(posts) {
    No featured posts or banner advertisements
 ========================================================= */
 
-function renderSpare_PartSearchResults(posts, query) {
+function renderSpare_partSearchResults(posts, query) {
 
     const featuredSection =
         document.getElementById("featured-section");
@@ -2692,7 +2692,7 @@ function renderSpare_PartSearchResults(posts, query) {
    Searches all published spare part listings
 ========================================================= */
 
-async function performSpare_PartSearch(query) {
+async function performSpare_partSearch(query) {
 
     const q = String(query || "").trim();
 
@@ -2799,12 +2799,12 @@ async function performSpare_PartSearch(query) {
    LOAD SPARE-PART SEARCH SUGGESTIONS
 ========================================================= */
 
-async function loadSpare_PartSearchSuggestions(query) {
+async function loadSpare_partSearchSuggestions(query) {
 
     const q = String(query || "").trim();
 
     const suggestionsBox =
-        document.getElementById("spare_PartSearchSuggestions");
+        document.getElementById("spare_partSearchSuggestions");
 
 
     if (!suggestionsBox) return;
@@ -2896,13 +2896,13 @@ async function loadSpare_PartSearchSuggestions(query) {
    INITIALIZE SPARE-PART SEARCH
 ========================================================= */
 
-function initSpare_PartSearch() {
+function initSpare_partSearch() {
 
     const searchInput =
-        document.getElementById("spare_PartSearch");
+        document.getElementById("spare_partSearch");
 
     const suggestionsBox =
-        document.getElementById("spare_PartSearchSuggestions");
+        document.getElementById("spare_partSearchSuggestions");
 
 
     if (!searchInput || !suggestionsBox) {
@@ -2919,7 +2919,7 @@ function initSpare_PartSearch() {
 
         const query = this.value.trim();
 
-        clearTimeout(spare_PartSearchTimer);
+        clearTimeout(spare_partSearchTimer);
 
 
         if (!query) {
@@ -2934,9 +2934,9 @@ function initSpare_PartSearch() {
         }
 
 
-        spare_PartSearchTimer = setTimeout(() => {
+        spare_partSearchTimer = setTimeout(() => {
 
-            loadSpare_PartSearchSuggestions(query);
+            loadSpare_partSearchSuggestions(query);
 
         }, 300);
 
@@ -2950,11 +2950,11 @@ function initSpare_PartSearch() {
 
             event.preventDefault();
 
-            clearTimeout(spare_PartSearchTimer);
+            clearTimeout(spare_partSearchTimer);
 
             suggestionsBox.style.display = "none";
 
-            performSpare_PartSearch(this.value);
+            performSpare_partSearch(this.value);
 
         }
 
@@ -2980,7 +2980,7 @@ function initSpare_PartSearch() {
 
         suggestionsBox.style.display = "none";
 
-        performSpare_PartSearch(selectedQuery);
+        performSpare_partSearch(selectedQuery);
 
     });
 
@@ -3008,7 +3008,7 @@ function initSpare_PartSearch() {
 
 document.addEventListener("DOMContentLoaded", function() {
 
-    initSpare_PartSearch();
+    initSpare_partSearch();
 
     loadCategoryPosts();
 
