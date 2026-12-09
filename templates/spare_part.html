@@ -2766,7 +2766,7 @@ async function performSpare_partSearch(query) {
             throw new Error(data.message || "Search was unsuccessful");
         }
 
-        renderSpare_PartSearchResults(
+        renderSpare_partSearchResults(
             data.results || [],
             q
         );
@@ -2795,6 +2795,7 @@ async function performSpare_partSearch(query) {
 }
 
 
+
 /* =========================================================
    LOAD SPARE-PART SEARCH SUGGESTIONS
 ========================================================= */
@@ -2806,19 +2807,13 @@ async function loadSpare_partSearchSuggestions(query) {
     const suggestionsBox =
         document.getElementById("spare_partSearchSuggestions");
 
-
     if (!suggestionsBox) return;
 
-
     if (!q) {
-
         suggestionsBox.style.display = "none";
         suggestionsBox.innerHTML = "";
-
         return;
-
     }
-
 
     try {
 
@@ -2840,7 +2835,6 @@ async function loadSpare_partSearchSuggestions(query) {
             ? data.suggestions
             : [];
 
-
         let html = "";
 
         suggestions.forEach(suggestion => {
@@ -2851,39 +2845,57 @@ async function loadSpare_partSearchSuggestions(query) {
 
             if (!label) return;
 
+            const categoryLabel =
+                typeof suggestion === "object"
+                    ? (suggestion.category_label || "Spare Parts")
+                    : "Spare Parts";
+
+            const count =
+                typeof suggestion === "object"
+                    ? Number(suggestion.count || 0)
+                    : 0;
+
             html += `
                 <button
                     type="button"
                     class="spare_part-search-suggestion"
                     data-query="${escapeHTML(label)}"
                     role="option">
-                    ${escapeHTML(label)}
+
+                    <span class="spare_part-suggestion-details">
+                        <strong>${escapeHTML(label)}</strong>
+                        <small>${escapeHTML(categoryLabel)}</small>
+                    </span>
+
+                    <span class="spare_part-suggestion-count">
+                        ${count} ${count === 1 ? "listing" : "listings"}
+                    </span>
+
                 </button>
             `;
 
         });
 
-
-        // Search all matching spare_part results
+        // Search all matching spare-part results
         html += `
             <button
                 type="button"
                 class="spare_part-search-all"
                 data-query="${escapeHTML(q)}"
                 role="option">
-                Search all spare_part results for
+
+                Search all spare parts for
                 "${escapeHTML(q)}"
+
             </button>
         `;
-
 
         suggestionsBox.innerHTML = html;
         suggestionsBox.style.display = "block";
 
-
     } catch (error) {
 
-        console.error("Spare_part suggestions error:", error);
+        console.error("Spare part suggestions error:", error);
 
         suggestionsBox.style.display = "none";
 

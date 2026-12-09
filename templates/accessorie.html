@@ -438,7 +438,7 @@
 </div>
 
 <!-- =====================================
-     CAR SEARCH RESULTS
+     Accessorie SEARCH RESULTS
 ===================================== -->
 
 <section
@@ -2770,6 +2770,7 @@ async function performAccessorieSearch(query) {
 }
 
 
+
 /* =========================================================
    LOAD ACCESSORY SEARCH SUGGESTIONS
 ========================================================= */
@@ -2781,19 +2782,13 @@ async function loadAccessorieSearchSuggestions(query) {
     const suggestionsBox =
         document.getElementById("accessorieSearchSuggestions");
 
-
     if (!suggestionsBox) return;
 
-
-    if (!q) {
-
+    if (q.length < 2) {
         suggestionsBox.style.display = "none";
         suggestionsBox.innerHTML = "";
-
         return;
-
     }
-
 
     try {
 
@@ -2815,56 +2810,79 @@ async function loadAccessorieSearchSuggestions(query) {
             ? data.suggestions
             : [];
 
+        suggestionsBox.innerHTML = "";
 
-        let html = "";
+        if (!data.success || !suggestions.length) {
+            suggestionsBox.style.display = "none";
+            return;
+        }
 
         suggestions.forEach(suggestion => {
 
-            const label = typeof suggestion === "string"
-                ? suggestion
-                : suggestion.label;
+            if (!suggestion.label) return;
 
-            if (!label) return;
+            const button = document.createElement("button");
 
-            html += `
-                <button
-                    type="button"
-                    class="accessorie-search-suggestion"
-                    data-query="${escapeHTML(label)}"
-                    role="option">
-                    ${escapeHTML(label)}
-                </button>
-            `;
+            button.type = "button";
+            button.className = "accessorie-search-suggestion";
+            button.setAttribute("role", "option");
+            button.dataset.query = suggestion.label;
+
+            // Accessory name and category
+            const details = document.createElement("span");
+            details.className = "accessorie-suggestion-details";
+
+            const name = document.createElement("strong");
+            name.textContent = suggestion.label;
+
+            const category = document.createElement("small");
+            category.textContent =
+                suggestion.category_label || "Accessories";
+
+            details.appendChild(name);
+            details.appendChild(category);
+
+            // Actual matching listing count
+            const count = document.createElement("span");
+            count.className = "accessorie-suggestion-count";
+
+            const listingCount = Number(suggestion.count || 0);
+
+            count.textContent =
+                `${listingCount} ${listingCount === 1 ? "listing" : "listings"}`;
+
+            button.appendChild(details);
+            button.appendChild(count);
+
+            suggestionsBox.appendChild(button);
 
         });
 
-
         // Search all matching accessory results
-        html += `
-            <button
-                type="button"
-                class="accessorie-search-all"
-                data-query="${escapeHTML(q)}"
-                role="option">
-                Search all accessory results for
-                "${escapeHTML(q)}"
-            </button>
-        `;
+        const allButton = document.createElement("button");
 
+        allButton.type = "button";
+        allButton.className = "accessorie-search-all";
 
-        suggestionsBox.innerHTML = html;
+        allButton.setAttribute("role", "option");
+
+        allButton.dataset.query = q;
+
+        allButton.textContent =
+            `Search all accessory results for "${q}"`;
+
+        suggestionsBox.appendChild(allButton);
+
         suggestionsBox.style.display = "block";
-
 
     } catch (error) {
 
         console.error("Accessory suggestions error:", error);
 
         suggestionsBox.style.display = "none";
-
     }
-
 }
+
 
 
 /* =========================================================

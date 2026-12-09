@@ -1224,6 +1224,7 @@ async function toggleFollow(userId, button) {
         button.disabled = false;
     }
 }
+
 /* =========================================================
    TRUCK & BUS  BANNER ADVERTISEMENTS
 ========================================================= */
@@ -2857,17 +2858,13 @@ async function loadTruckSearchSuggestions(query) {
     const suggestionBox =
         document.getElementById("truckSearchSuggestions");
 
-    if (!suggestionBox) {
-        return;
-    }
+    if (!suggestionBox) return;
 
     const searchText = String(query || "").trim();
 
     if (searchText.length < 2) {
-
         suggestionBox.style.display = "none";
         suggestionBox.innerHTML = "";
-
         return;
     }
 
@@ -2897,10 +2894,8 @@ async function loadTruckSearchSuggestions(query) {
 
         suggestionBox.innerHTML = "";
 
-        if (!suggestions.length) {
-
+        if (!data.success || !suggestions.length) {
             suggestionBox.style.display = "none";
-
             return;
         }
 
@@ -2912,16 +2907,39 @@ async function loadTruckSearchSuggestions(query) {
             button.className = "truck-search-suggestion";
             button.setAttribute("role", "option");
 
-            button.textContent =
-                suggestion.label + " · Trucks";
-
             button.dataset.searchValue = suggestion.label;
+
+            // Suggestion name and category
+            const details = document.createElement("span");
+            details.className = "truck-suggestion-details";
+
+            const name = document.createElement("strong");
+            name.textContent = suggestion.label;
+
+            const category = document.createElement("small");
+            category.textContent =
+                suggestion.category_label || "Trucks";
+
+            details.appendChild(name);
+            details.appendChild(category);
+
+            // Actual published listing count
+            const count = document.createElement("span");
+            count.className = "truck-suggestion-count";
+
+            const listingCount = Number(suggestion.count || 0);
+
+            count.textContent =
+                `${listingCount} ${listingCount === 1 ? "listing" : "listings"}`;
+
+            button.appendChild(details);
+            button.appendChild(count);
 
             suggestionBox.appendChild(button);
 
         });
 
-        // Add option to search the exact entered phrase
+        // Search the exact phrase typed by the customer
         const allResultsButton = document.createElement("button");
 
         allResultsButton.type = "button";
@@ -2946,7 +2964,6 @@ async function loadTruckSearchSuggestions(query) {
         suggestionBox.style.display = "none";
     }
 }
-
 
 /* =========================================================
    INITIALIZE TRUCK SEARCH

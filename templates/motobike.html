@@ -963,7 +963,7 @@ function getCategoryLabel(value) {
     if (
         categoryValue === "bike" ||
         categoryValue === "motobike" ||
-        categoryValue === "motorbike" ||
+        categoryValue === "motorbikes" ||
         categoryValue === "motorbikes"
     ) {
         return "Bikes";
@@ -2870,13 +2870,10 @@ async function loadMotobikeSearchSuggestions(query) {
 
     if (!suggestionsBox) return;
 
-    if (!q) {
-
+    if (q.length < 2) {
         suggestionsBox.style.display = "none";
         suggestionsBox.innerHTML = "";
-
         return;
-
     }
 
     try {
@@ -2899,42 +2896,71 @@ async function loadMotobikeSearchSuggestions(query) {
             ? data.suggestions
             : [];
 
-        let html = "";
+        suggestionsBox.innerHTML = "";
+
+        if (!data.success || !suggestions.length) {
+            suggestionsBox.style.display = "none";
+            return;
+        }
 
         suggestions.forEach(suggestion => {
 
-            const label = typeof suggestion === "string"
-                ? suggestion
-                : suggestion.label;
+            const label = suggestion.label;
 
             if (!label) return;
 
-            html += `
-                <button
-                    type="button"
-                    class="motobike-search-suggestion"
-                    data-query="${escapeHTML(label)}"
-                    role="option">
-                    ${escapeHTML(label)}
-                </button>
-            `;
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "motobike-search-suggestion";
+            button.setAttribute("role", "option");
+            button.dataset.query = label;
+
+            // Suggestion name and category
+            const details = document.createElement("span");
+            details.className = "motobike-suggestion-details";
+
+            const name = document.createElement("strong");
+            name.textContent = label;
+
+            const category = document.createElement("small");
+            category.textContent =
+                suggestion.category_label || "Motorbikes";
+
+            details.appendChild(name);
+            details.appendChild(category);
+
+            // Actual matching listing count
+            const count = document.createElement("span");
+            count.className = "motobike-suggestion-count";
+
+            const listingCount = Number(suggestion.count || 0);
+
+            count.textContent =
+                `${listingCount} ${listingCount === 1 ? "listing" : "listings"}`;
+
+            button.appendChild(details);
+            button.appendChild(count);
+
+            suggestionsBox.appendChild(button);
 
         });
 
+        // Search all matching motorbike results
+        const allButton = document.createElement("button");
 
-        // Always allow searching all matching motorbike results
-        html += `
-            <button
-                type="button"
-                class="motobike-search-all"
-                data-query="${escapeHTML(q)}"
-                role="option">
-                Search all motorbike results for
-                "${escapeHTML(q)}"
-            </button>
-        `;
+        allButton.type = "button";
+        allButton.className = "motobike-search-all";
 
-        suggestionsBox.innerHTML = html;
+        allButton.setAttribute("role", "option");
+
+        allButton.dataset.query = q;
+
+        allButton.textContent =
+            `Search all motorbike results for "${q}"`;
+
+        suggestionsBox.appendChild(allButton);
+
         suggestionsBox.style.display = "block";
 
     } catch (error) {
@@ -2942,10 +2968,9 @@ async function loadMotobikeSearchSuggestions(query) {
         console.error("Motorbike suggestions error:", error);
 
         suggestionsBox.style.display = "none";
-
     }
-
 }
+
 
 
 /* =========================================================
