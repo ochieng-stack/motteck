@@ -2105,12 +2105,12 @@ input:focus-visible {
     object-position: center;
 }
 
-.spare-part-search-wrapper {
+.spare_part-search-wrapper {
     position: relative;
     width: 100%;
 }
 
-.spare-part-search-suggestions {
+.spare_part-search-suggestions {
     position: absolute;
     top: 100%;
     left: 0;
@@ -2125,8 +2125,8 @@ input:focus-visible {
     overflow-y: auto;
 }
 
-.spare-part-search-suggestion,
-.spare-part-search-all {
+.spare_part-search-suggestion,
+.spare_part-search-all {
     display: block;
     width: 100%;
     padding: 12px 15px;
@@ -2138,13 +2138,13 @@ input:focus-visible {
     font-size: 14px;
 }
 
-.spare-part-search-suggestion:hover,
-.spare-part-search-all:hover {
+.spare_part-search-suggestion:hover,
+.spare_part-search-all:hover {
     background: #f1f7ff;
     color: #2196f3;
 }
 
-.spare-part-search-all {
+.spare_part-search-all {
     border-top: 1px solid #eee;
     color: #2196f3;
     font-weight: 600;
