@@ -2424,7 +2424,7 @@ def choose_account_type():
 BANNER_PLACEMENTS = {
     "homepage",
     "car",
-    "motorbike",
+    "motobike",
     "truck",
     "spare_part",
     "accessorie"
@@ -3018,7 +3018,6 @@ def submit_post():
 
     CATEGORY_ALIASES = {
         "car": "car",
-        "motorbike": "motobike",
         "motobike": "motobike",
         "truck": "truck",
         "spare_part": "spare_part",
@@ -4687,7 +4686,7 @@ def search_posts():
             (r"\b(accessories|accessory)\b", "accessorie"),
             (r"\b(cars?|sedans?)\b", "car"),
             (r"\b(trucks?)\b", "truck"),
-            (r"\b(motorbikes?|motorcycles?|bikes?)\b", "motobike")
+            (r"\b(motobikes?|motorcycles?|bikes?)\b", "motobike")
         ]
 
         for pattern, category in category_patterns:
@@ -4824,7 +4823,7 @@ from flask import request, jsonify
 SEARCH_CATEGORY_ALIASES = {
     "car": ["car", "cars"],
     "truck": ["truck", "trucks"],
-    "motobike": ["motobike", "motorbike", "motorbikes",
+    "motobike": ["motobike", "motobike", "motobikes",
                  "motorcycle", "motorcycles", "bike", "bikes"],
     "spare_part": ["spare_part", "spare_parts",
                    "spare part", "spare parts"],
@@ -4986,9 +4985,9 @@ def search_post_matches(post, query):
 
     return all(term in searchable_text for term in terms)
 
-
 # ---------------------------------------------------------
 # GET DISTINCT SUGGESTIONS FROM REAL POSTS
+# WITH ACCURATE LISTING COUNTS
 # ---------------------------------------------------------
 
 def get_search_suggestions(posts, query, category=None):
@@ -4998,8 +4997,10 @@ def get_search_suggestions(posts, query, category=None):
     if not query:
         return []
 
-    suggestions = []
-    seen = set()
+    canonical = normalize_search_category(category)
+
+    # Group suggestions by category and label
+    suggestion_groups = {}
 
     for post in posts:
 
@@ -5010,66 +5011,64 @@ def get_search_suggestions(posts, query, category=None):
         if not post_category:
             continue
 
-        # Category-specific labels
-        if category and category != "all":
+        # Keep results inside the requested category
+        if canonical and post_category != canonical:
+            continue
 
-            canonical = normalize_search_category(category)
-
-            if post_category != canonical:
-                continue
-
-        # Build possible suggestion labels from real records
+        # Build candidate names from actual listing records
         candidates = []
 
-        brand = post.get("brand")
-        vehicle_type = post.get("vehicle_type")
         title = post.get("title")
-
-        product_name = post.get("product_name")
-        part_name = post.get("part_name")
-        part_number = post.get("part_number")
-
-        compatible_model = post.get("compatible_model")
-        compatible_vehicle = post.get("compatible_vehicle")
 
         if post_category in ("car", "truck", "motobike"):
 
-            if brand and vehicle_type:
-                candidates.append(
-                    f"{brand} {vehicle_type}"
-                )
-
+            # Vehicle names come from the listing title first.
             if title:
                 candidates.append(title)
 
+            # Fallback only when a listing has no title.
+            elif post.get("brand") and post.get("vehicle_type"):
+                candidates.append(
+                    f"{post.get('brand')} {post.get('vehicle_type')}"
+                )
+
         elif post_category == "spare_part":
 
-            if part_name:
-                candidates.append(part_name)
+            for field in [
+                "part_name",
+                "product_name",
+                "title",
+                "part_number",
+                "compatible_model"
+            ]:
 
-            if part_number:
-                candidates.append(part_number)
+                value = post.get(field)
 
-            if compatible_model:
-                candidates.append(compatible_model)
-
-            if post.get("part_make") and compatible_model:
-                candidates.append(
-                    f"{post.get('part_make')} {compatible_model}"
-                )
+                if value:
+                    candidates.append(value)
 
         elif post_category == "accessorie":
 
-            if product_name:
-                candidates.append(product_name)
+            for field in [
+                "product_name",
+                "title",
+                "compatible_vehicle",
+                "accessory_brand"
+            ]:
 
-            if compatible_vehicle:
-                candidates.append(compatible_vehicle)
+                value = post.get(field)
 
-            if post.get("accessory_brand"):
-                candidates.append(
-                    post.get("accessory_brand")
-                )
+                if value:
+                    candidates.append(value)
+
+        # Avoid counting the same listing more than once
+        # under the same suggestion label.
+        post_id = post.get("id")
+
+        if post_id is None:
+            continue
+
+        seen_in_post = set()
 
         for candidate in candidates:
 
@@ -5080,28 +5079,60 @@ def get_search_suggestions(posts, query, category=None):
 
             normalized = normalize_search_text(candidate)
 
-            if query not in normalized:
+            if not normalized:
                 continue
 
-            if normalized in seen:
+            # Every query word must match the suggestion name.
+            if not all(
+                term in normalized
+                for term in query.split()
+            ):
                 continue
 
-            seen.add(normalized)
+            key = (post_category, normalized)
 
-            suggestions.append({
-                "label": candidate,
-                "category": post_category,
-                "category_label": {
-                    "car": "Cars",
-                    "truck": "Trucks",
-                    "motobike": "Motorbikes",
-                    "spare_part": "Spare Parts",
-                    "accessorie": "Accessories"
-                }.get(post_category, "Other")
-            })
+            if key not in suggestion_groups:
+                suggestion_groups[key] = {
+                    "label": candidate,
+                    "category": post_category,
+                    "category_label": {
+                        "car": "Cars",
+                        "truck": "Trucks",
+                        "motobike": "Motorbikes",
+                        "spare_part": "Spare Parts",
+                        "accessorie": "Accessories"
+                    }.get(post_category, "Other"),
+                    "post_ids": set()
+                }
+
+            if key not in seen_in_post:
+                suggestion_groups[key]["post_ids"].add(
+                    str(post_id)
+                )
+
+                seen_in_post.add(key)
+
+    # Convert grouped suggestions into API response
+    suggestions = []
+
+    for group in suggestion_groups.values():
+
+        suggestions.append({
+            "label": group["label"],
+            "category": group["category"],
+            "category_label": group["category_label"],
+            "count": len(group["post_ids"])
+        })
+
+    # Show suggestions with the most matching listings first
+    suggestions.sort(
+        key=lambda item: (
+            -item["count"],
+            item["label"].lower()
+        )
+    )
 
     return suggestions[:15]
-
 
 # =========================================================
 # HOMEPAGE ONLY - UNIVERSAL CATEGORY SUGGESTIONS
