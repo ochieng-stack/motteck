@@ -1427,6 +1427,42 @@ function insertHomepageBanners(posts, banners) {
 let motteckSearchPosts = [];
 let motteckHomepageData = null;
 
+/* =========================================================
+   COLLECT HOMEPAGE POSTS FOR UNIVERSAL SEARCH
+========================================================= */
+
+function collectHomeSearchPosts(data) {
+
+    const featuredPosts = Array.isArray(data.featured)
+        ? data.featured
+        : [];
+
+    const recentPosts = Array.isArray(data.recent)
+        ? data.recent
+        : [];
+
+    // Combine Featured and Recent listings.
+    const allPosts = [
+        ...featuredPosts,
+        ...recentPosts
+    ];
+
+    // Remove duplicate listings using post ID.
+    const uniquePosts = new Map();
+
+    allPosts.forEach(post => {
+
+        if (!post || !post.id) return;
+
+        uniquePosts.set(String(post.id), post);
+
+    });
+
+    // Store all unique homepage listings for search.
+    motteckSearchPosts = Array.from(uniquePosts.values());
+
+}
+
 function renderHomepagePosts(data) {
 
     motteckHomepageData = data;
