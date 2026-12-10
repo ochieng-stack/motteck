@@ -1658,56 +1658,6 @@ function createPostCard(post) {
                        ${sellerLabel}
                     </button>
 
-                    <div
-                        class="mc-contact-dropdown"
-                        style="
-                            display:none;
-                            position:fixed;
-                            top:calc(100% + 4px);
-                            left:0;
-                            width:180px;
-                            background:#fff;
-                            border:1px solid #ddd;
-                            border-radius:8px;
-                            box-shadow:0 4px 12px rgba(0,0,0,0.15);
-                            z-index:9999;
-                            padding:6px 0;
-                            height:auto;
-                        "
-                    >
-
-                        <a
-                           href="#"
-                           onclick="event.preventDefault();"
-                           class="mc-contact-call"
-                           style="
-                               display:block;
-                               padding:12px;
-                               color:#222;
-                               text-decoration:none;
-                            "
-                        >
-                            <i class="fa-solid fa-phone"></i>
-                            Call
-                        </a>
-
-                        <a
-                           href="#"
-                           onclick="event.preventDefault();"
-                           class="mc-contact-whatsapp"
-                           style="
-                               display:block;
-                               padding:12px;
-                               color:#222;
-                               text-decoration:none;
-                           "
-                        >
-                           <i class="fa-brands fa-whatsapp"></i>
-                           WhatsApp
-                        </a>
-
-                    </div>
-
                 </div>
                 
                 <a
@@ -1803,15 +1753,16 @@ function createPostCard(post) {
     `;
 }
 
-/* ==============================================
-CONTROL CONTACT SELLER
-=============================================*/
+
+/* =========================================================
+   CONTACT SELLER - TRUCKS PAGE
+========================================================= */
 
 function openSellerContactMenu(event, button) {
 
+    event.preventDefault();
     event.stopPropagation();
 
-    // Close any existing menu
     const existingMenu = document.getElementById("sellerContactFloatingMenu");
 
     if (existingMenu) {
@@ -1823,7 +1774,8 @@ function openSellerContactMenu(event, button) {
         existingMenu.remove();
     }
 
-    // Create dropdown menu
+    const phone = String(button.dataset.phone || "").trim();
+
     const menu = document.createElement("div");
 
     menu.id = "sellerContactFloatingMenu";
@@ -1842,35 +1794,37 @@ function openSellerContactMenu(event, button) {
     `;
 
     menu.innerHTML = `
-        <div style="padding:12px;color:#222;cursor:pointer;">
+        <div class="seller-contact-option"
+             data-action="call"
+             style="padding:12px;color:#222;cursor:pointer;">
             <i class="fa-solid fa-phone"></i> Call
         </div>
 
-        <div style="padding:12px;color:#222;cursor:pointer;">
+        <div class="seller-contact-option"
+             data-action="whatsapp"
+             style="padding:12px;color:#222;cursor:pointer;">
             <i class="fa-brands fa-whatsapp"></i> WhatsApp
         </div>
     `;
 
     document.body.appendChild(menu);
 
-    // Position menu beneath the clicked button
     const rect = button.getBoundingClientRect();
 
     menu.style.left = rect.left + "px";
     menu.style.top = rect.bottom + "px";
 
-    // Prevent menu from going outside the screen
     const menuRect = menu.getBoundingClientRect();
 
     if (menuRect.right > window.innerWidth) {
-        menu.style.left = (window.innerWidth - menuRect.width - 10) + "px";
+        menu.style.left =
+            (window.innerWidth - menuRect.width - 10) + "px";
     }
 
     if (menuRect.bottom > window.innerHeight) {
         menu.style.top = (rect.top - menuRect.height) + "px";
     }
 
-    // Close menu and remove listeners
     function closeMenu() {
         menu.remove();
 
@@ -1879,25 +1833,58 @@ function openSellerContactMenu(event, button) {
         window.removeEventListener("resize", closeMenu);
     }
 
-    // Close when clicking outside
     function outsideClick(e) {
         if (!menu.contains(e.target) && !button.contains(e.target)) {
             closeMenu();
         }
     }
 
-    // Close immediately when scrolling
-    window.addEventListener("scroll", closeMenu, true);
+    menu.addEventListener("click", function(e) {
 
-    // Close if screen size changes
+        const option = e.target.closest(".seller-contact-option");
+
+        if (!option) return;
+
+        const action = option.dataset.action;
+
+        closeMenu();
+
+        if (!phone) {
+            alert("Seller phone number is unavailable.");
+            return;
+        }
+
+        let cleanPhone = phone.replace(/\D/g, "");
+
+        // Convert Kenyan local numbers to international format.
+        if (cleanPhone.startsWith("0")) {
+            cleanPhone = "254" + cleanPhone.substring(1);
+        }
+
+        if (action === "call") {
+            window.location.href = "tel:+" + cleanPhone;
+        }
+
+        if (action === "whatsapp") {
+            window.open(
+                "https://wa.me/" + cleanPhone,
+                "_blank",
+                "noopener,noreferrer"
+            );
+        }
+
+    });
+
+    window.addEventListener("scroll", closeMenu, true);
     window.addEventListener("resize", closeMenu);
 
-    // Detect outside clicks
     setTimeout(() => {
         document.addEventListener("click", outsideClick);
     }, 0);
-
 }
+
+window.openSellerContactMenu = openSellerContactMenu;
+
 
 /* =========================================================
    FOLLOW
