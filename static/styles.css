@@ -1791,7 +1791,7 @@ body {
 
     .sticky-categories {
         position: fixed;
-        top: 68px;
+        top: 72px;
         left: 0;
         width: 100%;
         margin: 0;
@@ -1799,7 +1799,7 @@ body {
         display: flex;
         justify-content: flex-start;
         align-items: center;
-        gap: 20px;
+        gap: 12px;
         padding: 10px;
         overflow-x: auto;
         transform: translateY(-120%);
