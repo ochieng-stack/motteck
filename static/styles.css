@@ -1297,10 +1297,11 @@ body {
     display: flex;
     align-items: center;
     gap: 7px;
-    margin: 9px 0;
     color: #10284c;
     font-size: 14px;
     font-weight: 500;
+    margin-top: 2px;
+    margin-bottom: 3px;
 }
 
 .mc-location i {
@@ -1969,12 +1970,12 @@ body {
 #recent-posts .mc-post-card .mc-title {
     font-size: 14px;
     line-height: 1.35;
-    margin-bottom: 7px;
+    margin-bottom: 3px;
 }
 
 #recent-posts .mc-details {
-    gap: 5px;
-    margin-bottom: 8px;
+    gap: 4px;
+    margin-bottom: 3px;
 }
 
 #recent-posts .mc-detail {
@@ -1991,7 +1992,7 @@ body {
 
 #recent-posts .mc-price {
     font-size: 18px;
-    margin: 3px 0 8px;
+    margin: 2px 0 4px;
 }
 
 #recent-posts .mc-description {
@@ -2005,8 +2006,8 @@ body {
 
 #recent-posts .mc-post-actions {
     gap: 5px;
-    padding: 7px 0;
-    margin-bottom: 8px;
+    padding: 4px 0;
+    margin-bottom: 3px;
 }
 
 #recent-posts .mc-post-actions .post-action-btn {
@@ -2028,8 +2029,8 @@ body {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    margin-top: 13px;
-    padding: 11px 12px;
+    margin-top: 5px;
+    padding: 8px 12px;
     border: 1px solid #d8d8d8;
     border-radius: 7px;
     color: #222;
@@ -2084,7 +2085,7 @@ body {
     }
 
     #featured-posts .mc-post-content {
-        padding: 8px;
+        padding: 6px 8px 7px;
     }
 
     #featured-posts .mc-post-card .mc-title {
@@ -2093,6 +2094,33 @@ body {
 
     #featured-posts .mc-price {
         font-size: 16px;
+    }
+    #featured-posts .mc-post-card .mc-title {
+        margin-bottom: 3px;
+        line-height: 1.25;
+    }
+    #featured-posts .mc-details {
+        gap: 4px;
+        margin-bottom: 3px;
+    }
+
+    #featured-posts .mc-location {
+        margin-top: 2px;
+        margin-bottom: 3px;
+    }
+
+    #featured-posts .mc-price {
+        margin: 2px 0 4px;
+    }
+
+    #featured-posts .mc-post-actions {
+        padding: 4px 0;
+        margin-bottom: 3px;
+    }
+
+    #featured-posts .mc-home-view-details {
+        margin-top: 5px;
+        padding: 8px 12px;
     }
 }
 
@@ -2135,7 +2163,7 @@ body {
     }
 
     #recent-posts .mc-post-content {
-        padding: 10px 12px 12px;
+        padding: 7px 12px 8px;
     }
 
     #recent-posts .mc-post-card .mc-title {
@@ -2201,6 +2229,7 @@ body {
         margin: 16px 0 4px;
     }
 }
+
 /* =========================================================
    HOMEPAGE PHOTO COUNTER
 ========================================================= */
