@@ -699,21 +699,34 @@ function createPostCard(post) {
 
 
     /* Details */
+
+    /* =========================================================
+       COMPACT ICON SPECIFICATIONS + LOCATION
+    ========================================================= */
+
     function firstValue(...values) {
         for (const value of values) {
-            if (value !== null && value !== undefined && String(value).trim() !== "") {
+            if (
+                value !== null &&
+                value !== undefined &&
+                String(value).trim() !== ""
+             ){
                 return String(value).trim();
-            }
+             }
         }
+
         return "";
     }
 
-    function detail(label, value) {
+
+    /* Build compact icon pill */
+    function detail(icon, value) {
+
         if (!value) return "";
 
         return `
             <span class="mc-detail">
-                <span class="mc-detail-label">${escapeHTML(label)}</span>
+                <i class="fa-solid ${icon}"></i>
                 <strong>${escapeHTML(value)}</strong>
             </span>
         `;
@@ -722,73 +735,190 @@ function createPostCard(post) {
 
     let detailsHTML = "";
 
+
+    /* VEHICLES */
     if (isVehicle) {
+
         const vehicleType = firstValue(
-            post.vehicle_type, post.body_type, post.make_model, post.type
+            post.vehicle_type,
+            post.body_type,
+            post.make_model,
+            post.type
         );
+
         const vehicle_year = firstValue(post.vehicle_year);
-        const mileage = firstValue(post.mileage, post.kilometers, post.kilometres);
-        const condition = firstValue(post.condition, post.vehicle_condition);
-        const fuel = firstValue(post.fuel_type, post.fuel);
-        const transmission = firstValue(post.transmission, post.gearbox);
+
+        const mileage = firstValue(
+            post.mileage,
+            post.kilometers,
+            post.kilometres
+        );
+
+        const condition = firstValue(
+            post.condition,
+            post.vehicle_condition
+        );
+
+        const fuel = firstValue(
+            post.fuel_type,
+            post.fuel
+        );
+
+        const transmission = firstValue(
+            post.transmission,
+            post.gearbox
+        );
+
+        let vehicleIcon = "fa-car";
+
+        if (["truck", "trucks", "bus", "truck/bus"].includes(category)) {
+            vehicleIcon = "fa-truck";
+        } else if (
+            ["motobike", "motorbike", "motorbikes", "bike", "bikes"].includes(category)
+        ) {
+            vehicleIcon = "fa-motorcycle";
+        }
 
         detailsHTML = [
-            detail("Type", vehicleType),
-            detail("vehicle_year", vehicle_year),
-            detail("Mileage", mileage ? (
-                /km|kilomet/i.test(mileage) ? mileage : mileage + " km"
-            ) : ""),
-            detail("Condition", condition),
-            detail("Fuel", fuel),
-            detail("Transmission", transmission)
+            detail(vehicleIcon, vehicleType),
+            detail("fa-calendar-days", vehicle_year),
+            detail(
+                "fa-gauge-high",
+                mileage
+                    ? (/km|kilomet/i.test(mileage) ? mileage : mileage + " km")
+                    : ""
+            ),
+            detail("fa-shield-halved", condition),
+            detail("fa-gas-pump", fuel),
+            detail("fa-gears", transmission)
         ].join("");
 
-    } else if (isAccessory) {
-        // Accessory-specific information.
-        detailsHTML = [
-            detail("Type", firstValue(
-                post.accessory_type,
-            )),
-            detail("Brand", firstValue(post.brand, post.accessory_brand)),
-            detail("Fits", firstValue(
-                post.compatible_vehicle, post.fits, 
-            )),
-            detail("Condition", firstValue(
-                post.accessory_condition
-            )),
-            detail("Product", firstValue(
-            post.product_name
-            )),            
-        ].join("");
-
-    } else if (isSparePart) {
-        // Spare-part-specific information.
-        detailsHTML = [
-            detail("Part", firstValue(
-                post.part_name, post.part_type, post.product_name, post.type
-            )),
-            detail("Brand", firstValue(post.brand, post.manufacturer)),
-            detail("Fits", firstValue( post.vehicle_compatibility,
-                post.compatible_model
-            )),
-            detail("Part No.", firstValue(
-                post.part_number,
-            )),
-            detail("Condition", firstValue(
-                post.part_condition,
-            )),
-            detail("Year", firstValue(post.part_year)),
-            detail("Position", firstValue(
-                post.part_position, post.position, post.side
-            )),
-            detail("Warranty", firstValue(
-                post.warranty, post.warranty_period
-            ))
-        ].join("");
-
-    } else {
-        detailsHTML = detail("Category", getCategoryLabel(post.category));
     }
+
+
+    /* ACCESSORIES */
+    else if (isAccessory) {
+
+        detailsHTML = [
+
+            detail(
+                "fa-box",
+                firstValue(post.accessory_type)
+            ),
+
+            detail(
+                "fa-tag",
+                firstValue(post.brand, post.accessory_brand)
+            ),
+
+            detail(
+                "fa-car",
+                firstValue(post.compatible_vehicle, post.fits)
+            ),
+
+            detail(
+                "fa-shield-halved",
+                firstValue(post.accessory_condition)
+            ),
+
+            detail(
+                "fa-box-open",
+                firstValue(post.product_name)
+            )
+
+        ].join("");
+
+    }
+
+
+    /* SPARE PARTS */
+    else if (isSparePart) {
+
+        detailsHTML = [
+
+            detail(
+                "fa-gears",
+                firstValue(
+                    post.part_name,
+                    post.part_type,
+                    post.product_name,
+                    post.type
+                )
+            ),
+
+            detail(
+                "fa-tag",
+                firstValue(post.brand, post.manufacturer)
+            ),
+
+            detail(
+                "fa-car",
+                firstValue(
+                    post.vehicle_compatibility,
+                    post.compatible_model
+                )
+            ),
+
+            detail(
+                "fa-barcode",
+                firstValue(post.part_number)
+            ),
+
+            detail(
+                "fa-shield-halved",
+                firstValue(post.part_condition)
+            ),
+
+            detail(
+                "fa-calendar-days",
+                firstValue(post.part_year)
+            ),
+
+            detail(
+                "fa-arrows-left-right",
+                firstValue(post.part_position, post.position, post.side)
+            ),
+
+            detail(
+                "fa-certificate",
+                firstValue(post.warranty, post.warranty_period)
+            )
+
+        ].join("");
+
+    }
+
+
+    /* OTHER CATEGORIES */
+    else {
+
+        detailsHTML = detail(
+            "fa-layer-group",
+            getCategoryLabel(post.category)
+        );
+
+    }
+
+
+    /* =========================================================
+       LISTING LOCATION
+   ========================================================= */
+
+    const listingLocation = firstValue(
+        post.location,
+        post.town,
+        post.business_location
+    );
+
+    const locationHTML = listingLocation
+        ? `
+            <div class="mc-location">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>${escapeHTML(listingLocation)}</span>
+            </div>
+        `
+        : "";
+
 
 
     /* Price */
@@ -868,6 +998,7 @@ function createPostCard(post) {
                 </a>
 
                 ${detailsHTML ? `<div class="mc-details">${detailsHTML}</div>` : ""}
+                ${locationHTML}
                 ${priceHTML}
 
                 <div class="post-actions mc-post-actions">
