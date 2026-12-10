@@ -6171,7 +6171,7 @@ def single_post(post_id):
                 .table("profiles")
                 .select(
                     "id,full_name,account_type,"
-                    "profile_image,business_name,bio,"
+                    "profile_image,business_name,bio,is_verified,"
                     "is_verified,business_phone,"
                     "business_location,business_town"
                 )
@@ -6190,6 +6190,11 @@ def single_post(post_id):
             post["business_name"] = profile.get("business_name")
             post["account_type"] = profile.get("account_type")
             post["profile_image"] = profile.get("profile_image")
+
+            # Seller contact information
+            post["phone"] = profile.get("phone") or ""
+            post["business_phone"] = profile.get("business_phone") or ""
+            
             post["bio"] = profile.get("bio")
             post["is_verified"] = profile.get("is_verified", False)
 
