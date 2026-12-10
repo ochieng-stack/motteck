@@ -1475,6 +1475,13 @@ function renderHomepagePosts(data) {
     const recentPosts = data.recent || [];
     const homepageBanners = data.homepage_banners || [];
 
+    // Hide Featured section when there are no featured listings
+    const featuredSection = document.getElementById("featured-section");
+
+    if (featuredSection) {
+       featuredSection.style.display = featuredPosts.length > 0 ? "" : "none";
+    }
+    
     featured.innerHTML = featuredPosts
         .slice(0, 8)
         .map(post => createPostCard(post))
