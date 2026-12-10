@@ -1465,25 +1465,26 @@ function isMotobikeSalePost(post) {
 }
 
 
-/* Build a Motobike's specifications */
-function createMotobikeDetails(post)  {
+
+/* Build compact icon-based motobike specifications */
+function createMotobikeDetails(post) {
     const details = [];
 
     const makeModel =
         post.make_model ||
         [post.make, post.model].filter(Boolean).join(" ");
 
+    const motobikeType =
+        post.vehicle_type || post.motobike_type;
+
     if (makeModel) {
-        details.push(["Make / Model", makeModel]);
-    } else if (post.vehicle_type || post.motobike_type) {
-        details.push([
-            "Type",
-            post.vehicle_type || post.motobike_type
-        ]);
+        details.push(["fa-motorcycle", makeModel]);
+    } else if (motobikeType) {
+        details.push(["fa-motorcycle", motobikeType]);
     }
 
     if (post.vehicle_year) {
-        details.push(["vehicle_year", post.vehicle_year]);
+        details.push(["fa-calendar-days", post.vehicle_year]);
     }
 
     const mileage =
@@ -1501,50 +1502,50 @@ function createMotobikeDetails(post)  {
             ? mileageNumber.toLocaleString("en-KE") + " km"
             : String(mileage) + " km";
 
-        details.push(["Mileage", mileageText]);
+        details.push(["fa-gauge-high", mileageText]);
     }
 
     if (post.condition) {
-        details.push(["Condition", post.condition]);
+        details.push(["fa-shield-halved", post.condition]);
     }
 
     if (post.fuel_type || post.fuel) {
         details.push([
-            "Fuel",
+            "fa-gas-pump",
             post.fuel_type || post.fuel
         ]);
     }
 
     if (post.transmission) {
-        details.push(["Transmission", post.transmission]);
+        details.push(["fa-gears", post.transmission]);
     }
 
-    if (post.location || post.town) {
-        details.push([
-            "Location",
-            post.location || post.town
-        ]);
-    }
-
-    if (!details.length) {
-        return "";
-    }
+    const location =
+        post.location ||
+        post.town ||
+        post.business_location;
 
     return `
-        <div class="mc-motobike-details">
-            ${details.map(([label, value]) => `
-                <div class="mc-motobike-detail">
-                    <span class="mc-detail-label">
-                        ${escapeHTML(label)}
+        ${details.length ? `
+            <div class="mc-motobike-details">
+                ${details.map(([icon, value]) => `
+                    <span class="mc-motobike-detail">
+                        <i class="fa-solid ${icon}" aria-hidden="true"></i>
+                        <span>${escapeHTML(value)}</span>
                     </span>
-                    <span class="mc-detail-value">
-                        ${escapeHTML(value)}
-                    </span>
-                </div>
-            `).join("")}
-        </div>
+                `).join("")}
+            </div>
+        ` : ""}
+
+        ${location ? `
+            <div class="mc-motobike-location">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>${escapeHTML(location)}</span>
+            </div>
+        ` : ""}
     `;
 }
+
 
 
 /* Build the Motobike photo gallery */

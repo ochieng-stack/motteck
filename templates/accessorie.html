@@ -1444,35 +1444,71 @@ function createPostCard(post) {
         `;
     }
 
+
     /* -----------------------------------------------------
-       ACCCESSORIE DETAILS
+       ACCESSORIE DETAILS - ICON PILLS
     ----------------------------------------------------- */
 
     const details = [
-        { label: "accessory name", value: post.accessory_name },
-        { label: "accessory type", value: post.accessory_type },
-        { label: "Make", value: post.part_make },
-        { label: "Compatible vehicle", value: post.compatible_vehicle },
-        { label: "Year", value: post.part_year },
-        { label: "accessory brand", value: post.accessorie_brand },
-        { label: "accessory condition", value: post.accessory_condition },
-        { label: "Location", value: post.location || post.town }
+        {
+            icon: "fa-box",
+            value: post.accessory_name
+        },
+        {
+            icon: "fa-puzzle-piece",
+            value: post.accessory_type
+        },
+        {
+            icon: "fa-car",
+            value: post.part_make
+        },
+        {
+            icon: "fa-car-side",
+            value: post.compatible_vehicle
+        },
+        {
+            icon: "fa-calendar-days",
+            value: post.part_year
+        },
+        {
+            icon: "fa-tag",
+            value: post.accessorie_brand
+        },
+        {
+            icon: "fa-shield-halved",
+            value: post.accessory_condition
+        }
     ].filter(item =>
         item.value !== null &&
         item.value !== undefined &&
         String(item.value).trim() !== ""
     );
 
-    const detailsHTML = details.length ? `
-        <div class="mc-accessorie-details">
-            ${details.map(item => `
-                <div class="mc-accessorie-detail">
-                    <span>${escapeHTML(item.label)}</span>
-                    <strong>${escapeHTML(item.value)}</strong>
-                </div>
-            `).join("")}
-        </div>
-    ` : "";
+    const location =
+        post.location ||
+        post.town ||
+        post.business_location;
+
+    const detailsHTML = `
+        ${details.length ? `
+            <div class="mc-accessorie-details">
+                ${details.map(item => `
+                    <span class="mc-accessorie-detail">
+                        <i class="fa-solid ${item.icon}" aria-hidden="true"></i>
+                        <span>${escapeHTML(item.value)}</span>
+                    </span>
+                `).join("")}
+            </div>
+        ` : ""}
+
+        ${location ? `
+            <div class="mc-accessorie-location">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>${escapeHTML(location)}</span>
+            </div>
+        ` : ""}
+    `;
+
 
     /* -----------------------------------------------------
        PRICE
