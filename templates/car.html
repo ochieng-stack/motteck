@@ -1457,7 +1457,8 @@ function isCarSalePost(post) {
 }
 
 
-/* Build a car's specifications */
+
+/* Build compact icon-based car specifications */
 function createCarDetails(post) {
     const details = [];
 
@@ -1465,17 +1466,16 @@ function createCarDetails(post) {
         post.make_model ||
         [post.make, post.model].filter(Boolean).join(" ");
 
+    const vehicleType = post.vehicle_type || post.car_type;
+
     if (makeModel) {
-        details.push(["Make / Model", makeModel]);
-    } else if (post.vehicle_type || post.car_type) {
-        details.push([
-            "Type",
-            post.vehicle_type || post.car_type
-        ]);
+        details.push(["fa-car", makeModel]);
+    } else if (vehicleType) {
+        details.push(["fa-car-side", vehicleType]);
     }
 
     if (post.vehicle_year) {
-        details.push(["vehicle_year", post.vehicle_year]);
+        details.push(["fa-calendar-days", post.vehicle_year]);
     }
 
     const mileage =
@@ -1493,50 +1493,50 @@ function createCarDetails(post) {
             ? mileageNumber.toLocaleString("en-KE") + " km"
             : String(mileage) + " km";
 
-        details.push(["Mileage", mileageText]);
+        details.push(["fa-gauge-high", mileageText]);
     }
 
     if (post.condition) {
-        details.push(["Condition", post.condition]);
+        details.push(["fa-shield-halved", post.condition]);
     }
 
     if (post.fuel_type || post.fuel) {
         details.push([
-            "Fuel",
+            "fa-gas-pump",
             post.fuel_type || post.fuel
         ]);
     }
 
     if (post.transmission) {
-        details.push(["Transmission", post.transmission]);
+        details.push(["fa-gears", post.transmission]);
     }
 
-    if (post.location || post.town) {
-        details.push([
-            "Location",
-            post.location || post.town
-        ]);
-    }
-
-    if (!details.length) {
-        return "";
-    }
+    const location =
+        post.location ||
+        post.town ||
+        post.business_location;
 
     return `
-        <div class="mc-car-details">
-            ${details.map(([label, value]) => `
-                <div class="mc-car-detail">
-                    <span class="mc-detail-label">
-                        ${escapeHTML(label)}
+        ${details.length ? `
+            <div class="mc-car-details">
+                ${details.map(([icon, value]) => `
+                    <span class="mc-car-detail">
+                        <i class="fa-solid ${icon}" aria-hidden="true"></i>
+                        <span>${escapeHTML(value)}</span>
                     </span>
-                    <span class="mc-detail-value">
-                        ${escapeHTML(value)}
-                    </span>
-                </div>
-            `).join("")}
-        </div>
+                `).join("")}
+            </div>
+        ` : ""}
+
+        ${location ? `
+            <div class="mc-car-location">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>${escapeHTML(location)}</span>
+            </div>
+        ` : ""}
     `;
 }
+
 
 
 /* Build the car photo gallery */
