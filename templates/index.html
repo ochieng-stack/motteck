@@ -800,29 +800,62 @@ function createPostCard(post) {
 
         detailsHTML = [
 
+            // 1. Accessory type
             detail(
                 "fa-box",
-                firstValue(post.accessory_type)
+                firstValue(
+                    post.accessory_type,
+                    post.product_type
+                )
             ),
 
+            // 2. Brand
             detail(
                 "fa-tag",
-                firstValue(post.brand, post.accessory_brand)
+                firstValue(
+                    post.brand,
+                    post.accessory_brand
+                )
             ),
 
+            // 3. Compatible vehicle
             detail(
                 "fa-car",
-                firstValue(post.compatible_vehicle, post.fits)
+                firstValue(
+                    post.compatible_vehicle,
+                    post.compatibility,
+                    post.fits,
+                    post.vehicle_make
+                )
             ),
 
+            // 4. Condition
             detail(
                 "fa-shield-halved",
-                firstValue(post.accessory_condition)
+                firstValue(
+                    post.accessory_condition,
+                    post.condition
+                )
             ),
 
+            // 5. Product name
             detail(
                 "fa-box-open",
-                firstValue(post.product_name)
+                firstValue(
+                    post.product_name,
+                    post.title
+                )
+            ),
+
+            // 6. Specifications
+            detail(
+                "fa-list-check",
+                firstValue(
+                    post.specifications,
+                    post.accessory_size,
+                    post.accessory_color,
+                    post.material
+                )
             )
 
         ].join("");
@@ -835,6 +868,7 @@ function createPostCard(post) {
 
         detailsHTML = [
 
+            // 1. Part name/type
             detail(
                 "fa-gears",
                 firstValue(
@@ -845,42 +879,49 @@ function createPostCard(post) {
                 )
             ),
 
+            // 2. Brand
             detail(
                 "fa-tag",
-                firstValue(post.brand, post.manufacturer)
+                firstValue(
+                    post.brand,
+                    post.manufacturer
+                )
             ),
 
+            // 3. Compatible vehicle
             detail(
                 "fa-car",
                 firstValue(
                     post.vehicle_compatibility,
-                    post.compatible_model
+                    post.compatible_model,
+                    post.compatibility,
+                    post.vehicle_make
                 )
             ),
 
+            // 4. Part number
             detail(
                 "fa-barcode",
                 firstValue(post.part_number)
             ),
 
+            // 5. Condition
             detail(
                 "fa-shield-halved",
-                firstValue(post.part_condition)
+                firstValue(
+                    post.part_condition,
+                    post.condition
+                )
             ),
 
+            // 6. Year
             detail(
                 "fa-calendar-days",
-                firstValue(post.part_year)
-            ),
-
-            detail(
-                "fa-arrows-left-right",
-                firstValue(post.part_position, post.position, post.side)
-            ),
-
-            detail(
-                "fa-certificate",
-                firstValue(post.warranty, post.warranty_period)
+                firstValue(
+                    post.part_year,
+                    post.year,
+                    post.vehicle_year
+                )
             )
 
         ].join("");
@@ -906,7 +947,8 @@ function createPostCard(post) {
     const listingLocation = firstValue(
         post.location,
         post.town,
-        post.business_location
+        post.business_location,
+        post.business_town
     );
 
     const locationHTML = listingLocation

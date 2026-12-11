@@ -334,82 +334,193 @@
         {% endif %}
 
 
-        <!-- CATEGORY-SPECIFIC DETAILS -->
+        <!-- =========================================================
+            CATEGORY-SPECIFIC DETAILS
+        ========================================================= -->
+
         {% set current_category = (post.category or '')|lower %}
 
         {% set vehicle_categories = [
-            'car',
-            'truck',
-            'motobike',
-            'motorbike',
-            'bike'
+            'car', 'truck', 'motobike', 'motorbike', 'bike'
         ] %}
 
-        {% set product_categories = [
-            'accessorie',
-            'accessory',
-            'accessories',
-            'spare_part',
-            'sparepart'
+        {% set accessory_categories = [
+            'accessorie', 'accessory', 'accessories'
         ] %}
 
+        {% set spare_categories = [
+            'spare_part', 'sparepart'
+        ] %}
 
-        <!-- VEHICLE DETAILS -->
+        {% set details = [] %}
+
+
+        <!-- =========================================================
+            VEHICLE DETAILS: CAR / TRUCK / MOTORBIKE
+        ========================================================= -->
+
         {% if current_category in vehicle_categories %}
+
+             {% if post.get('vehicle_type') %}
+                 {% set _ = details.append(('fa-car-side', 'Type', post.get('vehicle_type'))) %}
+             {% endif %}
+
+             {% if post.get('year') %}
+                 {% set _ = details.append(('fa-calendar-days', 'Year', post.get('year'))) %}
+             {% endif %}
+
+             {% set mileage = post.get('mileage') or post.get('milage') %}
+
+             {% if mileage is not none and mileage != '' %}
+                 {% set _ = details.append(('fa-road', 'Mileage', "{:,}".format(mileage|int) ~ ' km')) %}
+             {% endif %}
+ 
+             {% if post.get('condition') %}
+                 {% set _ = details.append(('fa-circle-check', 'Condition', post.get('condition'))) %}
+             {% endif %}
+
+             {% if post.get('fuel') %}
+                 {% set _ = details.append(('fa-gas-pump', 'Fuel', post.get('fuel'))) %}
+             {% endif %}
+
+             {% set transmission = post.get('transmission') or post.get('transmision') %}
+
+             {% if transmission %}
+                 {% set _ = details.append(('fa-gears', 'Transmission', transmission)) %}
+             {% endif %}
+
+
+        <!-- =========================================================
+            ACCESSORY DETAILS
+        ========================================================= -->
+
+        {% elif current_category in accessory_categories %}
+
+            {% set accessory_name = post.get('accessory_name') or post.get('accessory_type') or post.get('product_name') %}
+
+            {% set accessory_brand = post.get('brand') or post.get('accessorie_brand') or post.get('accessory_brand') %}
+
+            {% set accessory_make = post.get('part_make') or post.get('vehicle_make') %}
+
+            {% set accessory_compatibility = post.get('compatible_vehicle') or post.get('compatibility') or post.get('cpmpactibility') %}
+
+            {% set accessory_year = post.get('part_year') or post.get('year') %}
+
+            {% set accessory_condition = post.get('accessory_condition') or post.get('condition') %}
+
+            {% if accessory_name %}
+                {% set _ = details.append(('fa-box', 'Product', accessory_name)) %}
+            {% endif %}
+
+            {% if accessory_brand %}
+                {% set _ = details.append(('fa-tag', 'Brand', accessory_brand)) %}
+            {% endif %}
+
+            {% if accessory_make %}
+                {% set _ = details.append(('fa-car', 'Vehicle Make', accessory_make)) %}
+            {% endif %}
+
+            {% if accessory_compatibility %}
+                {% set _ = details.append(('fa-car-side', 'Fits', accessory_compatibility)) %}
+            {% endif %}
+
+            {% if accessory_year %}
+                {% set _ = details.append(('fa-calendar-days', 'Year', accessory_year)) %}
+            {% endif %}
+
+            {% if accessory_condition %}
+                {% set _ = details.append(('fa-circle-check', 'Condition', accessory_condition)) %}
+            {% endif %}
+
+
+        <!-- =========================================================
+            SPARE PART DETAILS
+        ========================================================= -->
+
+        {% elif current_category in spare_categories %}
+
+            {% set part_name = post.get('part_name') or post.get('part_type') or post.get('product_name') %}
+
+            {% set part_brand = post.get('brand') or post.get('manufacturer') %}
+
+            {% set part_compatibility = post.get('compatibility') or post.get('cpmpactibility') or post.get('compatible_model') %}
+
+            {% set part_make = post.get('part_make') or post.get('vehicle_make') %}
+
+            {% if not part_compatibility and part_make %}
+                {% set part_compatibility = part_make %}
+            {% elif part_compatibility and part_make and part_make not in part_compatibility %}
+                {% set part_compatibility = part_make ~ ' ' ~ part_compatibility %}
+            {% endif %}
+
+            {% set part_year = post.get('part_year') or post.get('year') %}
+
+            {% set part_number = post.get('part_number') %}
+
+            {% set part_condition = post.get('part_condition') or post.get('condition') %}
+
+            {% if part_name %}
+                {% set _ = details.append(('fa-gears', 'Part', part_name)) %}
+            {% endif %}
+
+            {% if part_brand %}
+                {% set _ = details.append(('fa-tag', 'Brand', part_brand)) %}
+            {% endif %}
+
+            {% if part_compatibility %}
+                {% set _ = details.append(('fa-car', 'Fits', part_compatibility)) %}
+            {% endif %}
+
+            {% if part_year %}
+                {% set _ = details.append(('fa-calendar-days', 'Year', part_year)) %}
+            {% endif %}
+
+            {% if part_number %}
+                {% set _ = details.append(('fa-barcode', 'Part No', part_number)) %}
+            {% endif %}
+
+            {% if part_condition %}
+                {% set _ = details.append(('fa-circle-check', 'Condition', part_condition)) %}
+            {% endif %}
+
+        {% endif %}
+
+
+        <!-- =========================================================
+             DISPLAY SIX DETAIL PILLS + LOCATION
+        ========================================================= -->
+
+        {% if current_category in vehicle_categories + accessory_categories + spare_categories %}
 
         <div class="post-details">
 
             <div class="post-details-grid">
 
-                {% if post.vehicle_type %}
+                {% for icon, label, value in details[:6] %}
 
                 <div class="post-detail-item">
-                    <i class="fa-solid fa-car-side"></i>
+                    <i class="fa-solid {{ icon }}"></i>
                     <span>
-                        Type:
-                        <strong>{{ post.vehicle_type }}</strong>
+                        {{ label }}:
+                        <strong>{{ value }}</strong>
                     </span>
                 </div>
 
-                {% endif %}
-
-                {% if post.year is defined and post.year is not none and post.year != '' %}
-
-                <div class="post-detail-item">
-                    <i class="fa-solid fa-calendar"></i>
-                    <span>
-                        Year:
-                        <strong>{{ post.year }}</strong>
-                    </span>
-                </div>
-
-                {% endif %}
-
-                {% if post.mileage is defined and post.mileage is not none and post.mileage != '' %}
-
-                <div class="post-detail-item">
-                    <i class="fa-solid fa-road"></i>
-                    <span>
-                        Mileage:
-                        <strong>{{ "{:,}".format(post.mileage|int) }} km</strong>
-                    </span>
-                </div>
-
-                {% endif %}
-
-                {% if post.condition %}
-
-                <div class="post-detail-item">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span>
-                        Condition:
-                        <strong>{{ post.condition }}</strong>
-                    </span>
-                </div>
-
-                {% endif %}
+                {% endfor %}
 
             </div>
+
+            <!-- LOCATION ROW -->
+            {% set listing_location = post.get('location') or post.get('town') or post.get('business_location') or post.get('business_town') %}
+
+            {% if listing_location %}
+
+            <div class="post-detail-location">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>{{ listing_location }}</span>
+            </div>
+
+            {% endif %}
 
             <!-- PRICE -->
             {% if post.price is defined and post.price is not none and post.price != '' %}
@@ -426,7 +537,15 @@
 
         </div>
 
-        <!-- VEHICLE ACTIONS -->
+        {% endif %}
+
+
+        <!-- =========================================================
+            VEHICLE ACTIONS
+        ========================================================= -->
+
+        {% if current_category in vehicle_categories %}
+
         <div class="post-contact-actions">
 
             <button
@@ -438,7 +557,7 @@
                 Contact Seller
             </button>
 
-            <a href="{{ url_for('request_motteck', post_id=post.id,) }}"
+            <a href="{{ url_for('request_motteck', post_id=post.id) }}"
                class="post-contact-btn request-motteck">
 
                 <i class="fa-solid fa-handshake"></i>
@@ -451,91 +570,12 @@
         {% endif %}
 
 
-        <!-- PRODUCT DETAILS: ACCESSORIES / SPARE PARTS -->
-        {% if current_category in product_categories %}
+        <!-- =========================================================
+            ACCESSORY / SPARE PART ACTIONS
+        ========================================================= -->
 
-        <div class="post-details">
+        {% if current_category in accessory_categories + spare_categories %}
 
-            <div class="post-details-grid">
-
-                {% if post.product_name %}
-
-                <div class="post-detail-item">
-                    <i class="fa-solid fa-box"></i>
-                    <span>
-                        Product:
-                        <strong>{{ post.product_name }}</strong>
-                    </span>
-                </div>
-
-                {% endif %}
-
-                {% if post.brand %}
-
-                <div class="post-detail-item">
-                    <i class="fa-solid fa-tag"></i>
-                    <span>
-                        Brand:
-                        <strong>{{ post.brand }}</strong>
-                    </span>
-                </div>
-
-                {% endif %}
-
-                {% if post.part_number %}
-
-                <div class="post-detail-item">
-                    <i class="fa-solid fa-barcode"></i>
-                    <span>
-                        Part No:
-                        <strong>{{ post.part_number }}</strong>
-                    </span>
-                </div>
-
-                {% endif %}
-
-                {% if post.compatibility %}
-
-                <div class="post-detail-item">
-                    <i class="fa-solid fa-car"></i>
-                    <span>
-                        Fits:
-                        <strong>{{ post.compatibility }}</strong>
-                    </span>
-                </div>
-
-                {% endif %}
-
-                {% if post.location %}
-
-                <div class="post-detail-item">
-                    <i class="fa-solid fa-location-dot"></i>
-                    <span>
-                        Location:
-                        <strong>{{ post.location }}</strong>
-                    </span>
-                </div>
-
-                {% endif %}
-
-            </div>
-
-            <!-- PRICE -->
-            {% if post.price is defined and post.price is not none and post.price != '' %}
-
-            <div class="post-price">
-
-                <span class="post-price-label">Price</span>
-
-                KSh {{ "{:,.0f}".format(post.price|float) }}
-
-            </div>
-
-            {% endif %}
-
-        </div>
-
-        <!-- PRODUCT ACTIONS -->
         <div class="post-contact-actions">
 
             <a href="{% if session.get('user_logged_in') %}
@@ -544,11 +584,13 @@
                {{ url_for('order_enquiry', post_id=post.id) }}
             {% endif %}"
             class="post-contact-btn buy-now">
+
                 <i class="fa-solid fa-cart-shopping"></i>
                 Buy Now
+
             </a>
 
-            <a href="{{ url_for('request_motteck', post_id=post.id,) }}"
+            <a href="{{ url_for('request_motteck', post_id=post.id) }}"
                class="post-contact-btn request-motteck">
 
                 <i class="fa-solid fa-handshake"></i>
@@ -591,9 +633,6 @@
         </div>
 
         {% endif %}
-
-
-        <!-- PHOTO GALLERY -->
 
         <!-- =========================================================
               PHOTO GALLERY

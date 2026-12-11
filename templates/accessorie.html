@@ -1446,60 +1446,85 @@ function createPostCard(post) {
 
 
     /* -----------------------------------------------------
-       ACCESSORIE DETAILS - ICON PILLS
+       ACCESSORIE DETAILS - 6 ICON PILLS + LOCATION
     ----------------------------------------------------- */
+
+    function firstAccessoryValue(...values) {
+        for (const value of values) {
+            if (
+                value !== null &&
+                value !== undefined &&
+                String(value).trim() !== ""
+            ) {
+                return String(value).trim();
+            }
+        }
+
+        return "";
+    }
 
     const details = [
         {
             icon: "fa-box",
-            value: post.accessory_name
-        },
-        {
-            icon: "fa-puzzle-piece",
-            value: post.accessory_type
-        },
-        {
-            icon: "fa-car",
-            value: post.part_make
-        },
-        {
-            icon: "fa-car-side",
-            value: post.compatible_vehicle
-        },
-        {
-            icon: "fa-calendar-days",
-            value: post.part_year
+            value: firstAccessoryValue(
+                post.accessory_name,
+                post.accessory_type
+            )
         },
         {
             icon: "fa-tag",
-            value: post.accessorie_brand
+            value: firstAccessoryValue(
+                post.accessorie_brand,
+                post.brand,
+                post.accessory_brand
+            )
+        },
+        {
+            icon: "fa-car",
+            value: firstAccessoryValue(
+                post.part_make,
+                post.vehicle_make
+            )
+        },
+        {
+            icon: "fa-car-side",
+            value: firstAccessoryValue(
+                post.compatible_vehicle,
+                post.compatibility
+            )
+        },
+        {
+            icon: "fa-calendar-days",
+            value: firstAccessoryValue(
+                post.part_year,
+                post.year
+            )
         },
         {
             icon: "fa-shield-halved",
-            value: post.accessory_condition
+            value: firstAccessoryValue(
+                post.accessory_condition,
+                post.condition
+            )
         }
-    ].filter(item =>
-        item.value !== null &&
-        item.value !== undefined &&
-        String(item.value).trim() !== ""
+    ].filter(item => item.value);
+
+    const location = firstAccessoryValue(
+        post.location,
+        post.town,
+        post.business_location,
+        post.business_town
     );
 
-    const location =
-        post.location ||
-        post.town ||
-        post.business_location;
-
     const detailsHTML = `
-        ${details.length ? `
-            <div class="mc-accessorie-details">
-                ${details.map(item => `
-                    <span class="mc-accessorie-detail">
-                        <i class="fa-solid ${item.icon}" aria-hidden="true"></i>
-                        <span>${escapeHTML(item.value)}</span>
-                    </span>
-                `).join("")}
-            </div>
-        ` : ""}
+        <div class="mc-accessorie-details">
+            ${details.map(item => `
+                <span class="mc-accessorie-detail">
+                    <i class="fa-solid ${item.icon}" aria-hidden="true"></i>
+                    <span>${escapeHTML(item.value)}</span>
+                </span>
+            `).join("")}
+        </div>
 
         ${location ? `
             <div class="mc-accessorie-location">
@@ -1556,40 +1581,6 @@ function createPostCard(post) {
             </div>
         `;
     }
-
-    /* -----------------------------------------------------
-       DESCRIPTION PREVIEW
-    ----------------------------------------------------- */
-
-    const descriptionId =
-        "accessorie-description-" +
-        postId.replace(/[^a-zA-Z0-9_-]/g, "");
-
-    const safeDescription =
-        escapeHTML(description).replace(/\n/g, "<br>");
-
-    const needsToggle = description.trim().length > 160;
-
-    const descriptionHTML = description.trim() ? `
-        <div
-            id="${escapeHTML(descriptionId)}"
-            class="mc-accessorie-description-wrap ${needsToggle ? "mc-accessorie-description-collapsed" : ""}"
-        >
-            <div class="mc-accessorie-description-text">
-                ${safeDescription}
-            </div>
-        </div>
-
-        ${needsToggle ? `
-            <button
-                type="button"
-                class="mc-accessorie-see-more"
-                aria-expanded="false"
-                onclick="toggleAccessorieDescription('${escapeHTML(descriptionId)}', this)"
-            >See more</button>
-        ` : ""}
-    ` : "";
-
 
     /* -----------------------------------------------------
        PHOTO GALLERY
