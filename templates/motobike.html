@@ -473,8 +473,6 @@
     class="featured-section"
 >
 
-    <h2>Featured BIKES</h2>
-
     <div
         id="featured-posts"
         class="post-container featured-posts"
@@ -2947,7 +2945,7 @@ async function loadMotobikeSearchSuggestions(query) {
 
         const url =
             `/motteck-search-suggestions?q=${encodeURIComponent(q)}` +
-            `&category=${encodeURIComponent MOTOBIKE_SEARCH_CATEGORY)}`;
+            `&category=${encodeURIComponent (MOTOBIKE_SEARCH_CATEGORY)}`;
 
         const response = await fetch(url, {
             credentials: "same-origin"
