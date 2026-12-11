@@ -125,32 +125,31 @@ body{
 ========================================= */
 
 .category-search:has(#carSearch) {
-    width: 100%;
+    width: 75%;
     margin-top: 140px;
     padding: 0 15px 12px;
     display: flex;
     justify-content: center;
     align-items: center;
     box-sizing: border-box;
-
     position: sticky;
     top: 110px;
     z-index: 900;
-
+    margin: 20px auto;
     background: #f8f9fb;
     transition: box-shadow 0.25s ease;
 }
 
 /* Search wrapper */
-.category-search:has(#truckSearch) .car-search-wrapper {
-    width: 100%;
+.category-search:has(#carSearch) .car-search-wrapper {
+    width: 75%;
     max-width: 500px;
     position: relative;
 }
 
 /* Input */
 .category-search:has(#carSearch) #carSearch {
-    width: 100%;
+    width:100%;
     padding: 14px 20px;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -2017,6 +2016,9 @@ body{
     order: 3;
 }
 
+.recent-header .view-all {
+    margin-left: auto;
+}
 .view-all:hover {
     background: #0878ee;
     color: white;
@@ -2028,7 +2030,7 @@ body{
 }
 
 @media (max-width: 600px){
-    .recent-heaader {
+    .recent-header {
         gap: 9px;
         margin: 20px 0 15px;
     }
