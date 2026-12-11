@@ -372,19 +372,17 @@
 
 
     <a
-        href="{{ url_for('car') }}" >
+        href="{{ url_for('car') }}">
         CAR
     </a>
 
 
-    <a href="{{ url_for('truck') }}" >
+    <a href="{{ url_for('truck') }}">
         TRUCK/BUS
     </a>
 
 
-    <a href="{{ url_for('motobike') }}"
-    class="active"
-    >
+    <a href="{{ url_for('motobike') }}" class="active">
         BIKES
     </a>
 
@@ -421,9 +419,9 @@
             type="text"
             id="motobikeSearch"
             class="search-input"
-            placeholder="Search Bikes by make or model..."
+            placeholder="Search bikes by make, model or variant..."
             autocomplete="off"
-            aria-label="Search bikes"
+            aria-label="Search motobikes"
             aria-autocomplete="list"
             aria-controls="motobikeSearchSuggestions"
         >
@@ -440,7 +438,7 @@
 </div>
 
 <!-- =====================================
-     MOTOBIKE SEARCH RESULTS
+     MOTORBIKE SEARCH RESULTS
 ===================================== -->
 
 <section
@@ -450,17 +448,10 @@
 >
 
     <div class="recent-header">
-
         <div class="recent-title">
-
             <i class="fa-solid fa-magnifying-glass"></i>
-
-            <h2 id="motobike-search-results-title">
-                Bike Search Results
-            </h2>
-
+            <h2 id="motobike-search-results-title">Car Search Results</h2>
         </div>
-
     </div>
 
     <div class="recent-line"></div>
@@ -474,7 +465,7 @@
 
 
 <!-- =====================================
-     FEATURED motobike
+     FEATURED BIKES
 ===================================== -->
 
 <section
@@ -482,7 +473,7 @@
     class="featured-section"
 >
 
-    <h2>Featured motorbike</h2>
+    <h2>Featured BIKES</h2>
 
     <div
         id="featured-posts"
@@ -493,7 +484,7 @@
 
 
 <!-- =====================================
-     RECENT motobike
+     RECENT BIKES
 ===================================== -->
 
 <section
@@ -501,23 +492,27 @@
     class="recent-section"
 >
 <div class="recent-header">
+
     <div class="recent-title">
         <i class="fa-solid fa-motorcycle"></i>
-        <h2 class="recent">Recent Motorbike</h2>
+        <h2 class="recent">Explore Bikes</h2>
     </div>
-</div>
 
-<div class="recent-line"></div>
-<a href="motobike.html" class="view-all">View All<i class="fasfa-arrow-right"></i></a>
+    <a href="/motobike" class="view-all">
+        View All
+        <i class="fa-solid fa-arrow-right"></i>
+    </a>
+
     <div
         id="motobikePost"
         class="post-container recent-posts"
     ></div>
+</div>
+
+<div class="recent-line"></div>
 
 </section>
 
-
-</section>
 
 
 
@@ -963,7 +958,7 @@ function getCategoryLabel(value) {
     if (
         categoryValue === "bike" ||
         categoryValue === "motobike" ||
-        categoryValue === "motorbikes" ||
+        categoryValue === "motorbike" ||
         categoryValue === "motorbikes"
     ) {
         return "Bikes";
@@ -1008,7 +1003,7 @@ function createAuthorHeader(post) {
         "MOTTECK User";
 
     const category =
-        post.category || "motobike";
+        post.category || "Motobike";
 
     /*
        IMPORTANT:
@@ -1169,7 +1164,6 @@ function createAuthorHeader(post) {
 
     `;
 }
-
 /* =========================================================
    TOGGLE FOR FOLLOW
 ========================================================= */
@@ -1226,7 +1220,7 @@ async function toggleFollow(userId, button) {
 }
 
 /* =========================================================
-   MOTOBIKE BANNER ADVERTISEMENTS
+   MOTORBIKE BANNER ADVERTISEMENTS
 ========================================================= */
 
 let motteckMotobikeBanners = [];
@@ -1291,9 +1285,9 @@ function createBannerCard(banner) {
 }
 
 
-/* Load advertisements assigned to Motobike */
+/* Load advertisements assigned to Motorbike */
 
-async function loadMotobikeBanners() {
+async function loadMotorbikeBanners() {
 
     try {
 
@@ -1311,7 +1305,7 @@ async function loadMotobikeBanners() {
 
         const data = await response.json();
 
-        motteckMotobikeBanners =
+        motteckMotorbikeBanners =
             Array.isArray(data.banners)
                 ? data.banners
                 : [];
@@ -1319,11 +1313,11 @@ async function loadMotobikeBanners() {
     } catch (error) {
 
         console.error(
-            "Motobike banner loading error:",
+            "Motorbike banner loading error:",
             error
         );
 
-        motteckMotobikeBanners = [];
+        motteckMotorbikeBanners = [];
 
     }
 
@@ -1331,7 +1325,7 @@ async function loadMotobikeBanners() {
 
 
 /* =========================================================
-   CREATE motobike POST CARD
+   CREATE MOTORBIKE POST CARD
 ========================================================= */
 
 function normalizePostImage(image) {
@@ -1412,7 +1406,7 @@ function getPostImages(post) {
 
 
 /* Format Kenyan shilling prices */
-function formatMotobikePrice(value) {
+function formatMotorbikePrice(value) {
     if (
         value === null ||
         value === undefined ||
@@ -1435,8 +1429,8 @@ function formatMotobikePrice(value) {
 }
 
 
-/* Check whether this is a Motobike listing for sale */
-function isMotobikeSalePost(post) {
+/* Check whether this is a motorbike listing for sale */
+function isMotorbikeSalePost(post) {
     const values = [
         post.post_type,
         post.type,
@@ -1466,21 +1460,20 @@ function isMotobikeSalePost(post) {
 
 
 
-/* Build compact icon-based motobike specifications */
-function createMotobikeDetails(post) {
+/* Build compact icon-based motorbike specifications */
+function createMotorbikeDetails(post) {
     const details = [];
 
     const makeModel =
         post.make_model ||
         [post.make, post.model].filter(Boolean).join(" ");
 
-    const motobikeType =
-        post.vehicle_type || post.motobike_type;
+    const vehicleType = post.vehicle_type || post.motobike_type;
 
     if (makeModel) {
         details.push(["fa-motorcycle", makeModel]);
-    } else if (motobikeType) {
-        details.push(["fa-motorcycle", motobikeType]);
+    } else if (vehicleType) {
+        details.push(["fa-motorcycle", vehicleType]);
     }
 
     if (post.vehicle_year) {
@@ -1548,8 +1541,8 @@ function createMotobikeDetails(post) {
 
 
 
-/* Build the Motobike photo gallery */
-function createMotobikeGallery(post, postId, title) {
+/* Build the MOTORBIKE photo gallery */
+function createMotorbikeGallery(post, postId, title) {
     const images = getPostImages(post);
 
     // Count only photos actually uploaded by the seller
@@ -1560,7 +1553,7 @@ function createMotobikeGallery(post, postId, title) {
         ? images[0]
         : "/static/images/default.jpg";
 
-    const safeTitle = escapeHTML(title || "Motobike for sale");
+    const safeTitle = escapeHTML(title || "Motorbike for sale");
     const postURL = "/post/" + encodeURIComponent(postId);
 
     return `
@@ -1590,11 +1583,11 @@ function createMotobikeGallery(post, postId, title) {
 }
 
 
-/* Main Motobike card */
+/* Main motorbike card */
 function createPostCard(post) {
     const postId = String(post.id || "");
 
-    const title = post.title || "Untitled motobike listing";
+    const title = post.title || "Untitled motorbike listing";
     const safeTitle = escapeHTML(title);
 
     const sponsored = Boolean(
@@ -1607,7 +1600,7 @@ function createPostCard(post) {
         post.featured
     );
 
-    const salePost = isMotobikeSalePost(post);
+    const salePost = isMotorbikeSalePost(post);
 
     const sellerLabel =
         String(post.account_type || "").toLowerCase() === "business"
@@ -1619,7 +1612,7 @@ function createPostCard(post) {
         post.selling_price ??
         post.amount;
 
-    const price = formatMotobikePrice(priceValue);
+    const price = formatMotorbikePrice(priceValue);
 
     const badges = `
         <div class="mc-motobike-badges">
@@ -1682,7 +1675,7 @@ function createPostCard(post) {
 
             ${createAuthorHeader(post)}
 
-            ${createMotobikeGallery(post, postId, title)}
+            ${createMotorbikeGallery(post, postId, title)}
 
             <div class="mc-motobike-content">
 
@@ -1695,7 +1688,7 @@ function createPostCard(post) {
                     </h3>
                 </a>
 
-                ${createMotobikeDetails(post)}
+                ${createMotorbikeDetails(post)}
 
                 ${price ? `
                     <div class="mc-motobike-price">
@@ -1742,7 +1735,7 @@ function createPostCard(post) {
                     href="/post/${encodeURIComponent(postId)}"
                     class="mc-motobike-view-details"
                 >
-                    View motobike Details
+                    View Motorbike Details
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
 
@@ -1754,8 +1747,9 @@ function createPostCard(post) {
     `;
 }
 
+
 /* =========================================================
-   CONTACT SELLER - MOTOBIKE PAGE
+   CONTACT SELLER - MOTORBIKE PAGE
 ========================================================= */
 
 function openSellerContactMenu(event, button) {
@@ -1884,6 +1878,7 @@ function openSellerContactMenu(event, button) {
 }
 
 window.openSellerContactMenu = openSellerContactMenu;
+
 
 /* =========================================================
    FOLLOW
@@ -2297,42 +2292,59 @@ async function copyPostLink(url) {
 }
 
 /* =========================================================
-   MOTOBIKE SEARCH CONFIGURATION
-========================================================= */
-
-const MOTOBIKE_SEARCH_CATEGORY = "motobike";
-
-let motteckCategoryPosts = [];
-let motobikeSearchTimer = null;
-
-
-/* =========================================================
    LOAD CATEGORY POSTS
 ========================================================= */
 
 async function loadCategoryPosts() {
 
-    const saved = localStorage.getItem(CACHE_KEY);
-    const savedTime = localStorage.getItem(CACHE_TIME_KEY);
 
-    // Show cached posts first
-    if (saved && savedTime) {
+    const saved =
+        localStorage.getItem(
+            CACHE_KEY
+        );
 
-        const age = Date.now() - parseInt(savedTime);
 
-        if (age < CACHE_MINUTES * 60 * 1000) {
+    const savedTime =
+        localStorage.getItem(
+            CACHE_TIME_KEY
+        );
+
+
+    /*
+       Show cached posts first.
+    */
+
+    if (
+        saved &&
+        savedTime
+    ) {
+
+
+        const age =
+            Date.now() -
+            parseInt(savedTime);
+
+
+        if (
+            age <
+            CACHE_MINUTES *
+            60 *
+            1000
+        ) {
+
 
             try {
 
                 const cachedPosts = JSON.parse(saved);
-
                 motteckCategoryPosts = cachedPosts;
-
                 renderPosts(cachedPosts);
 
             } catch (error) {
 
-                console.error("Motorbike cache error:", error);
+                console.error(
+                    "Cache error:",
+                    error
+                );
 
             }
 
@@ -2340,80 +2352,110 @@ async function loadCategoryPosts() {
 
     }
 
-    // Get latest posts from database
+
+
+    /*
+       Get latest posts from database.
+    */
+
     try {
 
-        const response = await fetch("/get_posts", {
-            credentials: "same-origin"
-        });
+
+        const response =
+            await fetch(
+                "/get_posts",
+                {
+                    credentials:
+                        "same-origin"
+                }
+            );
+
 
         if (!response.ok) {
-            throw new Error("Failed to load motorbike posts");
+
+            throw new Error(
+                "Failed to load posts"
+            );
+
         }
 
-        const data = await response.json();
 
-        const posts = Array.isArray(data)
-            ? data
-            : (data.posts || data.data || []);
+        const data =
+            await response.json();
 
-        const categoryPosts = posts.filter(post => {
 
-            const postCategory = String(post.category || "")
-                .toLowerCase()
-                .trim();
+        const posts =
+            Array.isArray(data)
+                ? data
+                : (
+                    data.posts ||
+                    data.data ||
+                    []
+                );
 
-            return [
-                "bike",
-                "bikes",
-                "motobike",
-                "motobikes",
-                "motorbike",
-                "motorbikes",
-                "motorcycle",
-                "motorcycles",
-                "motorbike_bike"
-            ].includes(postCategory);
 
-        });
+        const categoryPosts =
+            posts.filter(
+                post => {
+                    
+                    const postCategory = String(
+                        post.category || ""
+                    ).toLowerCase().trim();
+                    
+                    return ["motobike", "motobikes"].includes(postCategory);
+
+                }
+            );
+
 
         motteckCategoryPosts = categoryPosts;
 
-        // Load current motorbike advertisements
-        await loadMotobikeBanners();
-
-        // Display motorbike posts and banners
+       // Load current motorbike advertisements
+       await loadMotobikeBanners();
+       // Render motorbike together with their banners
         renderPosts(categoryPosts);
 
-        // Update cache
+
         localStorage.setItem(
             CACHE_KEY,
-            JSON.stringify(categoryPosts)
+            JSON.stringify(
+                categoryPosts
+            )
         );
+
 
         localStorage.setItem(
             CACHE_TIME_KEY,
             Date.now()
         );
 
+
     } catch (error) {
 
-        console.error("Motorbike category load error:", error);
+
+        console.error(
+            "Category load error:",
+            error
+        );
+
 
         if (
-            postContainer &&
             !postContainer.innerHTML.trim()
         ) {
 
             postContainer.innerHTML = `
+
                 <p style="
                     grid-column:1/-1;
                     text-align:center;
                     padding:40px;
                     color:#777;
                 ">
+
                     Unable to load posts right now.
+
                 </p>
+
             `;
 
         }
@@ -2424,7 +2466,7 @@ async function loadCategoryPosts() {
 
 
 /* =========================================================
-   FEATURED AND SPONSORED MOTORBIKES
+   FEATURED AND RECENT MOTORBIKE
 ========================================================= */
 
 function isFeaturedMotobikePost(post) {
@@ -2451,30 +2493,10 @@ function isSponsoredMotobikePost(post) {
 
 
 /* =========================================================
-   GET MOTORBIKE BANNERS
+   RENDER POSTS
 ========================================================= */
 
-function getMotobikeBannerList() {
-
-    if (
-        typeof motteckMotobikeBanners !== "undefined" &&
-        Array.isArray(motteckMotobikeBanners)
-    ) {
-
-        return motteckMotobikeBanners;
-
-    }
-
-    return [];
-
-}
-
-
-/* =========================================================
-   RENDER NORMAL MOTORBIKE POSTS
-========================================================= */
-
-function renderPosts(posts) {
+function renderPosts(posts, isSearch = false) {
 
     const featuredSection =
         document.getElementById("featured-section");
@@ -2485,50 +2507,59 @@ function renderPosts(posts) {
     const recentSection =
         document.getElementById("recent-section");
 
-    const searchSection =
-        document.getElementById("motobike-search-results-section");
 
-    if (searchSection) {
-        searchSection.style.display = "none";
-    }
+    if (
+        !Array.isArray(posts) ||
+        posts.length === 0
+    ) {
 
-    if (featuredSection) {
-        featuredSection.style.display = "";
-    }
+        featuredSection.style.display = "none";
 
-    if (recentSection) {
-        recentSection.style.display = "";
-    }
+        postContainer.innerHTML = `
 
-    if (!Array.isArray(posts) || posts.length === 0) {
+            <div class="no-posts">
 
-        if (featuredSection) {
-            featuredSection.style.display = "none";
-        }
+                <h3>No posts yet</h3>
 
-        if (featuredContainer) {
-            featuredContainer.innerHTML = "";
-        }
+                <p>
+                    There are no published
+                    posts in the Motobike category yet.
+                </p>
 
-        if (postContainer) {
+            </div>
 
-            postContainer.innerHTML = `
-                <div class="no-posts">
-                    <h3>No posts yet</h3>
-                    <p>
-                        There are no published motorbike listings yet.
-                    </p>
-                </div>
-            `;
-
-        }
+        `;
 
         return;
 
     }
 
 
-    // Featured motorbikes - maximum 4
+    /* =====================================
+       SEARCH RESULTS
+       No banner advertisements in search
+    ===================================== */
+
+    if (isSearch) {
+
+        featuredSection.style.display = "none";
+
+        postContainer.innerHTML = posts
+            .map(post => createPostCard(post))
+            .join("");
+
+        initLikes();
+
+        return;
+
+    }
+
+
+    /* =====================================
+       GET FEATURED Motobike
+       MAXIMUM 4
+    ===================================== */
+
     const featuredMotobike = posts
         .filter(post => isFeaturedMotobikePost(post))
         .slice(0, 4);
@@ -2539,35 +2570,32 @@ function renderPosts(posts) {
     );
 
 
-    // Display featured motorbikes
+    /* =====================================
+       DISPLAY FEATURED SECTION
+    ===================================== */
+
     if (featuredMotobike.length > 0) {
 
-        if (featuredSection) {
-            featuredSection.style.display = "";
-        }
+        featuredSection.style.display = "";
 
-        if (featuredContainer) {
-
-            featuredContainer.innerHTML = featuredMotobike
-                .map(post => createPostCard(post))
-                .join("");
-
-        }
+        featuredContainer.innerHTML = featuredMotobike
+            .map(post => createPostCard(post))
+            .join("");
 
     } else {
 
-        if (featuredSection) {
-            featuredSection.style.display = "none";
-        }
+        featuredSection.style.display = "none";
 
-        if (featuredContainer) {
-            featuredContainer.innerHTML = "";
-        }
+        featuredContainer.innerHTML = "";
 
     }
 
 
-    // Remove featured posts from recent feed
+    /* =====================================
+       REMOVE FEATURED Motobike
+       FROM RECENT Motobike
+    ===================================== */
+
     const remainingMotobike = posts.filter(post => {
 
         return !featuredIds.has(String(post.id));
@@ -2575,12 +2603,16 @@ function renderPosts(posts) {
     });
 
 
-    // Separate regular and sponsored motorbikes
+    /* =====================================
+       SEPARATE REGULAR AND SPONSORED
+    ===================================== */
+
     const regularMotobike = remainingMotobike.filter(post => {
 
         return !isSponsoredMotobikePost(post);
 
     });
+
 
     const sponsoredMotobike = remainingMotobike.filter(post => {
 
@@ -2589,23 +2621,28 @@ function renderPosts(posts) {
     });
 
 
-    // Build recent feed
+    /* =====================================
+       BUILD RECENT Motobike FEED
+    ===================================== */
+
     let recentHTML = "";
 
     let sponsoredIndex = 0;
-    let bannerIndex = 0;
 
-    const banners = getMotobikeBannerList();
+    let bannerIndex = 0;
 
 
     regularMotobike.forEach((post, index) => {
 
+        // Display regular Motobike
         recentHTML += createPostCard(post);
 
-        // After every 3 regular motorbikes
+
+        // After every 3 regular Motobike
         if ((index + 1) % 3 === 0) {
 
-            // Insert sponsored motorbike
+
+            // Preserve your existing sponsored-post position
             if (sponsoredIndex < sponsoredMotobike.length) {
 
                 recentHTML += createPostCard(
@@ -2616,11 +2653,12 @@ function renderPosts(posts) {
 
             }
 
-            // Insert banner
-            if (bannerIndex < banners.length) {
+
+            // Insert one banner after the sponsored post
+            if (bannerIndex < motteckMotobikeBanners.length) {
 
                 recentHTML += createBannerCard(
-                    banners[bannerIndex]
+                    motteckMotobikeBanners[bannerIndex]
                 );
 
                 bannerIndex++;
@@ -2632,38 +2670,36 @@ function renderPosts(posts) {
     });
 
 
-    // Display any remaining sponsored motorbikes
-    while (sponsoredIndex < sponsoredMotobike.length) {
+    /* =====================================
+       DISPLAY RECENT Motobike
+    ===================================== */
 
-        recentHTML += createPostCard(
-            sponsoredMotobike[sponsoredIndex]
-        );
+    if (!recentHTML.trim()) {
 
-        sponsoredIndex++;
+        postContainer.innerHTML = `
 
-    }
+            <div class="no-posts">
 
+                <h3>No recent motobike yet</h3>
 
-    if (postContainer) {
+                <p>
+                    Check back later for more Motobike listings.
+                </p>
 
-        if (!recentHTML.trim()) {
+            </div>
 
-            postContainer.innerHTML = `
-                <div class="no-posts">
-                    <h3>No recent motorbikes yet</h3>
-                    <p>
-                        Check back later for more motorbike listings.
-                    </p>
-                </div>
-            `;
+        `;
 
-        } else {
+    } else {
 
-            postContainer.innerHTML = recentHTML;
-
-        }
+        postContainer.innerHTML = recentHTML;
 
     }
+
+
+    /* =====================================
+       INITIALIZE LIKES
+    ===================================== */
 
     initLikes();
 
@@ -2671,11 +2707,131 @@ function renderPosts(posts) {
 
 
 /* =========================================================
-   RENDER MOTORBIKE SEARCH RESULTS
-   No featured posts or banner advertisements
+   SEARCH
 ========================================================= */
 
-function renderMotobikeSearchResults(posts, query) {
+let motteckCategoryPosts = [];
+
+
+function searchCategoryPosts(query) {
+
+    const q = String(query || "")
+        .trim()
+        .toLowerCase();
+
+
+    /* =====================================
+       RESTORE NORMAL DISPLAY
+    ===================================== */
+
+    if (!q) {
+
+        renderPosts(motteckCategoryPosts);
+
+        return;
+
+    }
+
+
+    /* =====================================
+       SEARCH Motobike
+    ===================================== */
+
+    const results = motteckCategoryPosts.filter(post => {
+
+        const searchableText = [
+
+            post.title,
+            post.description,
+            post.category,
+            post.post_type,
+            post.type,
+            post.listing_type,
+            post.content_type,
+            post.make,
+            post.model,
+            post.year,
+            post.location,
+            post.town,
+            post.business_name,
+            post.full_name,
+            post.author_name
+
+        ]
+        .filter(value =>
+            value !== null &&
+            value !== undefined
+        )
+        .map(value =>
+            String(value).toLowerCase()
+        )
+        .join(" ");
+
+
+        return searchableText.includes(q);
+
+    });
+
+
+    /* =====================================
+       NO SEARCH RESULTS
+    ===================================== */
+
+    if (!results.length) {
+
+        document
+            .getElementById("featured-section")
+            .style.display = "none";
+
+
+        postContainer.innerHTML = `
+
+            <div class="no-posts">
+
+                <h3>No results found</h3>
+
+                <p>
+                    We couldn't find a Motobike matching
+                    "${escapeHTML(query)}".
+                </p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    /* =====================================
+       DISPLAY SEARCH RESULTS
+    ===================================== */
+
+    renderPosts(results, true);
+
+}
+
+
+
+/* =========================================================
+   MOTORBIKE SEARCH CATEGORY
+========================================================= */
+
+const MOTOBIKE_SEARCH_CATEGORY = "motobike";
+
+let motobikeSearchTimer;
+
+
+
+async function performMotobikeSearch(query) {
+
+    const q = String(query || "").trim();
+
+    if (!q) {
+        renderPosts(motteckCategoryPosts);
+        return;
+    }
 
     const featuredSection =
         document.getElementById("featured-section");
@@ -2692,107 +2848,21 @@ function renderMotobikeSearchResults(posts, query) {
     const searchTitle =
         document.getElementById("motobike-search-results-title");
 
-
-    if (featuredSection) {
-        featuredSection.style.display = "none";
-    }
-
-    if (recentSection) {
-        recentSection.style.display = "none";
-    }
-
-    if (searchSection) {
-        searchSection.style.display = "";
-    }
+    if (featuredSection) featuredSection.style.display = "none";
+    if (recentSection) recentSection.style.display = "none";
+    if (searchSection) searchSection.style.display = "";
 
     if (searchTitle) {
-
-        searchTitle.textContent =
-            `Motorbike results for "${query}"`;
-
+        searchTitle.textContent = `motobike Search Results for "${q}"`;
     }
 
-    if (!searchContainer) {
-        console.error("Motorbike search results container not found.");
-        return;
-    }
+    if (!searchContainer) return;
 
-    if (!posts.length) {
-
-        searchContainer.innerHTML = `
-            <div class="no-posts">
-                <h3>No results found</h3>
-                <p>
-                    We couldn't find a motorbike matching
-                    "${escapeHTML(query)}".
-                </p>
-            </div>
-        `;
-
-        return;
-
-    }
-
-    searchContainer.innerHTML = posts
-        .map(post => createPostCard(post))
-        .join("");
-
-    initLikes();
-
-}
-
-
-/* =========================================================
-   PERFORM MOTORBIKE SEARCH
-   Uses ALL published motorbike listings from Supabase
-========================================================= */
-
-async function performMotobikeSearch(query) {
-
-    const q = String(query || "").trim();
-
-    if (!q) {
-        renderPosts(motteckCategoryPosts);
-        return;
-    }
-
-    const searchContainer =
-        document.getElementById("motobike-search-results");
-
-    if (searchContainer) {
-
-        searchContainer.innerHTML = `
-            <p style="
-                text-align:center;
-                padding:25px;
-                color:#777;
-            ">
-                Searching motorbike listings...
-            </p>
-        `;
-
-    }
-
-    const searchSection =
-        document.getElementById("motobike-search-results-section");
-
-    const featuredSection =
-        document.getElementById("featured-section");
-
-    const recentSection =
-        document.getElementById("recent-section");
-
-    if (featuredSection) {
-        featuredSection.style.display = "none";
-    }
-
-    if (recentSection) {
-        recentSection.style.display = "none";
-    }
-
-    if (searchSection) {
-        searchSection.style.display = "";
-    }
+    searchContainer.innerHTML = `
+        <div class="no-posts">
+            <p>Searching motobike...</p>
+        </div>
+    `;
 
     try {
 
@@ -2806,45 +2876,56 @@ async function performMotobikeSearch(query) {
         });
 
         if (!response.ok) {
-            throw new Error("Motorbike search failed");
+            throw new Error("Motobike search failed");
         }
 
         const data = await response.json();
 
         if (!data.success) {
-            throw new Error(data.message || "Search was unsuccessful");
+            throw new Error(data.message || "Search unsuccessful");
         }
 
-        renderMotobikeSearchResults(
-            data.results || [],
-            q
-        );
+        const results = data.results || [];
 
-    } catch (error) {
-
-        console.error("Motorbike search error:", error);
-
-        if (searchContainer) {
+        if (!results.length) {
 
             searchContainer.innerHTML = `
                 <div class="no-posts">
-                    <h3>Search unavailable</h3>
+                    <h3>No results found</h3>
                     <p>
-                        We couldn't complete your search.
-                        Please try again.
+                        We couldn't find a motorbike matching
+                        "${escapeHTML(q)}".
                     </p>
                 </div>
             `;
 
+            return;
         }
 
-    }
+        searchContainer.innerHTML = results
+            .map(post => createPostCard(post))
+            .join("");
 
+        initLikes();
+
+    } catch (error) {
+
+        console.error("Motobike search error:", error);
+
+        searchContainer.innerHTML = `
+            <div class="no-posts">
+                <h3>Search unavailable</h3>
+                <p>Please try again.</p>
+            </div>
+        `;
+
+    }
 }
 
 
+
 /* =========================================================
-   LOAD MOTORBIKE SEARCH SUGGESTIONS
+   LOAD Motobike SEARCH SUGGESTIONS
 ========================================================= */
 
 async function loadMotobikeSearchSuggestions(query) {
@@ -2852,11 +2933,11 @@ async function loadMotobikeSearchSuggestions(query) {
     const q = String(query || "").trim();
 
     const suggestionsBox =
-        document.getElementById("motobikeSearchSuggestions");
+        document.getElementById("MotobikeSearchSuggestions");
 
     if (!suggestionsBox) return;
 
-    if (q.length < 2) {
+    if (!q) {
         suggestionsBox.style.display = "none";
         suggestionsBox.innerHTML = "";
         return;
@@ -2866,14 +2947,14 @@ async function loadMotobikeSearchSuggestions(query) {
 
         const url =
             `/motteck-search-suggestions?q=${encodeURIComponent(q)}` +
-            `&category=${encodeURIComponent(MOTOBIKE_SEARCH_CATEGORY)}`;
+            `&category=${encodeURIComponent MOTOBIKE_SEARCH_CATEGORY)}`;
 
         const response = await fetch(url, {
             credentials: "same-origin"
         });
 
         if (!response.ok) {
-            throw new Error("Could not load suggestions");
+            throw new Error("Could not load motobike suggestions");
         }
 
         const data = await response.json();
@@ -2882,85 +2963,75 @@ async function loadMotobikeSearchSuggestions(query) {
             ? data.suggestions
             : [];
 
-        suggestionsBox.innerHTML = "";
-
-        if (!data.success || !suggestions.length) {
-            suggestionsBox.style.display = "none";
-            return;
-        }
+        let html = "";
 
         suggestions.forEach(suggestion => {
 
-            const label = suggestion.label;
+            const label = typeof suggestion === "string"
+                ? suggestion
+                : suggestion.label;
 
             if (!label) return;
 
-            const button = document.createElement("button");
+            const categoryLabel =
+                typeof suggestion === "object"
+                    ? (suggestion.category_label || "Motobike")
+                    : "Motobike";
 
-            button.type = "button";
-            button.className = "motobike-search-suggestion";
-            button.setAttribute("role", "option");
-            button.dataset.query = label;
+            const count =
+                typeof suggestion === "object"
+                    ? Number(suggestion.count || 0)
+                    : 0;
 
-            // Suggestion name and category
-            const details = document.createElement("span");
-            details.className = "motobike-suggestion-details";
+            html += `
+                <button
+                    type="button"
+                    class="motobike-search-suggestion"
+                    data-query="${escapeHTML(label)}"
+                    role="option">
 
-            const name = document.createElement("strong");
-            name.textContent = label;
+                    <span class="motobike-suggestion-details">
+                        <strong>${escapeHTML(label)}</strong>
+                        <small>${escapeHTML(categoryLabel)}</small>
+                    </span>
 
-            const category = document.createElement("small");
-            category.textContent =
-                suggestion.category_label || "Motorbikes";
+                    <span class="motobike-suggestion-count">
+                        ${count} ${count === 1 ? "listing" : "listings"}
+                    </span>
 
-            details.appendChild(name);
-            details.appendChild(category);
-
-            // Actual matching listing count
-            const count = document.createElement("span");
-            count.className = "motobike-suggestion-count";
-
-            const listingCount = Number(suggestion.count || 0);
-
-            count.textContent =
-                `${listingCount} ${listingCount === 1 ? "listing" : "listings"}`;
-
-            button.appendChild(details);
-            button.appendChild(count);
-
-            suggestionsBox.appendChild(button);
+                </button>
+            `;
 
         });
 
-        // Search all matching motorbike results
-        const allButton = document.createElement("button");
+        html += `
+            <button
+                type="button"
+                class="motobike-search-all"
+                data-query="${escapeHTML(q)}"
+                role="option">
 
-        allButton.type = "button";
-        allButton.className = "motobike-search-all";
+                Search all motobike for "${escapeHTML(q)}"
 
-        allButton.setAttribute("role", "option");
+            </button>
+        `;
 
-        allButton.dataset.query = q;
-
-        allButton.textContent =
-            `Search all motorbike results for "${q}"`;
-
-        suggestionsBox.appendChild(allButton);
-
+        suggestionsBox.innerHTML = html;
         suggestionsBox.style.display = "block";
 
     } catch (error) {
 
-        console.error("Motorbike suggestions error:", error);
+        console.error("Motobike suggestions error:", error);
 
         suggestionsBox.style.display = "none";
+
     }
+
 }
 
 
-
 /* =========================================================
-   INITIALIZE MOTORBIKE SEARCH
+   INITIALIZE Motobike SEARCH
 ========================================================= */
 
 function initMotobikeSearch() {
@@ -2972,14 +3043,11 @@ function initMotobikeSearch() {
         document.getElementById("motobikeSearchSuggestions");
 
     if (!searchInput || !suggestionsBox) {
-
-        console.warn("Motorbike search HTML elements not found.");
+        console.warn("motobike search HTML elements not found.");
         return;
-
     }
 
-
-    // Typing and autocomplete
+    // Handle typing
     searchInput.addEventListener("input", function() {
 
         const query = this.value.trim();
@@ -2994,19 +3062,15 @@ function initMotobikeSearch() {
             renderPosts(motteckCategoryPosts);
 
             return;
-
         }
 
         motobikeSearchTimer = setTimeout(() => {
-
             loadMotobikeSearchSuggestions(query);
-
         }, 300);
 
     });
 
-
-    // Press Enter to search
+    // Handle Enter and Escape
     searchInput.addEventListener("keydown", function(event) {
 
         if (event.key === "Enter") {
@@ -3022,15 +3086,12 @@ function initMotobikeSearch() {
         }
 
         if (event.key === "Escape") {
-
             suggestionsBox.style.display = "none";
-
         }
 
     });
 
-
-    // Click a suggestion
+    // Select a suggestion
     suggestionsBox.addEventListener("click", function(event) {
 
         const suggestion = event.target.closest("[data-query]");
@@ -3047,17 +3108,14 @@ function initMotobikeSearch() {
 
     });
 
-
-    // Close suggestions when clicking outside
+    // Close dropdown when clicking outside
     document.addEventListener("click", function(event) {
 
         if (
             !searchInput.contains(event.target) &&
             !suggestionsBox.contains(event.target)
         ) {
-
             suggestionsBox.style.display = "none";
-
         }
 
     });
@@ -3069,10 +3127,20 @@ function initMotobikeSearch() {
    START
 ========================================================= */
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
 
-    initMotobikeSearch();
+        initMotobikeSearch();
 
-    loadCategoryPosts();
+        loadCategoryPosts();
 
-});
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>
