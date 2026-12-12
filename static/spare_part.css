@@ -2095,6 +2095,117 @@ input:focus-visible {
     font-size: 11px;
 }
 
+/* Recent cars Header */
+.recent-heaader {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+/* car icon + Title */
+.recent-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.recent-title i {
+    font-size: 34px;
+    color: #0878ee;
+}
+.recent {
+    font-size: 27px;
+    font-weight: 500;
+    color: #101b32;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Horizontal strip */
+.recent-line {
+    flex: 1 1 auto;
+    height: 2px;
+    background: #cbd8e9;
+    min-width: 15px;
+}
+
+/* View All Button */
+.view-all {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-left: 0 !important;
+
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: fit-content;
+
+    padding: 10px 16px;
+    background: #dcecff;
+    color: #0865c9;
+
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    transition: 0.2s ease;
+    order: 3;
+}
+
+.recent-header .view-all {
+    margin-left: auto;
+}
+.view-all:hover {
+    background: #0878ee;
+    color: white;
+}
+
+.view-all i {
+    font-size: 17px;
+    display: inline-block;
+}
+
+@media (max-width: 600px){
+    .recent-header {
+        gap: 9px;
+        margin: 20px 0 15px;
+    }
+
+    .recent-title {
+        gap: 7px;
+    }
+
+    .recent-title i {
+        font-size: 25px;
+    }
+
+    .recent {
+        font-size: 21px;
+        font-weight: 500;
+    }
+
+    .recent-line {
+        min-width: 10px;
+        height: 2px;
+    }
+
+    .view-all {
+        padding: 10px 13px;
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    .view-all i {
+        font-size : 13px;
+    }
+}
+
 /* =========================================================
    MOTTECK CAR BANNER ADVERTISEMENT
 ========================================================= */
