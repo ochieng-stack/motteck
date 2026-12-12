@@ -758,18 +758,21 @@ const CACHE_MINUTES =
    MOBILE MENU
 ========================================================= */
 
-window.toggleMenu = function() {
+function toggleMenu() {
 
-    const menu = document.getElementById("mobileMenu");
+    const menu =
+        document.getElementById("mobileMenu");
 
-    if (!menu) return;
+    if (!menu) {
+        return;
+    }
 
     menu.style.display =
         menu.style.display === "flex"
             ? "none"
             : "flex";
 
-};
+}
 
 
 
@@ -979,6 +982,7 @@ function getCategoryLabel(value) {
     return value || "";
 
 }
+
 /* =========================================================
    CREATE AUTHORHEADER
 ========================================================= */
@@ -1209,6 +1213,7 @@ async function toggleFollow(userId, button) {
         button.disabled = false;
     }
 }
+
 /* =========================================================
    Accessorie BANNER ADVERTISEMENTS
 ========================================================= */
@@ -3023,9 +3028,39 @@ function initAccessorieSearch() {
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", function() {
+    console.log("ACCESSORIE PAGE INITIALIZED");
 
     initAccessorieSearch();
 
-    loadCategoryPosts();
+    fetch("/get_posts")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Failed to load posts: " + response.status);
+            }
+            return response.json();
+        })
+        .then(posts => {
+            console.log("ACCESSORIE POSTS RECEIVED:", posts.length);
 
+            const categoryPosts = posts.filter(post => {
+                const postCategory = String(post.category || "")
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[\s-]+/g, "_");
+
+                return [
+                    "accessorie",
+                    "accessories",
+                    "accessory",
+                    "accesorie"
+                ].includes(postCategory);
+            });
+
+            console.log("ACCESSORIE CATEGORY POSTS:", categoryPosts.length);
+
+            renderPosts(categoryPosts);
+        })
+        .catch(error => {
+            console.error("ACCESSORIE POSTS ERROR:", error);
+        });
 });
