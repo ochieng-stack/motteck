@@ -615,10 +615,8 @@
 
             <p class="small-text">
 
-                Information published on Motteck is for
-                general informational purposes only.
-                Please verify details independently
-                before making decisions.
+             MOTTECK connects buyers and sellers of automotive products. 
+             Please verify listing details and seller information before making any transactions.
 
             </p>
 
@@ -1311,7 +1309,7 @@ async function loadTruckBanners() {
 
         const data = await response.json();
 
-        motteckCarBanners =
+        motteckTruckBanners =
             Array.isArray(data.banners)
                 ? data.banners
                 : [];
@@ -2595,51 +2593,151 @@ function renderPosts(posts) {
     let recentHTML = "";
 
     let sponsoredIndex = 0;
-
     let bannerIndex = 0;
 
     const truckBanners = getTruckBannerList();
 
-    regularTruck.forEach((post, index) => {
+    /*
+        DESKTOP:
+        Banner after row 1.
+        Sponsored after 2 more rows.
+        Banner after 3 more rows.
+        Sponsored after 3 more rows.
+        Continue repeating.
 
-        recentHTML += createPostCard(post);
+        MOBILE / TABLET:
+        Preserve the existing advertising layout.
+    */
 
-        // After every 3 regular trucks
-        if ((index + 1) % 3 === 0) {
+    const isDesktop = window.matchMedia(
+        "(min-width: 901px)"
+    ).matches;
 
-            // Insert sponsored truck
-            if (sponsoredIndex < sponsoredTruck.length) {
 
-                recentHTML += createPostCard(
-                    sponsoredTruck[sponsoredIndex]
-                );
+    if (isDesktop) {
 
-                sponsoredIndex++;
+        // Detect the actual desktop grid column count.
+        let columns = 4;
+
+        if (postContainer) {
+
+            const gridColumns = window.getComputedStyle(
+                postContainer
+            ).gridTemplateColumns;
+
+            if (
+                gridColumns &&
+                gridColumns !== "none"
+            ) {
+                columns = gridColumns.trim().split(/\s+/).length;
+            }
+        }
+
+        let normalPostCount = 0;
+
+        let nextAdRow = 1;
+
+        const intervals = [2, 3, 3];
+
+        let intervalIndex = 0;
+        let adPlacementIndex = 0;
+
+        regularTruck.forEach(post => {
+
+            recentHTML += createPostCard(post);
+
+            normalPostCount++;
+
+            // Only place advertisements after a complete row.
+            if (normalPostCount % columns !== 0) {
+                return;
             }
 
-            // Insert truck banner
-            if (bannerIndex < truckBanners.length) {
+            const completedRows = normalPostCount / columns;
+
+            if (completedRows < nextAdRow) {
+                return;
+            }
+
+            const showBanner = adPlacementIndex % 2 === 0;
+
+            if (
+                showBanner &&
+                bannerIndex < truckBanners.length
+            ) {
 
                 recentHTML += createBannerCard(
                     truckBanners[bannerIndex]
                 );
 
                 bannerIndex++;
+
+            } else if (
+                !showBanner &&
+                sponsoredIndex < sponsoredTruck.length
+            ) {
+
+                recentHTML += `
+                    <div class="mc-sponsored-feed-slot">
+                        ${createPostCard(
+                            sponsoredTruck[sponsoredIndex]
+                        )}
+                    </div>
+                `;
+
+                sponsoredIndex++;
             }
+
+            adPlacementIndex++;
+
+            nextAdRow += intervals[intervalIndex];
+
+            intervalIndex = (
+                intervalIndex + 1
+            ) % intervals.length;
+
+        });
+
+    } else {
+
+        // Preserve the existing mobile/tablet layout.
+        regularTruck.forEach((post, index) => {
+
+            recentHTML += createPostCard(post);
+
+            if ((index + 1) % 3 === 0) {
+
+                if (sponsoredIndex < sponsoredTruck.length) {
+
+                    recentHTML += createPostCard(
+                        sponsoredTruck[sponsoredIndex]
+                    );
+
+                    sponsoredIndex++;
+                }
+
+                if (bannerIndex < truckBanners.length) {
+
+                    recentHTML += createBannerCard(
+                        truckBanners[bannerIndex]
+                    );
+
+                    bannerIndex++;
+                }
+            }
+        });
+
+        // Preserve remaining sponsored posts on mobile/tablet.
+        while (sponsoredIndex < sponsoredTruck.length) {
+
+               recentHTML += createPostCard(
+                   sponsoredTruck[sponsoredIndex]
+               );
+
+               sponsoredIndex++;
         }
-    });
 
-
-    // Display any remaining sponsored posts
-    while (sponsoredIndex < sponsoredTruck.length) {
-
-        recentHTML += createPostCard(
-            sponsoredTruck[sponsoredIndex]
-        );
-
-        sponsoredIndex++;
     }
-
 
     /* =====================================
        DISPLAY RECENT TRUCKS

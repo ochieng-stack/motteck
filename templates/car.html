@@ -611,11 +611,9 @@
 
 
             <p class="small-text">
-
-                Information published on Motteck is for
-                general informational purposes only.
-                Please verify details independently
-                before making decisions.
+                
+                MOTTECK connects buyers and sellers of automotive products. 
+                Please verify listing details and seller information before making any transactions.
 
             </p>
 
@@ -2495,6 +2493,112 @@ function isSponsoredCarPost(post) {
 
 
 /* =========================================================
+   DESKTOP CAR FEED ADVERTISING
+
+   4-column desktop layout:
+   Banner:             after row 1
+   Sponsored listing:  after row 3
+   Banner:             after row 6
+   Sponsored listing:  after row 9
+   Continue alternating.
+
+   Tablet and mobile use the existing layout.
+========================================================= */
+
+function buildDesktopCarFeed(
+    regularCars,
+    sponsoredCars,
+    banners,
+    container
+) {
+
+    let columns = 4;
+
+    if (container) {
+        const gridColumns = window.getComputedStyle(container)
+            .gridTemplateColumns;
+
+        if (gridColumns) {
+            columns = gridColumns.trim().split(/\s+/).length;
+        }
+    }
+
+    let html = "";
+
+    let sponsoredIndex = 0;
+    let bannerIndex = 0;
+    let normalCarCount = 0;
+
+    // First advertisement appears after the first complete row.
+    let nextAdRow = 1;
+
+    // Following gaps: 2 rows, then 3 rows, then 3 rows.
+    const intervals = [2, 3, 3];
+
+    let intervalIndex = 0;
+    let adPlacementIndex = 0;
+
+    regularCars.forEach(post => {
+
+        // Add a normal car listing.
+        html += createPostCard(post);
+
+        normalCarCount++;
+
+        // Only insert advertising after a complete row.
+        if (normalCarCount % columns !== 0) {
+            return;
+        }
+
+        const completedRows = normalCarCount / columns;
+
+        if (completedRows < nextAdRow) {
+            return;
+        }
+
+        // Alternate banner and sponsored listing.
+        const showBanner = adPlacementIndex % 2 === 0;
+
+        if (
+            showBanner &&
+            bannerIndex < banners.length
+        ) {
+
+            html += createBannerCard(
+                banners[bannerIndex]
+            );
+
+            bannerIndex++;
+
+        } else if (
+            !showBanner &&
+            sponsoredIndex < sponsoredCars.length
+        ) {
+
+            html += `
+                <div class="mc-sponsored-feed-slot">
+                    ${createPostCard(sponsoredCars[sponsoredIndex])}
+                </div>
+            `;
+
+            sponsoredIndex++;
+        }
+
+        // Advance the schedule even if an ad is unavailable.
+        adPlacementIndex++;
+
+        nextAdRow += intervals[intervalIndex];
+
+        intervalIndex =
+            (intervalIndex + 1) % intervals.length;
+
+    });
+
+    return html;
+}
+
+
+/* =========================================================
    RENDER POSTS
 ========================================================= */
 
@@ -2623,53 +2727,67 @@ function renderPosts(posts, isSearch = false) {
     });
 
 
+
     /* =====================================
        BUILD RECENT CARS FEED
     ===================================== */
 
     let recentHTML = "";
 
-    let sponsoredIndex = 0;
+    /*
+       DESKTOP:
+       Use the new full-row advertising layout.
 
-    let bannerIndex = 0;
+       MOBILE AND TABLET:
+       Preserve the existing advertising layout.
+    */
 
+    if (window.matchMedia("(min-width: 1101px)").matches) {
 
-    regularCars.forEach((post, index) => {
+        recentHTML = buildDesktopCarFeed(
+            regularCars,
+            sponsoredCars,
+            motteckCarBanners,
+            postContainer
+        );
 
-        // Display regular car
-        recentHTML += createPostCard(post);
+    } else {
 
+        // Keep the existing mobile and tablet behaviour.
+        let sponsoredIndex = 0;
+        let bannerIndex = 0;
 
-        // After every 3 regular cars
-        if ((index + 1) % 3 === 0) {
+        regularCars.forEach((post, index) => {
 
+            recentHTML += createPostCard(post);
 
-            // Preserve your existing sponsored-post position
-            if (sponsoredIndex < sponsoredCars.length) {
+            // Existing placement after every 3 regular cars.
+            if ((index + 1) % 3 === 0) {
 
-                recentHTML += createPostCard(
-                    sponsoredCars[sponsoredIndex]
-                );
+                if (sponsoredIndex < sponsoredCars.length) {
 
-                sponsoredIndex++;
+                    recentHTML += createPostCard(
+                        sponsoredCars[sponsoredIndex]
+                    );
+
+                    sponsoredIndex++;
+                }
+
+                if (bannerIndex < motteckCarBanners.length) {
+
+                    recentHTML += createBannerCard(
+                        motteckCarBanners[bannerIndex]
+                   );
+
+                   bannerIndex++;
+                }
 
             }
 
+        });
 
-            // Insert one banner after the sponsored post
-            if (bannerIndex < motteckCarBanners.length) {
+    }
 
-                recentHTML += createBannerCard(
-                    motteckCarBanners[bannerIndex]
-                );
-
-                bannerIndex++;
-
-            }
-
-        }
-
-    });
 
 
     /* =====================================

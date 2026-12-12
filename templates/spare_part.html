@@ -613,11 +613,9 @@
 
 
             <p class="small-text">
+            MOTTECK connects buyers and sellers of automotive products. 
+            Please verify listing details and seller information before making any transactions.
 
-                Information published on Motteck is for
-                general informational purposes only.
-                Please verify details independently
-                before making decisions.
 
             </p>
 
@@ -2545,6 +2543,7 @@ function renderPosts(posts) {
     });
 
 
+
     /* =====================================
        BUILD RECENT SPARE-PART FEED
     ===================================== */
@@ -2556,29 +2555,84 @@ function renderPosts(posts) {
 
     const banners = getSpare_partBannerList();
 
-
-    regularSpare_part.forEach((post, index) => {
-
-        // Display regular spare part
-        recentHTML += createPostCard(post);
+    const isDesktop = window.matchMedia(
+        "(min-width: 901px)"
+    ).matches;
 
 
-        // After every 3 regular spare parts
-        if ((index + 1) % 3 === 0) {
+    if (isDesktop) {
 
-            // Insert sponsored spare part
-            if (sponsoredIndex < sponsoredSpare_part.length) {
+        /* ---------------------------------
+           DESKTOP ADVERTISING LAYOUT
+           Row 1: Banner
+           Row 3: Sponsored listing
+           Row 6: Banner
+           Row 9: Sponsored listing
+           Then repeat every 3 rows.
+        --------------------------------- */
 
-                recentHTML += createPostCard(
-                    sponsoredSpare_part[sponsoredIndex]
-                );
+        let columns = 4;
 
-                sponsoredIndex++;
+        if (postContainer) {
+
+            const gridColumns = window.getComputedStyle(
+                postContainer
+            ).gridTemplateColumns;
+
+            if (
+                gridColumns &&
+                gridColumns !== "none"
+            ) {
+
+                columns = gridColumns.trim().split(/\s+/).length;
 
             }
 
-            // Insert banner after sponsored post
-            if (bannerIndex < banners.length) {
+        }
+
+        let normalPostCount = 0;
+
+        let nextAdRow = 1;
+
+        const intervals = [2, 3, 3];
+
+        let intervalIndex = 0;
+
+        let adPlacementIndex = 0;
+
+
+        regularSpare_part.forEach(post => {
+
+            // Display normal spare-part listing
+            recentHTML += createPostCard(post);
+
+            normalPostCount++;
+
+
+            // Only insert advertising after a complete row
+            if (normalPostCount % columns !== 0) {
+                return;
+            }
+
+
+            const completedRows =
+                normalPostCount / columns;
+
+
+            if (completedRows < nextAdRow) {
+                return;
+            }
+
+
+            // Alternate banner and sponsored listing
+            const showBanner =
+                adPlacementIndex % 2 === 0;
+
+
+            if (
+                showBanner &&
+                bannerIndex < banners.length
+            ) {
 
                 recentHTML += createBannerCard(
                     banners[bannerIndex]
@@ -2586,23 +2640,94 @@ function renderPosts(posts) {
 
                 bannerIndex++;
 
+            } else if (
+                !showBanner &&
+                sponsoredIndex < sponsoredSpare_part.length
+            ) {
+
+                recentHTML += `
+                    <div class="mc-sponsored-feed-slot">
+                        ${createPostCard(
+                            sponsoredSpare_part[sponsoredIndex]
+                        )}
+                    </div>
+                `;
+
+                sponsoredIndex++;
+
             }
+
+
+            // Calculate the next advertising row
+            adPlacementIndex++;
+
+            nextAdRow += intervals[intervalIndex];
+
+            intervalIndex =
+                (intervalIndex + 1) % intervals.length;
+
+        });
+
+
+    } else {
+
+        /* ---------------------------------
+            MOBILE AND TABLET
+            Preserve existing layout
+        --------------------------------- */
+
+        regularSpare_part.forEach((post, index) => {
+
+            recentHTML += createPostCard(post);
+
+
+            if ((index + 1) % 3 === 0) {
+
+                // Sponsored spare part
+                if (
+                    sponsoredIndex < sponsoredSpare_part.length
+                ) {
+
+                     recentHTML += createPostCard(
+                         sponsoredSpare_part[sponsoredIndex]
+                     );
+
+                     sponsoredIndex++;
+
+                    }
+
+
+                // Banner advertisement
+                if (bannerIndex < banners.length) {
+
+                    recentHTML += createBannerCard(
+                        banners[bannerIndex]
+                    );
+
+                    bannerIndex++;
+
+                }
+
+            }
+
+        });
+
+
+        // Display remaining sponsored listings
+        while (
+            sponsoredIndex < sponsoredSpare_part.length
+        ) {
+
+            recentHTML += createPostCard(
+                sponsoredSpare_part[sponsoredIndex]
+            );
+
+            sponsoredIndex++;
 
         }
 
-    });
-
-
-    // Display remaining sponsored spare parts
-    while (sponsoredIndex < sponsoredSpare_part.length) {
-
-        recentHTML += createPostCard(
-            sponsoredSpare_part[sponsoredIndex]
-        );
-
-        sponsoredIndex++;
-
     }
+
 
 
     /* =====================================
@@ -3065,3 +3190,6 @@ if (document.readyState === "loading") {
     startSparePartPage();
 }
 </script>
+</body>
+
+</html>

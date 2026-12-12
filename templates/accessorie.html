@@ -603,11 +603,8 @@
 
 
             <p class="small-text">
-
-                Information published on Motteck is for
-                general informational purposes only.
-                Please verify details independently
-                before making decisions.
+                MOTTECK connects buyers and sellers of automotive products. 
+                Please verify listing details and seller information before making any transactions.
 
             </p>
 
@@ -2518,6 +2515,7 @@ function renderPosts(posts) {
     });
 
 
+
     /* =====================================
        BUILD RECENT ACCESSORY FEED
     ===================================== */
@@ -2529,29 +2527,74 @@ function renderPosts(posts) {
 
     const banners = getAccessorieBannerList();
 
+    /*
+       DESKTOP:
+       Banner after row 1.
+       Sponsored after 2 more rows.
+       Banner after 3 more rows.
+       Sponsored after 3 more rows.
+       Continue repeating.
 
-    regularAccessorie.forEach((post, index) => {
+       MOBILE / TABLET:
+       Preserve the existing advertising layout.
+    */
 
-        // Display regular accessory
-        recentHTML += createPostCard(post);
+    const isDesktop = window.matchMedia(
+       "(min-width: 901px)"
+    ).matches;
 
 
-        // After every 3 regular accessories
-        if ((index + 1) % 3 === 0) {
+    if (isDesktop) {
 
-            // Insert sponsored accessory
-            if (sponsoredIndex < sponsoredAccessorie.length) {
+        // Detect the actual desktop grid column count.
+        let columns = 4;
 
-                recentHTML += createPostCard(
-                    sponsoredAccessorie[sponsoredIndex]
-                );
+        if (postContainer) {
 
-                sponsoredIndex++;
+            const gridColumns = window.getComputedStyle(
+                postContainer
+            ).gridTemplateColumns;
 
+            if (
+                gridColumns &&
+                gridColumns !== "none"
+            ) {
+                columns = gridColumns.trim().split(/\s+/).length;
+            }
+        }
+
+        let normalPostCount = 0;
+
+        let nextAdRow = 1;
+
+        const intervals = [2, 3, 3];
+
+        let intervalIndex = 0;
+        let adPlacementIndex = 0;
+
+        regularAccessorie.forEach(post => {
+
+            recentHTML += createPostCard(post);
+
+            normalPostCount++;
+
+            // Only insert advertisements after a complete row.
+            if (normalPostCount % columns !== 0) {
+                return;
             }
 
-            // Insert banner after sponsored post
-            if (bannerIndex < banners.length) {
+            const completedRows = normalPostCount / columns;
+
+            if (completedRows < nextAdRow) {
+                return;
+            }
+
+            const showBanner = adPlacementIndex % 2 === 0;
+
+            if (
+                showBanner &&
+                bannerIndex < banners.length
+            ) {
 
                 recentHTML += createBannerCard(
                     banners[bannerIndex]
@@ -2559,11 +2602,73 @@ function renderPosts(posts) {
 
                 bannerIndex++;
 
+            } else if (
+                !showBanner &&
+                sponsoredIndex < sponsoredAccessorie.length
+            ) {
+
+                recentHTML += `
+                    <div class="mc-sponsored-feed-slot">
+                        ${createPostCard(
+                            sponsoredAccessorie[sponsoredIndex]
+                        )}
+                    </div>
+                `;
+
+                sponsoredIndex++;
             }
 
+            adPlacementIndex++;
+
+            nextAdRow += intervals[intervalIndex];
+
+            intervalIndex = (
+                intervalIndex + 1
+            ) % intervals.length;
+
+        });
+
+    } else {
+
+        // Preserve the existing mobile/tablet layout.
+        regularAccessorie.forEach((post, index) => {
+
+            recentHTML += createPostCard(post);
+
+            if ((index + 1) % 3 === 0) {
+
+                if (sponsoredIndex < sponsoredAccessorie.length) {
+
+                    recentHTML += createPostCard(
+                        sponsoredAccessorie[sponsoredIndex]
+                    );
+
+                    sponsoredIndex++;
+                }
+
+                if (bannerIndex < banners.length) {
+
+                    recentHTML += createBannerCard(
+                        banners[bannerIndex]
+                    );
+
+                    bannerIndex++;
+                }
+            }
+        });
+
+        // Keep remaining sponsored accessories visible.
+        while (sponsoredIndex < sponsoredAccessorie.length) {
+
+            recentHTML += createPostCard(
+                sponsoredAccessorie[sponsoredIndex]
+            );
+
+            sponsoredIndex++;
         }
 
-    });
+    }
+
 
 
     // Display remaining sponsored accessories
@@ -3044,3 +3149,6 @@ if (document.readyState === "loading") {
     startAccessoriePage();
 }
 </script>
+</body>
+
+</html>

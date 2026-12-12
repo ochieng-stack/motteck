@@ -188,7 +188,7 @@
     ></div>
 </section>
 
-<!-- MAIN RECENT FEED: SPONSORED POSTS ARE INSERTED BY THE FLASK ROUTE -->
+<!-- MAIN RECENT FEED: BANNERS AND SPONSORED LISTINGS ARE INSERTED BY JAVASCRIPT -->
 <section class="pagethree" id="recent-section">
     <h2 class="h2">Explore listings</h2>
     <div id="recent-posts" class="post-container"></div>
@@ -223,9 +223,8 @@
         <div class="footer-column">
             <h3>Disclaimer</h3>
             <p class="small-text">
-                Information published on Motteck is for general informational
-                purposes only. Please verify details independently before
-                making decisions.
+                MOTTECK connects buyers and sellers of automotive products. 
+                Please verify listing details and seller information before making any transactions.
             </p>
         </div>
 
@@ -1428,33 +1427,90 @@ function createBannerCard(banner) {
 // Subsequent banners after every 3 posts.
 // =========================================================
 
-function insertHomepageBanners(posts, banners) {
+function insertHomepageBanners(posts, banners, sponsoredPosts, container) {
 
-    if (!Array.isArray(posts) || !posts.length) {
+    if (!Array.isArray(posts) || posts.length === 0) {
         return "";
     }
 
+    banners = Array.isArray(banners) ? banners : [];
+    sponsoredPosts = Array.isArray(sponsoredPosts) ? sponsoredPosts : [];
+
+    // Detect the actual number of columns on the screen
+    let columns = 4;
+
+    if (container) {
+        const gridColumns = window.getComputedStyle(container).gridTemplateColumns;
+
+        if (gridColumns) {
+            columns = gridColumns.split(" ").filter(Boolean).length;
+        }
+    }
+
     let html = "";
+
     let bannerIndex = 0;
+    let sponsoredIndex = 0;
+    let normalPostCount = 0;
 
-    posts.forEach((post, index) => {
+    // Advertising intervals, measured in complete rows
+    const intervals = [1, 2, 3, 3];
 
+    let intervalIndex = 0;
+    let nextAdRow = intervals[0];
+    let adPlacementIndex = 0;
+
+    posts.forEach((post) => {
+
+        // Normal listing
         html += createPostCard(post);
 
-        const shouldInsertBanner =
-            index === 0 || (index + 1) % 3 === 0;
+        normalPostCount++;
 
-        if (
-            shouldInsertBanner &&
-            bannerIndex < banners.length
-        ) {
+        // Only place advertisements after a complete row
+        if (normalPostCount % columns !== 0) {
+            return;
+        }
 
-            html += createBannerCard(
-                banners[bannerIndex]
-            );
+        const completedRows = normalPostCount / columns;
+
+        if (completedRows < nextAdRow) {
+            return;
+        }
+
+        // First placement: banner
+        // Second placement: sponsored listing
+        // Continue alternating
+        const showBanner = adPlacementIndex % 2 === 0;
+
+        if (showBanner && banners.length > 0) {
+
+            const banner = banners[bannerIndex % banners.length];
+
+            html += createBannerCard(banner);
 
             bannerIndex++;
+
+        } else if (!showBanner && sponsoredPosts.length > 0) {
+
+            const sponsoredPost =
+                sponsoredPosts[sponsoredIndex % sponsoredPosts.length];
+
+            html += `
+                <div class="mc-sponsored-feed-slot">
+                    ${createPostCard(sponsoredPost)}
+                </div>
+            `;
+
+            sponsoredIndex++;
         }
+
+        // Advance the advertising schedule even when an ad is unavailable.
+        adPlacementIndex++;
+
+        intervalIndex = (intervalIndex + 1) % intervals.length;
+
+        nextAdRow += intervals[intervalIndex];
 
     });
 
@@ -1531,7 +1587,9 @@ function renderHomepagePosts(data) {
 
     recent.innerHTML = insertHomepageBanners(
         recentPosts,
-        homepageBanners
+        homepageBanners,
+        data.sponsored || [],
+        recent
     );
 
     collectHomeSearchPosts(data);
@@ -2080,7 +2138,7 @@ function openSellerContactMenu(event, button) {
     if (existingMenu) {
         if (existingMenu._triggerButton === button) {
             existingMenu.remove();
-            return;``````````````````````````````````
+            return;
         }
 
         existingMenu.remove();

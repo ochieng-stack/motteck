@@ -608,10 +608,8 @@
 
             <p class="small-text">
 
-                Information published on Motteck is for
-                general informational purposes only.
-                Please verify details independently
-                before making decisions.
+             MOTTECK connects buyers and sellers of automotive products. 
+             Please verify listing details and seller information before making any transactions.
 
             </p>
 
@@ -2620,53 +2618,157 @@ function renderPosts(posts, isSearch = false) {
 
 
     /* =====================================
-       BUILD RECENT Motobike FEED
+       BUILD RECENT MOTORBIKE FEED
     ===================================== */
 
     let recentHTML = "";
 
     let sponsoredIndex = 0;
-
     let bannerIndex = 0;
 
+    const motobikeBanners = motteckMotobikeBanners || [];
 
-    regularMotobike.forEach((post, index) => {
+    /*
+       DESKTOP:
+       Banner after row 1.
+       Sponsored after 2 more rows.
+       Banner after 3 more rows.
+       Sponsored after 3 more rows.
+       Continue repeating.
 
-        // Display regular Motobike
-        recentHTML += createPostCard(post);
+       MOBILE / TABLET:
+       Preserve the existing layout.
+    */
+
+    const isDesktop = window.matchMedia(
+        "(min-width: 901px)"
+    ).matches;
 
 
-        // After every 3 regular Motobike
-        if ((index + 1) % 3 === 0) {
+    if (isDesktop) {
 
+        // Detect the actual desktop grid column count.
+        let columns = 4;
 
-            // Preserve your existing sponsored-post position
-            if (sponsoredIndex < sponsoredMotobike.length) {
+        if (postContainer) {
 
-                recentHTML += createPostCard(
-                    sponsoredMotobike[sponsoredIndex]
-                );
+            const gridColumns = window.getComputedStyle(
+                postContainer
+            ).gridTemplateColumns;
 
-                sponsoredIndex++;
+            if (
+                gridColumns &&
+                gridColumns !== "none"
+            ) {
+                columns = gridColumns.trim().split(/\s+/).length;
+            }
+        }
 
+        let normalPostCount = 0;
+
+        let nextAdRow = 1;
+
+        const intervals = [2, 3, 3];
+
+        let intervalIndex = 0;
+        let adPlacementIndex = 0;
+
+        regularMotobike.forEach(post => {
+
+            recentHTML += createPostCard(post);
+
+            normalPostCount++;
+
+            // Only insert advertisements after a complete row.
+            if (normalPostCount % columns !== 0) {
+                return;
             }
 
+            const completedRows = normalPostCount / columns;
 
-            // Insert one banner after the sponsored post
-            if (bannerIndex < motteckMotobikeBanners.length) {
+            if (completedRows < nextAdRow) {
+                return;
+            }
+
+            const showBanner = adPlacementIndex % 2 === 0;
+
+            if (
+                showBanner &&
+                bannerIndex < motobikeBanners.length
+            ) {
 
                 recentHTML += createBannerCard(
-                    motteckMotobikeBanners[bannerIndex]
+                    motobikeBanners[bannerIndex]
                 );
 
                 bannerIndex++;
 
+            } else if (
+                !showBanner &&
+                sponsoredIndex < sponsoredMotobike.length
+            ) {
+
+                recentHTML += `
+                    <div class="mc-sponsored-feed-slot">
+                        ${createPostCard(
+                            sponsoredMotobike[sponsoredIndex]
+                        )}
+                    </div>
+                `;
+
+                sponsoredIndex++;
             }
 
+            adPlacementIndex++;
+
+            nextAdRow += intervals[intervalIndex];
+
+            intervalIndex = (
+                intervalIndex + 1
+            ) % intervals.length;
+
+        });
+
+    } else {
+
+        // Preserve the existing mobile/tablet advertising layout.
+        regularMotobike.forEach((post, index) => {
+
+            recentHTML += createPostCard(post);
+
+            if ((index + 1) % 3 === 0) {
+
+                if (sponsoredIndex < sponsoredMotobike.length) {
+
+                    recentHTML += createPostCard(
+                        sponsoredMotobike[sponsoredIndex]
+                    );
+
+                    sponsoredIndex++;
+                }
+
+                if (bannerIndex < motobikeBanners.length) {
+
+                    recentHTML += createBannerCard(
+                        motobikeBanners[bannerIndex]
+                    );
+
+                    bannerIndex++;
+                }
+            }
+        });
+
+        // Keep remaining sponsored posts visible on mobile/tablet.
+        while (sponsoredIndex < sponsoredMotobike.length) {
+
+            recentHTML += createPostCard(
+                sponsoredMotobike[sponsoredIndex]
+            );
+
+            sponsoredIndex++;
         }
 
-    });
-
+    }
 
     /* =====================================
        DISPLAY RECENT Motobike
