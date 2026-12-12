@@ -3048,10 +3048,19 @@ function initSpare_partSearch() {
    START
 ========================================================= */
 
-document.addEventListener("DOMContentLoaded", function() {
+function startSparePartPage() {
+    console.log("SPARE PART STARTUP RUNNING");
 
     initSpare_partSearch();
-
     loadCategoryPosts();
+}
 
-});
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        startSparePartPage,
+        { once: true }
+    );
+} else {
+    startSparePartPage();
+}
