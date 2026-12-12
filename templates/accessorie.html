@@ -497,7 +497,7 @@
 </div>
 
 <div class="recent-line"></div>
-<a href="/accessorie" class="view-all">View All<i class="fasfa-arrow-right"></i></a>
+<a href="/accessorie" class="view-all">View All<i class="fa-solid fa-arrow-righ"></i></a>
     <div
         id="accessoriePost"
         class="post-container recent-posts"
@@ -1682,7 +1682,7 @@ function createPostCard(post) {
     ----------------------------------------------------- */
 
     const buyNowUrl = isLoggedIn
-        ? checkoutUrlTemplate.replace(/0$/, encodeURIComponent(postId))
+        ?  `/checkout/${encodeURIComponent(postId)}`
         : `/order-enquiry/${encodeURIComponent(postId)}`;
 
     const buyActions = postId ? `
@@ -2210,9 +2210,10 @@ async function copyPostLink(url) {
 
 const ACCESSORIE_SEARCH_CATEGORY = "accessorie";
 
+const isLoggedIn = {{ 'true' if session.get("user_logged_in") else 'false' }};
+
 let motteckCategoryPosts = [];
 let accessorieSearchTimer = null;
-
 
 /* =========================================================
    LOAD CATEGORY POSTS
