@@ -726,183 +726,34 @@
 ========================================================= -->
 
 <script>
-
+(function () {
+"use strict";
 
 /* =========================================================
-   CATEGORY
+   MOTTECK ACCESSORIES PAGE
 ========================================================= */
 
 const category = "accessorie";
+const postContainer = document.getElementById("accessoriePost");
 
-const postContainer =
-    document.getElementById("accessoriePost");
+const CACHE_KEY = "motteck_accessorie_cache";
+const CACHE_TIME_KEY = "motteck_accessorie_cache_time";
+const CACHE_MINUTES = 15;
 
+const ACCESSORIE_SEARCH_CATEGORY = "accessorie";
+const isLoggedIn = {{ 'true' if session.get("user_logged_in") else 'false' }};
 
-
-/* =========================================================
-   CACHE
-========================================================= */
-
-const CACHE_KEY =
-    "motteck_accessorie_cache";
-
-const CACHE_TIME_KEY =
-    "motteck_accessorie_cache_time";
-
-const CACHE_MINUTES =
-    15;
-
+let motteckCategoryPosts = [];
+let motteckAccessorieBanners = [];
+let accessorieSearchTimer = null;
 
 
 /* =========================================================
-   MOBILE MENU
-========================================================= */
-
-function toggleMenu() {
-
-    const menu =
-        document.getElementById("mobileMenu");
-
-    if (!menu) {
-        return;
-    }
-
-    menu.style.display =
-        menu.style.display === "flex"
-            ? "none"
-            : "flex";
-
-}
-
-
-
-/* =========================================================
-   CLOSE MOBILE MENU
-========================================================= */
-
-document.addEventListener(
-    "click",
-    function(event) {
-
-        const menu =
-            document.getElementById("mobileMenu");
-
-        const button =
-            document.querySelector(".menu-btn");
-
-        if (
-            menu &&
-            button &&
-            !menu.contains(event.target) &&
-            !button.contains(event.target)
-        ) {
-
-            menu.style.display = "none";
-
-        }
-
-    }
-);
-
-
-
-/* =========================================================
-   PROFILE DROPDOWN
-========================================================= */
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
-
-        const button =
-            document.getElementById(
-                "profileDropdownBtn"
-            );
-
-        const dropdown =
-            document.querySelector(
-                ".profile-dropdown"
-            );
-
-        if (!button || !dropdown) {
-            return;
-        }
-
-
-        button.addEventListener(
-            "click",
-            function(event) {
-
-                event.stopPropagation();
-
-                dropdown.classList.toggle(
-                    "active"
-                );
-
-            }
-        );
-
-
-        document.addEventListener(
-            "click",
-            function(event) {
-
-                if (
-                    !dropdown.contains(
-                        event.target
-                    )
-                ) {
-
-                    dropdown.classList.remove(
-                        "active"
-                    );
-
-                }
-
-            }
-        );
-
-    }
-);
-
-
-/* =========================================================
-   CLOSE OPEN DROPDOWNS WHEN USER SCROLLS
-========================================================= */
-
-window.addEventListener("scroll", function() {
-
-    // Close profile dropdown
-    const profileDropdown =
-        document.querySelector(".profile-dropdown");
-
-    if (profileDropdown) {
-        profileDropdown.classList.remove("active");
-    }
-
-    // Close mobile hamburger menu
-    const mobileMenu =
-        document.getElementById("mobileMenu");
-
-    if (mobileMenu) {
-        mobileMenu.style.display = "none";
-    }
-
-}, { passive: true });
-
-
-/* =========================================================
-   ESCAPE HTML
+   GENERAL HELPERS
 ========================================================= */
 
 function escapeHTML(value) {
-
-    if (
-        value === null ||
-        value === undefined
-    ) {
-        return "";
-    }
+    if (value === null || value === undefined) return "";
 
     return String(value)
         .replace(/&/g, "&amp;")
@@ -910,85 +761,139 @@ function escapeHTML(value) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
-
 }
 
-
-
-/* =========================================================
-   FORMAT TEXT
-========================================================= */
-
-function formatText(text) {
-
-    if (!text) {
-        return "";
-    }
-
-    return escapeHTML(text)
-        .replace(/\n/g, "<br>");
-
+function formatText(value) {
+    return escapeHTML(value).replace(/\n/g, "<br>");
 }
-
-
-
-/* =========================================================
-   CATEGORY LABEL
-========================================================= */
 
 function getCategoryLabel(value) {
+    const valueLower = String(value || "").toLowerCase().trim();
 
-    const categoryValue =
-        String(value || "")
-            .toLowerCase();
-
-    if (
-        categoryValue === "car" ||
-        categoryValue === "cars"
-    ) {
-        return "Cars";
-    }
-
-    if (
-        categoryValue === "bike" ||
-        categoryValue === "motobike" ||
-        categoryValue === "motorbike" ||
-        categoryValue === "motorbikes"
-    ) {
-        return "Bikes";
-    }
-
-    if (
-        categoryValue === "truck" ||
-        categoryValue === "trucks"
-    ) {
-        return "Trucks";
-    }
-
-    if (
-        categoryValue === "accessorie" ||
-        categoryValue === "accessorie"
-    ) {
-        return "Accessorie";
-    }
-
-    if (
-        categoryValue === "spare_part" ||
-        categoryValue === "spare_part"
-    ) {
-        return "spare_part";
-    }
+    if (["car", "cars"].includes(valueLower)) return "Cars";
+    if (["bike", "motobike", "motorbike", "motorbikes"].includes(valueLower)) return "Bikes";
+    if (["truck", "trucks"].includes(valueLower)) return "Trucks";
+    if (["accessorie", "accessory", "accessories", "accesorie"].includes(valueLower)) return "Accessories";
+    if (["spare_part", "spare_parts", "sparepart", "spareparts"].includes(valueLower)) return "Spare Parts";
 
     return value || "";
-
 }
 
+function firstAccessoryValue(...values) {
+    for (const value of values) {
+        if (
+            value !== null &&
+            value !== undefined &&
+            String(value).trim() !== ""
+        ) {
+            return String(value).trim();
+        }
+    }
+    return "";
+}
+
+function parseImageList(value) {
+    if (Array.isArray(value)) return value;
+
+    if (typeof value === "string" && value.trim()) {
+        try {
+            const parsed = JSON.parse(value);
+            if (Array.isArray(parsed)) return parsed;
+        } catch (error) {
+            // A single image URL is also accepted.
+        }
+
+        return [value];
+    }
+
+    return [];
+}
+
+function normalizeImage(value) {
+    if (!value || typeof value !== "string") return "";
+
+    let url = value.trim();
+    if (!url) return "";
+
+    if (
+        !url.startsWith("https://") &&
+        !url.startsWith("http://") &&
+        !url.startsWith("/")
+    ) {
+        url = "/static/" + url.replace(/^static\//, "");
+    }
+
+    return url;
+}
+
+
 /* =========================================================
-   CREATE AUTHORHEADER
+   MOBILE MENU
+========================================================= */
+
+function toggleMenu() {
+    const menu = document.getElementById("mobileMenu");
+    if (!menu) return;
+
+    menu.style.display =
+        menu.style.display === "flex" ? "none" : "flex";
+}
+
+document.addEventListener("click", function (event) {
+    const menu = document.getElementById("mobileMenu");
+    const button = document.querySelector(".menu-btn");
+
+    if (
+        menu &&
+        button &&
+        !menu.contains(event.target) &&
+        !button.contains(event.target)
+    ) {
+        menu.style.display = "none";
+    }
+});
+
+
+/* =========================================================
+   PROFILE DROPDOWN
+========================================================= */
+
+function initProfileDropdown() {
+    const button = document.getElementById("profileDropdownBtn");
+    const dropdown = document.querySelector(".profile-dropdown");
+
+    if (!button || !dropdown || button.dataset.motteckReady === "1") {
+        return;
+    }
+
+    button.dataset.motteckReady = "1";
+
+    button.addEventListener("click", function (event) {
+        event.stopPropagation();
+        dropdown.classList.toggle("active");
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!dropdown.contains(event.target)) {
+            dropdown.classList.remove("active");
+        }
+    });
+}
+
+window.addEventListener("scroll", function () {
+    document.querySelector(".profile-dropdown")
+        ?.classList.remove("active");
+
+    const menu = document.getElementById("mobileMenu");
+    if (menu) menu.style.display = "none";
+}, { passive: true });
+
+
+/* =========================================================
+   AUTHOR HEADER
 ========================================================= */
 
 function createAuthorHeader(post) {
-
     const name =
         post.full_name ||
         post.author_name ||
@@ -996,171 +901,94 @@ function createAuthorHeader(post) {
         post.business_name ||
         "MOTTECK User";
 
-    const category =
-        post.category || "accessorie";
+    const authorCategory = post.category || category;
 
-    /*
-       IMPORTANT:
-       Use the actual profile picture uploaded
-       by the user.
-
-       We check all profile-image fields that
-       your backend may return.
-    */
     const picture =
         post.profile_image ||
         post.author_profile_picture ||
         post.profile_picture ||
         "";
 
-    const safeName =
-        escapeHTML(name);
+    const safeName = escapeHTML(name);
+    const safePicture = escapeHTML(picture);
+    const userId = String(post.user_id || "");
 
-    const safePicture =
-        escapeHTML(picture);
-
-    const userId =
-        String(post.user_id || "");
-
-    const isFollowing =
-        post.is_following === true;
+    const isFollowing = post.is_following === true;
 
     let followButton = "";
 
-
-    /*
-       Don't show Follow on the user's own post.
-    */
-    if (
-        userId &&
-        post.viewer_is_author !== true
-    ) {
-
+    if (userId && post.viewer_is_author !== true) {
         followButton = `
-
             <button
                 type="button"
                 class="follow-btn ${isFollowing ? "following" : ""}"
                 data-user-id="${escapeHTML(userId)}"
                 onclick="toggleFollow('${escapeHTML(userId)}', this)"
             >
-
                 ${isFollowing ? "Following" : "Follow"}
-
             </button>
-
         `;
     }
-
-
-    /*
-       PROFILE PICTURE
-
-       If the user has uploaded a profile picture,
-       display that actual image.
-
-       Only if there is no picture do we show
-       the small default user icon.
-    */
 
     let avatarHTML;
 
     if (safePicture) {
-
         avatarHTML = `
-
             <a
                 href="/profile/${encodeURIComponent(userId)}"
                 class="post-author-avatar-link"
                 aria-label="View ${safeName}'s profile"
             >
-
                 <img
                     src="${safePicture}"
                     class="post-author-avatar"
                     alt="${safeName}"
                     loading="lazy"
                     decoding="async"
-                    onerror="this.onerror=null; this.style.display='none';"
+                    onerror="this.onerror=null;this.style.display='none';"
                 >
-
             </a>
-
         `;
-
     } else {
-
         avatarHTML = `
-
             <a
                 href="/profile/${encodeURIComponent(userId)}"
                 class="post-author-avatar-link"
                 aria-label="View ${safeName}'s profile"
             >
-
                 <span class="post-author-avatar-placeholder">
-
                     <i class="fa-solid fa-user"></i>
-
                 </span>
-
             </a>
-
         `;
-
     }
 
-
     return `
-
         <div class="post-author-header">
-
             <div class="post-author-left">
-
                 ${avatarHTML}
 
                 <div class="post-author-info">
-
-                    <div class="post-author-name">
-
-                        ${safeName}
-
-                    </div>
-
+                    <div class="post-author-name">${safeName}</div>
                     <div class="post-author-category">
-
-                        ${escapeHTML(
-                            getCategoryLabel(category)
-                        )}
-
+                        ${escapeHTML(getCategoryLabel(authorCategory))}
                     </div>
-
                     <div class="post-author-time">
-
-                        ${escapeHTML(
-                            post.time_ago || ""
-                        )}
-
+                        ${escapeHTML(post.time_ago || "")}
                     </div>
-
                 </div>
-
             </div>
-
 
             <div class="post-author-right">
-
                 ${followButton}
-
             </div>
-
         </div>
-
     `;
 }
 
+
 /* =========================================================
-   TOGGLE FOR FOLLOW
+   FOLLOW
 ========================================================= */
 
 async function toggleFollow(userId, button) {
@@ -1185,60 +1013,37 @@ async function toggleFollow(userId, button) {
         }
 
         if (data.success) {
-
             const following = data.following === true;
 
-            document
-                .querySelectorAll(
-                    `.follow-btn[data-user-id="${CSS.escape(String(userId))}"]`
-                )
-                .forEach(btn => {
-
-                    btn.textContent =
-                        following ? "Following" : "Follow";
-
-                    btn.classList.toggle(
-                        "following",
-                        following
-                    );
-                });
+            document.querySelectorAll(".follow-btn").forEach(btn => {
+                if (String(btn.dataset.userId) === String(userId)) {
+                    btn.textContent = following ? "Following" : "Follow";
+                    btn.classList.toggle("following", following);
+                }
+            });
         }
-
     } catch (error) {
-
         console.error("Follow error:", error);
-
     } finally {
-
         button.disabled = false;
     }
 }
 
+
 /* =========================================================
-   Accessorie BANNER ADVERTISEMENTS
+   BANNER ADVERTISEMENTS
 ========================================================= */
 
-let motteckAccessorieBanners = [];
-
-
 function createBannerCard(banner) {
-
-    if (!banner || !banner.image_url) {
-        return "";
-    }
+    if (!banner || !banner.image_url) return "";
 
     const imageURL = String(banner.image_url).trim();
 
-    // Only allow secure HTTP/HTTPS image addresses
-    if (!/^https?:\/\//i.test(imageURL)) {
-        return "";
-    }
+    if (!/^https?:\/\//i.test(imageURL)) return "";
 
     const safeImage = escapeHTML(imageURL);
 
-    const destination = String(
-        banner.destination_url || ""
-    ).trim();
+    const destination = String(banner.destination_url || "").trim();
 
     const safeDestination =
         /^https?:\/\//i.test(destination)
@@ -1258,7 +1063,6 @@ function createBannerCard(banner) {
 
     return `
         <article class="mc-banner-ad">
-
             ${
                 safeDestination
                     ? `
@@ -1274,112 +1078,44 @@ function createBannerCard(banner) {
                     `
                     : imageHTML
             }
-
         </article>
     `;
 }
 
-
-/* Load advertisements assigned to Accessorie */
-
 async function loadAccessorieBanners() {
-
     try {
-
-        const response = await fetch(
-            "/get_banners/accessorie",
-            {
-                credentials: "same-origin",
-                cache: "no-store"
-            }
-        );
+        const response = await fetch("/get_banners/accessorie", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
 
         if (!response.ok) {
-            throw new Error("Unable to load accessorie banners");
+            throw new Error("Unable to load accessory banners");
         }
 
         const data = await response.json();
 
-        motteckAccessorieBanners =
-            Array.isArray(data.banners)
-                ? data.banners
-                : [];
+        motteckAccessorieBanners = Array.isArray(data.banners)
+            ? data.banners
+            : [];
 
     } catch (error) {
-
-        console.error(
-            "Accessorie banner loading error:",
-            error
-        );
-
+        console.error("Accessorie banner loading error:", error);
         motteckAccessorieBanners = [];
-
     }
-
 }
 
 
 /* =========================================================
-   CREATE ACCESSORIE POST CARD
+   ACCESSORY POST CARD
 ========================================================= */
 
 function createPostCard(post) {
-
     const postId = String(post.id || "");
-    const title = escapeHTML(post.title || "accessorie");
-    const description = String(post.description || "");
+    const title = escapeHTML(post.title || "Accessory");
+    const fallbackImage = "/static/images/default.jpg";
 
-    /* -----------------------------------------------------
-       IMAGE COLLECTION
-    ----------------------------------------------------- */
-
-    function parseImageList(value) {
-
-        if (Array.isArray(value)) {
-            return value;
-        }
-
-        if (typeof value === "string" && value.trim()) {
-
-            try {
-                const parsed = JSON.parse(value);
-
-                if (Array.isArray(parsed)) {
-                    return parsed;
-                }
-
-            } catch (error) {
-                // Treat it as a single image URL.
-            }
-
-            return [value];
-        }
-
-        return [];
-    }
-
-    function normalizeImage(value) {
-
-        if (!value || typeof value !== "string") {
-            return "";
-        }
-
-        let url = value.trim();
-
-        if (!url) {
-            return "";
-        }
-
-        if (
-            !url.startsWith("https://") &&
-            !url.startsWith("http://") &&
-            !url.startsWith("/")
-        ) {
-            url = "/static/" + url.replace(/^static\//, "");
-        }
-
-        return url;
-    }
+    /* Images */
 
     const imageCandidates = [
         post.image,
@@ -1393,17 +1129,12 @@ function createPostCard(post) {
     ];
 
     const images = [...new Set(
-        imageCandidates
-            .map(normalizeImage)
-            .filter(Boolean)
+        imageCandidates.map(normalizeImage).filter(Boolean)
     )];
 
-    const fallbackImage = "/static/images/default.jpg";
     const mainImage = images[0] || fallbackImage;
 
-    /* -----------------------------------------------------
-       POST TYPE AND BADGES
-    ----------------------------------------------------- */
+    /* Post type and badges */
 
     const postTypes = [
         post.post_type,
@@ -1444,32 +1175,12 @@ function createPostCard(post) {
         `;
     }
 
-
-    /* -----------------------------------------------------
-       ACCESSORIE DETAILS - 6 ICON PILLS + LOCATION
-    ----------------------------------------------------- */
-
-    function firstAccessoryValue(...values) {
-        for (const value of values) {
-            if (
-                value !== null &&
-                value !== undefined &&
-                String(value).trim() !== ""
-            ) {
-                return String(value).trim();
-            }
-        }
-
-        return "";
-    }
+    /* Accessory details */
 
     const details = [
         {
             icon: "fa-box",
-            value: firstAccessoryValue(
-                post.accessory_name,
-                post.accessory_type
-            )
+            value: firstAccessoryValue(post.accessory_name, post.accessory_type)
         },
         {
             icon: "fa-tag",
@@ -1481,10 +1192,7 @@ function createPostCard(post) {
         },
         {
             icon: "fa-car",
-            value: firstAccessoryValue(
-                post.part_make,
-                post.vehicle_make
-            )
+            value: firstAccessoryValue(post.part_make, post.vehicle_make)
         },
         {
             icon: "fa-car-side",
@@ -1495,10 +1203,7 @@ function createPostCard(post) {
         },
         {
             icon: "fa-calendar-days",
-            value: firstAccessoryValue(
-                post.part_year,
-                post.year
-            )
+            value: firstAccessoryValue(post.part_year, post.year)
         },
         {
             icon: "fa-shield-halved",
@@ -1534,10 +1239,7 @@ function createPostCard(post) {
         ` : ""}
     `;
 
-
-    /* -----------------------------------------------------
-       PRICE
-    ----------------------------------------------------- */
+    /* Price */
 
     const rawPrice =
         post.price ??
@@ -1546,12 +1248,7 @@ function createPostCard(post) {
 
     let priceHTML = "";
 
-    if (
-        rawPrice !== undefined &&
-        rawPrice !== null &&
-        rawPrice !== ""
-    ) {
-
+    if (rawPrice !== undefined && rawPrice !== null && rawPrice !== "") {
         let formattedPrice = String(rawPrice).trim();
 
         if (
@@ -1561,12 +1258,9 @@ function createPostCard(post) {
                 /^[\d,]+(?:\.\d+)?$/.test(formattedPrice)
             )
         ) {
-
-            const numericPrice =
-                Number(formattedPrice.replace(/,/g, ""));
+            const numericPrice = Number(formattedPrice.replace(/,/g, ""));
 
             if (Number.isFinite(numericPrice)) {
-
                 formattedPrice =
                     "KSh " +
                     numericPrice.toLocaleString("en-KE", {
@@ -1582,10 +1276,7 @@ function createPostCard(post) {
         `;
     }
 
-    /* -----------------------------------------------------
-       PHOTO GALLERY
-       Photo counter displayed at bottom-left of image.
-    ----------------------------------------------------- */
+    /* Photo gallery */
 
     const visibleImages = images.slice(0, 3);
     const remainingImages = Math.max(0, images.length - 3);
@@ -1600,13 +1291,11 @@ function createPostCard(post) {
     let galleryHTML = "";
 
     if (visibleImages.length <= 1) {
-
         galleryHTML = `
             <a
                 href="/post/${encodeURIComponent(postId)}"
                 class="mc-accessorie-single-image"
             >
-
                 <img
                     src="${escapeHTML(mainImage)}"
                     alt="${title}"
@@ -1614,22 +1303,16 @@ function createPostCard(post) {
                     decoding="async"
                     onerror="this.onerror=null;this.src='${fallbackImage}';"
                 >
-
                 ${photoCountHTML}
-
             </a>
         `;
-
     } else {
-
         galleryHTML = `
             <div class="mc-accessorie-gallery">
-
                 <a
                     href="/post/${encodeURIComponent(postId)}"
                     class="mc-accessorie-gallery-main"
                 >
-
                     <img
                         src="${escapeHTML(visibleImages[0])}"
                         alt="${title}"
@@ -1637,15 +1320,11 @@ function createPostCard(post) {
                         decoding="async"
                         onerror="this.onerror=null;this.src='${fallbackImage}';"
                     >
-
                     ${photoCountHTML}
-
                 </a>
 
                 <div class="mc-accessorie-gallery-side">
-
                     ${visibleImages.slice(1).map((image, index, array) => {
-
                         const isLast = index === array.length - 1;
 
                         return `
@@ -1653,7 +1332,6 @@ function createPostCard(post) {
                                 href="/post/${encodeURIComponent(postId)}"
                                 class="mc-accessorie-gallery-thumb"
                             >
-
                                 <img
                                     src="${escapeHTML(image)}"
                                     alt="${title} photo ${index + 2}"
@@ -1667,59 +1345,48 @@ function createPostCard(post) {
                                         +${remainingImages}
                                     </span>
                                 ` : ""}
-
                             </a>
                         `;
-
                     }).join("")}
-
                 </div>
-
             </div>
         `;
     }
 
-    /* -----------------------------------------------------
-        BUY NOW + REQUEST MOTTECK
-    ----------------------------------------------------- */
+    /* Buy Now and Request MOTTECK
+       Existing routes and behavior preserved. */
 
     const buyNowUrl = isLoggedIn
-        ?  `/checkout/${encodeURIComponent(postId)}`
+        ? `/checkout/${encodeURIComponent(postId)}`
         : `/order-enquiry/${encodeURIComponent(postId)}`;
 
     const buyActions = postId ? `
         <div class="mc-accessorie-buy-actions">
-
-             <a
+            <a
                 href="${buyNowUrl}"
                 class="mc-accessorie-action mc-accessorie-buy-now"
-             >
+            >
                 <i class="fa-solid fa-cart-shopping"></i>
                 Buy Now
-             </a>
+            </a>
 
-             <a
+            <a
                 href="/post/${encodeURIComponent(postId)}?request=motteck"
                 class="mc-accessorie-action mc-accessorie-request"
-             >
-               <i class="fa-solid fa-handshake"></i>
-               Request MOTTECK
-             </a>
-
+            >
+                <i class="fa-solid fa-handshake"></i>
+                Request MOTTECK
+            </a>
         </div>
-
     ` : "";
 
-    /* -----------------------------------------------------
-       COMPLETE CARD
-    ----------------------------------------------------- */
+    /* Complete card */
 
     return `
         <article
             class="post-card mc-accessorie-card"
             id="post-${escapeHTML(postId)}"
         >
-
             ${badges ? `
                 <div class="mc-accessorie-badges">
                     ${badges}
@@ -1731,7 +1398,6 @@ function createPostCard(post) {
             ${galleryHTML}
 
             <div class="post-content mc-accessorie-content">
-
                 <a
                     href="/post/${encodeURIComponent(postId)}"
                     class="mc-accessorie-title-link"
@@ -1742,11 +1408,9 @@ function createPostCard(post) {
                 </a>
 
                 ${detailsHTML}
-
                 ${priceHTML}
 
                 <div class="post-actions mc-accessorie-post-actions">
-
                     <button
                         type="button"
                         id="like-btn-${escapeHTML(postId)}"
@@ -1763,7 +1427,7 @@ function createPostCard(post) {
                     <button
                         type="button"
                         class="post-action-btn share-action"
-                        onclick="sharePost('${escapeHTML(postId)}', '${escapeHTML(post.title || "MOTTECK accessorie").replace(/'/g, "&#039;")}')"
+                        onclick="sharePost('${escapeHTML(postId)}', '${escapeHTML(post.title || "MOTTECK accessory")}')"
                         aria-label="Share product"
                     >
                         <i class="fa-solid fa-share-nodes"></i>
@@ -1776,7 +1440,6 @@ function createPostCard(post) {
                             ${Number(post.views || 0)}
                         </span>
                     </span>
-
                 </div>
 
                 <a
@@ -1787,100 +1450,10 @@ function createPostCard(post) {
                 </a>
 
                 ${buyActions}
-
             </div>
-
         </article>
     `;
 }
-
-
-/* =========================================================
-   FOLLOW
-========================================================= */
-
-async function toggleFollow(userId, button) {
-
-
-    if (!userId || !button) {
-        return;
-    }
-
-
-    try {
-
-
-        button.disabled = true;
-
-
-        const response =
-            await fetch(
-                `/toggle-follow/${encodeURIComponent(userId)}`,
-                {
-                    method: "POST",
-                    credentials: "same-origin"
-                }
-            );
-
-
-        const data =
-            await response.json();
-
-
-        if (data.login_required) {
-
-            window.location.href =
-                "{{ url_for('login_user') }}";
-
-            return;
-
-        }
-
-
-        if (data.success) {
-
-
-            const following =
-                data.following === true;
-
-
-            document
-                .querySelectorAll(
-                    `.follow-btn[data-user-id="${CSS.escape(String(userId))}"]`
-                )
-                .forEach(btn => {
-
-                    btn.textContent =
-                        following
-                            ? "Following"
-                            : "Follow";
-
-
-                    btn.classList.toggle(
-                        "following",
-                        following
-                    );
-
-                });
-
-        }
-
-
-    } catch (error) {
-
-        console.error(
-            "Follow error:",
-            error
-        );
-
-    } finally {
-
-        button.disabled = false;
-
-    }
-
-}
-
 
 
 /* =========================================================
@@ -1888,153 +1461,63 @@ async function toggleFollow(userId, button) {
 ========================================================= */
 
 async function likePost(postId) {
+    if (!postId) return;
 
+    const storageKey = `motteck_liked_${postId}`;
 
-    if (!postId) {
-        return;
-    }
-
-
-    const storageKey =
-        `motteck_liked_${postId}`;
-
-
-    if (
-        localStorage.getItem(storageKey)
-    ) {
-
-        return;
-
-    }
-
-
+    if (localStorage.getItem(storageKey)) return;
 
     try {
-
-
-        const response =
-            await fetch(
-                `/like/${encodeURIComponent(postId)}`,
-                {
-                    method: "POST",
-                    credentials: "same-origin"
-                }
-            );
-
-
-        const data =
-            await response.json();
-
-
-        if (data.login_required) {
-
-            window.location.href =
-                "{{ url_for('login_user') }}";
-
-            return;
-
-        }
-
-
-        if (data.success) {
-
-
-            const count =
-                document.getElementById(
-                    `like-count-${postId}`
-                );
-
-
-            if (count) {
-
-                count.textContent =
-                    Number(
-                        data.likes ??
-                        count.textContent ??
-                        0
-                    );
-
+        const response = await fetch(
+            `/like/${encodeURIComponent(postId)}`,
+            {
+                method: "POST",
+                credentials: "same-origin"
             }
-
-
-            const button =
-                document.getElementById(
-                    `like-btn-${postId}`
-                );
-
-
-            if (button) {
-
-                button.classList.add(
-                    "liked"
-                );
-
-            }
-
-
-            localStorage.setItem(
-                storageKey,
-                "1"
-            );
-
-        }
-
-
-    } catch (error) {
-
-        console.error(
-            "Like error:",
-            error
         );
 
-    }
+        const data = await response.json();
 
-}
+        if (data.login_required) {
+            window.location.href = "{{ url_for('login_user') }}";
+            return;
+        }
 
+        if (data.success) {
+            const count = document.getElementById(`like-count-${postId}`);
 
-
-/* =========================================================
-   INITIALIZE LIKES
-========================================================= */
-
-function initLikes() {
-
-
-    document
-        .querySelectorAll(
-            ".like-action"
-        )
-        .forEach(button => {
-
-
-            const postId =
-                button.id.replace(
-                    "like-btn-",
-                    ""
+            if (count) {
+                count.textContent = Number(
+                    data.likes ?? count.textContent ?? 0
                 );
-
-
-            if (
-                localStorage.getItem(
-                    `motteck_liked_${postId}`
-                )
-            ) {
-
-                button.classList.add(
-                    "liked"
-                );
-
             }
 
-        });
+            document.getElementById(`like-btn-${postId}`)
+                ?.classList.add("liked");
 
+            localStorage.setItem(storageKey, "1");
+        }
+    } catch (error) {
+        console.error("Like error:", error);
+    }
 }
+
+function initLikes() {
+    document.querySelectorAll(".like-action").forEach(button => {
+        const postId = button.id.replace("like-btn-", "");
+
+        if (localStorage.getItem(`motteck_liked_${postId}`)) {
+            button.classList.add("liked");
+        }
+    });
+}
+
 
 /* =========================================================
    SHARE
 ========================================================= */
-async function sharePost(postId, title = "MOTTECK") {
 
+async function sharePost(postId, title = "MOTTECK") {
     if (!postId) return;
 
     const postUrl =
@@ -2043,62 +1526,37 @@ async function sharePost(postId, title = "MOTTECK") {
     const shareText =
         `${title}\n\nCheck out this post on MOTTECK.`;
 
-    // ---------------------------------------
-    // NATIVE PHONE / BROWSER SHARE
-    // ---------------------------------------
-
     if (navigator.share) {
-
         try {
-
             await navigator.share({
                 title: title || "MOTTECK",
                 text: shareText,
                 url: postUrl
             });
-
             return;
-
         } catch (error) {
-
-            // User closed the share menu
-            if (error.name === "AbortError") {
-                return;
-            }
-
+            if (error.name === "AbortError") return;
         }
     }
-
-    // ---------------------------------------
-    // DESKTOP FALLBACK
-    // ---------------------------------------
 
     showShareMenu(postId, postUrl, title);
 }
 
 function showShareMenu(postId, postUrl, title) {
+    document.querySelector(".motteck-share-overlay")?.remove();
 
-    document
-        .querySelector(".motteck-share-overlay")
-        ?.remove();
+    const encodedUrl = encodeURIComponent(postUrl);
 
-    const encodedUrl =
-        encodeURIComponent(postUrl);
-
-    const encodedText =
-        encodeURIComponent(
-            `${title || "MOTTECK"} - Check out this post on MOTTECK`
-        );
+    const encodedText = encodeURIComponent(
+        `${title || "MOTTECK"} - Check out this post on MOTTECK`
+    );
 
     const overlay = document.createElement("div");
-
     overlay.className = "motteck-share-overlay";
 
     overlay.innerHTML = `
         <div class="motteck-share-box">
-
             <div class="motteck-share-header">
-
                 <h3>Share post</h3>
 
                 <button
@@ -2108,11 +1566,9 @@ function showShareMenu(postId, postUrl, title) {
                 >
                     &times;
                 </button>
-
             </div>
 
             <div class="motteck-share-options">
-
                 <a
                     href="https://wa.me/?text=${encodedText}%20${encodedUrl}"
                     target="_blank"
@@ -2151,206 +1607,52 @@ function showShareMenu(postId, postUrl, title) {
                     <i class="fa-solid fa-link"></i>
                     <span>Copy link</span>
                 </button>
-
             </div>
-
         </div>
     `;
 
-    overlay.addEventListener("click", function(event) {
-
-        if (event.target === overlay) {
-            closeShareMenu();
-        }
-
+    overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) closeShareMenu();
     });
 
     document.body.appendChild(overlay);
 }
 
 function closeShareMenu() {
-
-    const overlay =
-        document.querySelector(".motteck-share-overlay");
-
-    if (overlay) {
-        overlay.remove();
-    }
+    document.querySelector(".motteck-share-overlay")?.remove();
 }
 
 async function copyPostLink(url) {
-
     try {
-
         await navigator.clipboard.writeText(url);
 
-        const button =
-            document.querySelector(
-                ".motteck-share-box .share-option:last-child span"
-            );
+        const button = document.querySelector(
+            ".motteck-share-box .share-option:last-child span"
+        );
 
-        if (button) {
-            button.textContent = "Copied!";
-        }
+        if (button) button.textContent = "Copied!";
 
-        setTimeout(() => {
-            closeShareMenu();
-        }, 900);
+        window.setTimeout(closeShareMenu, 900);
 
     } catch (error) {
-
         console.error("Copy link error:", error);
-
         alert("Unable to copy the link.");
-
     }
 }
 
-/* =========================================================
-   ACCESSORIES SEARCH CONFIGURATION
-========================================================= */
-
-const ACCESSORIE_SEARCH_CATEGORY = "accessorie";
-
-const isLoggedIn = {{ 'true' if session.get("user_logged_in") else 'false' }};
-
-let motteckCategoryPosts = [];
-let accessorieSearchTimer = null;
 
 /* =========================================================
-   LOAD CATEGORY POSTS
-========================================================= */
-
-async function loadCategoryPosts() {
-
-    const saved = localStorage.getItem(CACHE_KEY);
-    const savedTime = localStorage.getItem(CACHE_TIME_KEY);
-
-    // Show cached posts first
-    if (saved && savedTime) {
-
-        const age = Date.now() - parseInt(savedTime);
-
-        if (age < CACHE_MINUTES * 60 * 1000) {
-
-            try {
-
-                const cachedPosts = JSON.parse(saved);
-
-                motteckCategoryPosts = cachedPosts;
-
-                renderPosts(cachedPosts);
-
-            } catch (error) {
-
-                console.error("Accessories cache error:", error);
-
-            }
-
-        }
-
-    }
-
-
-    // Get latest posts from database
-    try {
-
-        const response = await fetch("/get_posts", {
-            credentials: "same-origin"
-        });
-
-        if (!response.ok) {
-            throw new Error("Failed to load accessories");
-        }
-
-        const data = await response.json();
-
-        const posts = Array.isArray(data)
-            ? data
-            : (data.posts || data.data || []);
-
-
-        const categoryPosts = posts.filter(post => {
-
-            const postCategory = String(post.category || "")
-                .trim()
-                .toLowerCase()
-                .replace(/[\s-]+/g, "_");
-
-            return [
-                "accessorie",
-                "accessories",
-                "accessory",
-                "accesorie"
-            ].includes(postCategory);
-
-        });
-
-
-        motteckCategoryPosts = categoryPosts;
-
-        // Load current accessory advertisements
-        await loadAccessorieBanners();
-
-        // Display accessory listings and banners
-        renderPosts(categoryPosts);
-
-
-        // Update cache
-        localStorage.setItem(
-            CACHE_KEY,
-            JSON.stringify(categoryPosts)
-        );
-
-        localStorage.setItem(
-            CACHE_TIME_KEY,
-            Date.now()
-        );
-
-
-    } catch (error) {
-
-        console.error("Accessories category load error:", error);
-
-        if (
-            postContainer &&
-            !postContainer.innerHTML.trim()
-        ) {
-
-            postContainer.innerHTML = `
-                <p style="
-                    grid-column:1/-1;
-                    text-align:center;
-                    padding:40px;
-                    color:#777;
-                ">
-                    Unable to load posts right now.
-                </p>
-            `;
-
-        }
-
-    }
-
-}
-
-
-/* =========================================================
-   FEATURED AND SPONSORED ACCESSORIES
+   FEATURED AND SPONSORED POSTS
 ========================================================= */
 
 function isFeaturedAccessoriePost(post) {
-
     return Boolean(
         post.is_featured ||
         post.featured
     );
-
 }
 
-
 function isSponsoredAccessoriePost(post) {
-
     return Boolean(
         post.is_sponsored ||
         (
@@ -2358,36 +1660,20 @@ function isSponsoredAccessoriePost(post) {
             new Date(post.sponsored_until) > new Date()
         )
     );
-
 }
-
-
-/* =========================================================
-   GET ACCESSORY BANNERS SAFELY
-========================================================= */
 
 function getAccessorieBannerList() {
-
-    if (
-        typeof motteckAccessorieBanners !== "undefined" &&
-        Array.isArray(motteckAccessorieBanners)
-    ) {
-
-        return motteckAccessorieBanners;
-
-    }
-
-    return [];
-
+    return Array.isArray(motteckAccessorieBanners)
+        ? motteckAccessorieBanners
+        : [];
 }
 
 
 /* =========================================================
-   RENDER NORMAL ACCESSORY POSTS
+   RENDER POSTS
 ========================================================= */
 
 function renderPosts(posts) {
-
     const featuredSection =
         document.getElementById("featured-section");
 
@@ -2400,226 +1686,215 @@ function renderPosts(posts) {
     const searchSection =
         document.getElementById("accessorie-search-results-section");
 
-
-    // Restore normal page sections
-    if (searchSection) {
-        searchSection.style.display = "none";
-    }
-
-    if (featuredSection) {
-        featuredSection.style.display = "";
-    }
-
-    if (recentSection) {
-        recentSection.style.display = "";
-    }
-
+    if (searchSection) searchSection.style.display = "none";
+    if (featuredSection) featuredSection.style.display = "";
+    if (recentSection) recentSection.style.display = "";
 
     if (!Array.isArray(posts) || posts.length === 0) {
-
-        if (featuredSection) {
-            featuredSection.style.display = "none";
-        }
-
-        if (featuredContainer) {
-            featuredContainer.innerHTML = "";
-        }
+        if (featuredSection) featuredSection.style.display = "none";
+        if (featuredContainer) featuredContainer.innerHTML = "";
 
         if (postContainer) {
-
             postContainer.innerHTML = `
                 <div class="no-posts">
                     <h3>No posts yet</h3>
-                    <p>
-                        There are no published accessory listings yet.
-                    </p>
+                    <p>There are no published accessory listings yet.</p>
                 </div>
             `;
-
         }
 
         return;
-
     }
 
-
-    /* =====================================
-       GET FEATURED ACCESSORIES
-       MAXIMUM 4
-    ===================================== */
-
     const featuredAccessorie = posts
-        .filter(post => isFeaturedAccessoriePost(post))
+        .filter(isFeaturedAccessoriePost)
         .slice(0, 4);
-
 
     const featuredIds = new Set(
         featuredAccessorie.map(post => String(post.id))
     );
 
-
-    /* =====================================
-       DISPLAY FEATURED SECTION
-    ===================================== */
-
     if (featuredAccessorie.length > 0) {
-
-        if (featuredSection) {
-            featuredSection.style.display = "";
-        }
+        if (featuredSection) featuredSection.style.display = "";
 
         if (featuredContainer) {
-
             featuredContainer.innerHTML = featuredAccessorie
-                .map(post => createPostCard(post))
+                .map(createPostCard)
                 .join("");
-
         }
-
     } else {
-
-        if (featuredSection) {
-            featuredSection.style.display = "none";
-        }
-
-        if (featuredContainer) {
-            featuredContainer.innerHTML = "";
-        }
-
+        if (featuredSection) featuredSection.style.display = "none";
+        if (featuredContainer) featuredContainer.innerHTML = "";
     }
 
+    const remainingAccessorie = posts.filter(
+        post => !featuredIds.has(String(post.id))
+    );
 
-    /* =====================================
-       REMOVE FEATURED FROM RECENT
-    ===================================== */
+    const regularAccessorie = remainingAccessorie.filter(
+        post => !isSponsoredAccessoriePost(post)
+    );
 
-    const remainingAccessorie = posts.filter(post => {
-
-        return !featuredIds.has(String(post.id));
-
-    });
-
-
-    /* =====================================
-       SEPARATE REGULAR AND SPONSORED
-    ===================================== */
-
-    const regularAccessorie = remainingAccessorie.filter(post => {
-
-        return !isSponsoredAccessoriePost(post);
-
-    });
-
-
-    const sponsoredAccessorie = remainingAccessorie.filter(post => {
-
-        return isSponsoredAccessoriePost(post);
-
-    });
-
-
-    /* =====================================
-       BUILD RECENT ACCESSORY FEED
-    ===================================== */
+    const sponsoredAccessorie = remainingAccessorie.filter(
+        isSponsoredAccessoriePost
+    );
 
     let recentHTML = "";
-
     let sponsoredIndex = 0;
     let bannerIndex = 0;
 
     const banners = getAccessorieBannerList();
 
-
     regularAccessorie.forEach((post, index) => {
-
-        // Display regular accessory
         recentHTML += createPostCard(post);
 
-
-        // After every 3 regular accessories
         if ((index + 1) % 3 === 0) {
-
-            // Insert sponsored accessory
             if (sponsoredIndex < sponsoredAccessorie.length) {
-
                 recentHTML += createPostCard(
                     sponsoredAccessorie[sponsoredIndex]
                 );
-
                 sponsoredIndex++;
-
             }
 
-            // Insert banner after sponsored post
             if (bannerIndex < banners.length) {
-
-                recentHTML += createBannerCard(
-                    banners[bannerIndex]
-                );
-
+                recentHTML += createBannerCard(banners[bannerIndex]);
                 bannerIndex++;
-
             }
-
         }
-
     });
 
-
-    // Display remaining sponsored accessories
     while (sponsoredIndex < sponsoredAccessorie.length) {
-
         recentHTML += createPostCard(
             sponsoredAccessorie[sponsoredIndex]
         );
-
         sponsoredIndex++;
-
     }
-
-
-    /* =====================================
-       DISPLAY RECENT ACCESSORIES
-    ===================================== */
 
     if (postContainer) {
-
-        if (!recentHTML.trim()) {
-
-            postContainer.innerHTML = `
+        postContainer.innerHTML = recentHTML.trim()
+            ? recentHTML
+            : `
                 <div class="no-posts">
                     <h3>No recent accessories yet</h3>
-                    <p>
-                        Check back later for more accessory listings.
-                    </p>
+                    <p>Check back later for more accessory listings.</p>
                 </div>
             `;
-
-        } else {
-
-            postContainer.innerHTML = recentHTML;
-
-        }
-
     }
 
-
-    /* =====================================
-       INITIALIZE LIKES
-    ===================================== */
-
     initLikes();
-
 }
 
 
 /* =========================================================
-   RENDER ACCESSORY SEARCH RESULTS
-   No featured posts or banner advertisements
+   LOAD CATEGORY POSTS
+========================================================= */
+
+async function loadCategoryPosts() {
+    console.log("ACCESSORIE: Loading category posts...");
+
+    // Display cached posts immediately when available.
+    try {
+        const saved = localStorage.getItem(CACHE_KEY);
+        const savedTime = localStorage.getItem(CACHE_TIME_KEY);
+
+        if (saved && savedTime) {
+            const age = Date.now() - Number(savedTime);
+
+            if (age < CACHE_MINUTES * 60 * 1000) {
+                const cachedPosts = JSON.parse(saved);
+
+                if (Array.isArray(cachedPosts)) {
+                    motteckCategoryPosts = cachedPosts;
+                    renderPosts(cachedPosts);
+                }
+            }
+        }
+    } catch (error) {
+        console.warn("Accessories cache error:", error);
+    }
+
+    // Always request the latest published posts.
+    try {
+        const response = await fetch("/get_posts", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        console.log("ACCESSORIE /get_posts STATUS:", response.status);
+
+        if (!response.ok) {
+            throw new Error(`Failed to load posts. HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const posts = Array.isArray(data)
+            ? data
+            : (Array.isArray(data.posts)
+                ? data.posts
+                : (Array.isArray(data.data) ? data.data : []));
+
+        const categoryPosts = posts.filter(post => {
+            const postCategory = String(post.category || "")
+                .trim()
+                .toLowerCase()
+                .replace(/[\s-]+/g, "_");
+
+            return [
+                "accessorie",
+                "accessories",
+                "accessory",
+                "accesorie"
+            ].includes(postCategory);
+        });
+
+        console.log("ACCESSORIE: Total posts returned:", posts.length);
+        console.log("ACCESSORIE: Matching posts:", categoryPosts.length);
+
+        motteckCategoryPosts = categoryPosts;
+
+        // Load banners without preventing listings from rendering.
+        await loadAccessorieBanners();
+
+        renderPosts(categoryPosts);
+
+        localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify(categoryPosts)
+        );
+
+        localStorage.setItem(
+            CACHE_TIME_KEY,
+            String(Date.now())
+        );
+
+    } catch (error) {
+        console.error("Accessories category load error:", error);
+
+        if (
+            postContainer &&
+            !postContainer.innerHTML.trim()
+        ) {
+            postContainer.innerHTML = `
+                <div class="no-posts">
+                    <h3>Unable to load posts</h3>
+                    <p>Please refresh the page and try again.</p>
+                </div>
+            `;
+        }
+    }
+}
+
+
+/* =========================================================
+   SEARCH RESULTS
 ========================================================= */
 
 function renderAccessorieSearchResults(posts, query) {
-
     const featuredSection =
         document.getElementById("featured-section");
 
@@ -2635,37 +1910,20 @@ function renderAccessorieSearchResults(posts, query) {
     const searchTitle =
         document.getElementById("accessorie-search-results-title");
 
-
-    if (featuredSection) {
-        featuredSection.style.display = "none";
-    }
-
-    if (recentSection) {
-        recentSection.style.display = "none";
-    }
-
-    if (searchSection) {
-        searchSection.style.display = "";
-    }
+    if (featuredSection) featuredSection.style.display = "none";
+    if (recentSection) recentSection.style.display = "none";
+    if (searchSection) searchSection.style.display = "";
 
     if (searchTitle) {
-
-        searchTitle.textContent =
-            `Accessory results for "${query}"`;
-
+        searchTitle.textContent = `Accessory results for "${query}"`;
     }
 
     if (!searchContainer) {
-
         console.error("Accessory search results container not found.");
-
         return;
-
     }
 
-
-    if (!posts.length) {
-
+    if (!Array.isArray(posts) || posts.length === 0) {
         searchContainer.innerHTML = `
             <div class="no-posts">
                 <h3>No results found</h3>
@@ -2675,38 +1933,23 @@ function renderAccessorieSearchResults(posts, query) {
                 </p>
             </div>
         `;
-
         return;
-
     }
 
-
     searchContainer.innerHTML = posts
-        .map(post => createPostCard(post))
+        .map(createPostCard)
         .join("");
 
     initLikes();
-
 }
 
-
-/* =========================================================
-   PERFORM ACCESSORY SEARCH
-   Searches all published accessory listings
-========================================================= */
-
 async function performAccessorieSearch(query) {
-
     const q = String(query || "").trim();
 
     if (!q) {
-
         renderPosts(motteckCategoryPosts);
-
         return;
-
     }
-
 
     const searchContainer =
         document.getElementById("accessorie-search-results");
@@ -2720,36 +1963,19 @@ async function performAccessorieSearch(query) {
     const recentSection =
         document.getElementById("recent-section");
 
-
-    if (featuredSection) {
-        featuredSection.style.display = "none";
-    }
-
-    if (recentSection) {
-        recentSection.style.display = "none";
-    }
-
-    if (searchSection) {
-        searchSection.style.display = "";
-    }
+    if (featuredSection) featuredSection.style.display = "none";
+    if (recentSection) recentSection.style.display = "none";
+    if (searchSection) searchSection.style.display = "";
 
     if (searchContainer) {
-
         searchContainer.innerHTML = `
-            <p style="
-                text-align:center;
-                padding:25px;
-                color:#777;
-            ">
+            <p style="text-align:center;padding:25px;color:#777;">
                 Searching accessories...
             </p>
         `;
-
     }
 
-
     try {
-
         const url =
             `/motteck-search?q=${encodeURIComponent(q)}` +
             `&category=${encodeURIComponent(ACCESSORIE_SEARCH_CATEGORY)}` +
@@ -2769,42 +1995,28 @@ async function performAccessorieSearch(query) {
             throw new Error(data.message || "Search was unsuccessful");
         }
 
-        renderAccessorieSearchResults(
-            data.results || [],
-            q
-        );
-
+        renderAccessorieSearchResults(data.results || [], q);
 
     } catch (error) {
-
         console.error("Accessory search error:", error);
 
         if (searchContainer) {
-
             searchContainer.innerHTML = `
                 <div class="no-posts">
                     <h3>Search unavailable</h3>
-                    <p>
-                        We couldn't complete your search.
-                        Please try again.
-                    </p>
+                    <p>We couldn't complete your search. Please try again.</p>
                 </div>
             `;
-
         }
-
     }
-
 }
 
 
-
 /* =========================================================
-   LOAD ACCESSORY SEARCH SUGGESTIONS
+   SEARCH SUGGESTIONS
 ========================================================= */
 
 async function loadAccessorieSearchSuggestions(query) {
-
     const q = String(query || "").trim();
 
     const suggestionsBox =
@@ -2819,7 +2031,6 @@ async function loadAccessorieSearchSuggestions(query) {
     }
 
     try {
-
         const url =
             `/motteck-search-suggestions?q=${encodeURIComponent(q)}` +
             `&category=${encodeURIComponent(ACCESSORIE_SEARCH_CATEGORY)}`;
@@ -2846,31 +2057,27 @@ async function loadAccessorieSearchSuggestions(query) {
         }
 
         suggestions.forEach(suggestion => {
-
             if (!suggestion.label) return;
 
             const button = document.createElement("button");
-
             button.type = "button";
             button.className = "accessorie-search-suggestion";
             button.setAttribute("role", "option");
             button.dataset.query = suggestion.label;
 
-            // Accessory name and category
             const details = document.createElement("span");
             details.className = "accessorie-suggestion-details";
 
             const name = document.createElement("strong");
             name.textContent = suggestion.label;
 
-            const category = document.createElement("small");
-            category.textContent =
+            const categoryLabel = document.createElement("small");
+            categoryLabel.textContent =
                 suggestion.category_label || "Accessories";
 
             details.appendChild(name);
-            details.appendChild(category);
+            details.appendChild(categoryLabel);
 
-            // Actual matching listing count
             const count = document.createElement("span");
             count.className = "accessorie-suggestion-count";
 
@@ -2883,153 +2090,128 @@ async function loadAccessorieSearchSuggestions(query) {
             button.appendChild(count);
 
             suggestionsBox.appendChild(button);
-
         });
 
-        // Search all matching accessory results
         const allButton = document.createElement("button");
-
         allButton.type = "button";
         allButton.className = "accessorie-search-all";
-
         allButton.setAttribute("role", "option");
-
         allButton.dataset.query = q;
-
         allButton.textContent =
             `Search all accessory results for "${q}"`;
 
         suggestionsBox.appendChild(allButton);
-
         suggestionsBox.style.display = "block";
 
     } catch (error) {
-
         console.error("Accessory suggestions error:", error);
-
         suggestionsBox.style.display = "none";
     }
 }
 
 
-
 /* =========================================================
-   INITIALIZE ACCESSORY SEARCH
+   INITIALIZE SEARCH
 ========================================================= */
 
 function initAccessorieSearch() {
-
     const searchInput =
         document.getElementById("accessorieSearch");
 
     const suggestionsBox =
         document.getElementById("accessorieSearchSuggestions");
 
-
     if (!searchInput || !suggestionsBox) {
-
         console.warn("Accessory search HTML elements not found.");
-
         return;
-
     }
 
+    if (searchInput.dataset.motteckReady === "1") return;
+    searchInput.dataset.motteckReady = "1";
 
-    // Handle typing
-    searchInput.addEventListener("input", function() {
-
+    searchInput.addEventListener("input", function () {
         const query = this.value.trim();
 
         clearTimeout(accessorieSearchTimer);
 
-
         if (!query) {
-
             suggestionsBox.style.display = "none";
             suggestionsBox.innerHTML = "";
-
             renderPosts(motteckCategoryPosts);
-
             return;
-
         }
 
-
-        accessorieSearchTimer = setTimeout(() => {
-
+        accessorieSearchTimer = window.setTimeout(() => {
             loadAccessorieSearchSuggestions(query);
-
         }, 300);
-
     });
 
-
-    // Handle Enter and Escape
-    searchInput.addEventListener("keydown", function(event) {
-
+    searchInput.addEventListener("keydown", function (event) {
         if (event.key === "Enter") {
-
             event.preventDefault();
-
             clearTimeout(accessorieSearchTimer);
-
             suggestionsBox.style.display = "none";
-
             performAccessorieSearch(this.value);
-
         }
 
         if (event.key === "Escape") {
-
             suggestionsBox.style.display = "none";
-
         }
-
     });
 
-
-    // Select a suggestion
-    suggestionsBox.addEventListener("click", function(event) {
-
+    suggestionsBox.addEventListener("click", function (event) {
         const suggestion = event.target.closest("[data-query]");
-
         if (!suggestion) return;
 
         const selectedQuery = suggestion.dataset.query;
 
         searchInput.value = selectedQuery;
-
         suggestionsBox.style.display = "none";
 
         performAccessorieSearch(selectedQuery);
-
     });
 
-
-    // Close suggestions when clicking outside
-    document.addEventListener("click", function(event) {
-
+    document.addEventListener("click", function (event) {
         if (
             !searchInput.contains(event.target) &&
             !suggestionsBox.contains(event.target)
         ) {
-
             suggestionsBox.style.display = "none";
-
         }
-
     });
-
 }
 
 
 /* =========================================================
-   START
+   EXPOSE FUNCTIONS USED BY INLINE HTML
+========================================================= */
+
+window.toggleMenu = toggleMenu;
+window.toggleFollow = toggleFollow;
+window.likePost = likePost;
+window.sharePost = sharePost;
+window.closeShareMenu = closeShareMenu;
+window.copyPostLink = copyPostLink;
+
+window.loadCategoryPosts = loadCategoryPosts;
+window.createPostCard = createPostCard;
+window.renderPosts = renderPosts;
+window.initAccessorieSearch = initAccessorieSearch;
+window.performAccessorieSearch = performAccessorieSearch;
+
+
+/* =========================================================
+   START PAGE
 ========================================================= */
 
 function startAccessoriePage() {
+    if (window.accessoriePageStarted) return;
+
+    window.accessoriePageStarted = true;
+
     console.log("ACCESSORIE STARTUP RUNNING");
 
+    initProfileDropdown();
     initAccessorieSearch();
     loadCategoryPosts();
 }
@@ -3043,3 +2225,6 @@ if (document.readyState === "loading") {
 } else {
     startAccessoriePage();
 }
+
+})();
+</script>
