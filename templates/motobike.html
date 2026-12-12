@@ -501,16 +501,16 @@
         <i class="fa-solid fa-arrow-right"></i>
     </a>
 
-    <div
-        id="motobikePost"
-        class="post-container recent-posts"
-    ></div>
 </div>
 
 <div class="recent-line"></div>
 
-</section>
+<div
+    id="motobikePost"
+    class="post-container recent-posts"
+></div>
 
+</section>
 
 
 
@@ -1285,7 +1285,7 @@ function createBannerCard(banner) {
 
 /* Load advertisements assigned to Motorbike */
 
-async function loadMotorbikeBanners() {
+async function loadMotobikeBanners() {
 
     try {
 
@@ -1303,7 +1303,7 @@ async function loadMotorbikeBanners() {
 
         const data = await response.json();
 
-        motteckMotorbikeBanners =
+        motteckMotobikeBanners =
             Array.isArray(data.banners)
                 ? data.banners
                 : [];
@@ -1315,7 +1315,7 @@ async function loadMotorbikeBanners() {
             error
         );
 
-        motteckMotorbikeBanners = [];
+        motteckMotobikeBanners = [];
 
     }
 
@@ -2931,7 +2931,7 @@ async function loadMotobikeSearchSuggestions(query) {
     const q = String(query || "").trim();
 
     const suggestionsBox =
-        document.getElementById("MotobikeSearchSuggestions");
+        document.getElementById("motobikeSearchSuggestions");
 
     if (!suggestionsBox) return;
 
