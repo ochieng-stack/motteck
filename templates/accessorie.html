@@ -758,21 +758,18 @@ const CACHE_MINUTES =
    MOBILE MENU
 ========================================================= */
 
-function toggleMenu() {
+window.toggleMenu = function() {
 
-    const menu =
-        document.getElementById("mobileMenu");
+    const menu = document.getElementById("mobileMenu");
 
-    if (!menu) {
-        return;
-    }
+    if (!menu) return;
 
     menu.style.display =
         menu.style.display === "flex"
             ? "none"
             : "flex";
 
-}
+};
 
 
 
