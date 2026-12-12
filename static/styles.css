@@ -1900,6 +1900,21 @@ body {
     padding: 12px 16px 22px;
 }
 
+/* Full-width advertising placements */
+#recent-posts .mc-banner-ad,
+#recent-posts .mc-sponsored-feed-slot {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Sponsored listing keeps its normal card structure */
+#recent-posts .mc-sponsored-feed-slot .mc-post-card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
 #recent-posts .mc-post-card {
     width: 100%;
     min-width: 0;
@@ -2123,7 +2138,13 @@ body {
         padding: 8px 12px;
     }
 }
+@media (min-width: 769px) and (max-width: 1100px) {
 
+    #recent-posts.post-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
 /* Mobile: one full-width listing per row */
 @media (max-width: 768px) {
     #recent-posts.post-container {
@@ -2131,6 +2152,11 @@ body {
         grid-template-columns: minmax(0, 1fr);
         gap: 12px;
         padding: 10px 12px 20px;
+    }
+    #recent-posts .mc-banner-ad,
+    #recent-posts .mc-sponsored-feed-slot {
+        grid-column: 1 / -1;
+        width: 100%;
     }
 
     #recent-posts .mc-gallery {

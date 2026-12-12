@@ -1,320 +1,354 @@
-/* Partner With Us Page */
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+/* =========================================
+   MOTTECK NETWORK - PARTNER WITH US
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-body{
-    font-family:Arial, Helvetica, sans-serif;
-    background:#f5f7fa;
-    color:#222;
-    line-height:1.7;
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fa;
+    color: #222;
+    line-height: 1.7;
 }
 
-/* Hero Banner */
+/* =========================================
+   HERO BANNER
+========================================= */
 
-.page-banner{
-    background:linear-gradient(135deg,#0f172a,#111827,#1e293b);
-    color:#fff;
-    text-align:center;
-    padding:75px 20px;
+.page-banner {
+    background: linear-gradient(135deg, #0f172a, #111827, #1e293b);
+    color: #fff;
+    text-align: center;
+    padding: 85px 20px;
 }
 
-.page-banner h1{
-    font-size:42px;
-    margin-bottom:15px;
-    font-weight:700;
-    letter-spacing:0.5px;
+.page-banner h1 {
+    font-size: 42px;
+    line-height: 1.2;
+    margin-bottom: 18px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
 }
 
-.page-banner p{
-    max-width:750px;
-    margin:auto;
-    font-size:18px;
-    color:#d1d5db;
+.page-banner p {
+    max-width: 780px;
+    margin: auto;
+    font-size: 18px;
+    color: #d1d5db;
+    line-height: 1.8;
 }
 
-/* Main Content */
+/* =========================================
+   MAIN CONTENT
+========================================= */
 
-.content-section{
-    max-width:1050px;
-    margin:45px auto;
-    background:#fff;
-    padding:50px;
-    border-radius:16px;
-    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+.content-section {
+    max-width: 1050px;
+    margin: 45px auto;
+    background: #fff;
+    padding: 50px 55px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
 }
 
-.content-section h2{
-    font-size:28px;
-    margin-top:35px;
-    margin-bottom:15px;
-    color:#111827;
-    border-left:5px solid #f59e0b;
-    padding-left:14px;
+.content-section h2 {
+    font-size: 27px;
+    line-height: 1.35;
+    margin-top: 38px;
+    margin-bottom: 17px;
+    color: #111827;
+    border-left: 5px solid #f59e0b;
+    padding-left: 14px;
 }
 
-.content-section h2:first-child{
-    margin-top:0;
+.content-section h2:first-child {
+    margin-top: 0;
 }
 
-.content-section p{
-    font-size:17px;
-    color:#444;
-    margin-bottom:18px;
+.content-section p {
+    font-size: 16.5px;
+    color: #444;
+    margin-bottom: 18px;
+    line-height: 1.85;
 }
 
-.content-section ul{
-    margin-left:20px;
-    margin-bottom:20px;
+.content-section ul {
+    margin: 15px 0 25px 22px;
 }
 
-.content-section ul li{
-    margin-bottom:12px;
-    font-size:17px;
-    color:#333;
+.content-section ul li {
+    margin-bottom: 13px;
+    padding-left: 5px;
+    font-size: 16px;
+    color: #333;
+    line-height: 1.8;
 }
 
-/* Email Box */
-
-.content-section strong{
-    color:#000;
+.content-section ul li::marker {
+    color: #f59e0b;
 }
 
+.content-section strong {
+    color: #111827;
+}
 
-/* =========================
+/* CONTENT LINKS */
+
+.content-section a {
+    color: #b77908;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.content-section a:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
    FOOTER
-========================= */
+========================================= */
 
-.footer{
-    background:#0f0f0f;
-    color:#ffffff;
-    padding:55px 20px 20px;
-    margin-top:50px;
-    border-top:1px solid #222;
+.footer {
+    background: #0f0f0f;
+    color: #fff;
+    padding: 55px 20px 20px;
+    margin-top: 55px;
+    border-top: 1px solid #222;
 }
 
 /* TOP BRAND AREA */
-.footer-top{
-    max-width:1200px;
-    margin:0 auto 35px;
-    text-align:center;
+
+.footer-top {
+    max-width: 1200px;
+    margin: 0 auto 38px;
+    text-align: center;
 }
 
-.footer-logo{
-    font-size:28px;
-    font-weight:700;
-    margin-bottom:10px;
-    letter-spacing:1px;
+.footer-logo {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
 }
 
-.footer-text{
-    max-width:700px;
-    margin:0 auto;
-    color:#bdbdbd;
-    font-size:15px;
-    line-height:1.7;
+.footer-text {
+    max-width: 720px;
+    margin: 0 auto;
+    color: #bdbdbd;
+    font-size: 15px;
+    line-height: 1.8;
 }
 
-/* GRID LINKS */
-.footer-links{
-    max-width:1200px;
-    margin:0 auto;
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:35px;
-    padding:20px 0 30px;
+/* FOOTER LINKS */
+
+.footer-links {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 35px;
+    padding: 20px 0 32px;
 }
 
-/* EACH COLUMN */
-.footer-column h3{
-    font-size:16px;
-    margin-bottom:14px;
-    color:#ffffff;
+/* FOOTER COLUMNS */
+
+.footer-column h3 {
+    font-size: 16px;
+    margin-bottom: 16px;
+    color: #fff;
 }
 
-.footer-column a{
-    display:block;
-    color:#bdbdbd;
-    text-decoration:none;
-    margin-bottom:10px;
-    font-size:14px;
-    transition:0.25s ease;
+.footer-column a {
+    display: block;
+    color: #bdbdbd;
+    text-decoration: none;
+    margin-bottom: 11px;
+    font-size: 14px;
+    transition: 0.25s ease;
 }
 
-.footer-column a:hover{
-    color:#ffffff;
-    transform:translateX(4px);
+.footer-column a:hover {
+    color: #f59e0b;
+    transform: translateX(4px);
 }
 
-.footer-column p{
-    color:#bdbdbd;
-    font-size:14px;
-    line-height:1.7;
-    margin-bottom:8px;
+.footer-column p {
+    color: #bdbdbd;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 9px;
 }
 
-.small-text{
-    font-size:13px;
-    line-height:1.8;
+.small-text {
+    font-size: 13px;
+    line-height: 1.8;
 }
 
-/* SOCIAL AREA */
-.social-box{
-    margin-top:12px;
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:10px;
+/* =========================================
+   SOCIAL MEDIA
+========================================= */
+
+.social-box {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 11px;
 }
 
-.social-box p{
-    width:100%;
-    margin-bottom:10px;
-    color:#ffffff;
-    font-weight:600;
+.social-box p {
+    width: 100%;
+    margin-bottom: 10px;
+    color: #fff;
+    font-weight: 600;
 }
 
-/* ICON LINKS */
-.social-box a{
-    width:42px;
-    height:42px;
-    border-radius:50%;
-    background:#1a1a1a;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:#ffffff;
-    text-decoration:none;
-    transition:0.25s ease;
+.social-box a {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-decoration: none;
+    transition: 0.25s ease;
 }
 
-.social-box a i{
-    font-size:18px;
+.social-box a i {
+    font-size: 18px;
 }
 
-.social-box a:hover{
-    background:#2b2b2b;
-    transform:translateY(-4px);
+.social-box a:hover {
+    background: #f59e0b;
+    color: #111;
+    transform: translateY(-4px);
 }
 
-/* BOTTOM */
-.footer-bottom{
-    border-top:1px solid #222;
-    padding-top:18px;
-    text-align:center;
+/* =========================================
+   FOOTER BOTTOM
+========================================= */
+
+.footer-bottom {
+    border-top: 1px solid #292929;
+    padding-top: 20px;
+    text-align: center;
 }
 
-.footer-bottom p{
-    font-size:13px;
-    color:#9c9c9c;
+.footer-bottom p {
+    font-size: 13px;
+    color: #9c9c9c;
 }
 
-/* =========================
+/* =========================================
    TABLET
-========================= */
+========================================= */
 
-@media(max-width:992px){
+@media (max-width: 992px) {
 
-    .content{
-        margin:30px 20px;
-        padding:40px 30px;
+    .content-section {
+        margin: 35px 20px;
+        padding: 40px 32px;
     }
 
-    .page-header h1{
-        font-size:36px;
+    .page-banner h1 {
+        font-size: 36px;
     }
 
-    .footer-links{
-        grid-template-columns:repeat(2,1fr);
-        gap:28px;
+    .footer-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 30px;
     }
-
 }
 
-/* =========================
+/* =========================================
    MOBILE
-========================= */
+========================================= */
 
-@media(max-width:768px){
+@media (max-width: 768px) {
 
-    .page-header{
-        padding:55px 18px;
+    .page-banner {
+        padding: 58px 18px;
     }
 
-    .page-header h1{
-        font-size:30px;
-        line-height:1.3;
+    .page-banner h1 {
+        font-size: 30px;
+        line-height: 1.3;
     }
 
-    .page-header p{
-        font-size:16px;
+    .page-banner p {
+        font-size: 16px;
     }
 
-    .content{
-        margin:20px 15px;
-        padding:28px 22px;
-        border-radius:12px;
+    .content-section {
+        margin: 22px 15px;
+        padding: 30px 23px;
+        border-radius: 12px;
     }
 
-    .content h2{
-        font-size:22px;
-        margin-top:28px;
+    .content-section h2 {
+        font-size: 22px;
+        margin-top: 30px;
     }
 
-    .content p{
-        font-size:16px;
+    .content-section p,
+    .content-section ul li {
+        font-size: 16px;
     }
 
-    .footer{
-        padding:45px 16px 18px;
+    .footer {
+        padding: 45px 18px 18px;
     }
 
-    .footer-top{
-        margin-bottom:25px;
+    .footer-top {
+        margin-bottom: 28px;
     }
 
-    .footer-logo{
-        font-size:24px;
+    .footer-logo {
+        font-size: 24px;
     }
 
-    .footer-text{
-        font-size:14px;
+    .footer-text {
+        font-size: 14px;
     }
 
-    .footer-links{
-        grid-template-columns:1fr;
-        gap:24px;
-        text-align:left;
+    .footer-links {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        text-align: left;
     }
 
-    .footer-column h3{
-        margin-bottom:10px;
+    .footer-column h3 {
+        margin-bottom: 11px;
     }
 
-    .social-box a{
-        width:40px;
-        height:40px;
+    .social-box a {
+        width: 40px;
+        height: 40px;
     }
-
 }
 
-/* SMALL PHONES */
+/* =========================================
+   SMALL PHONES
+========================================= */
 
-@media(max-width:480px){
+@media (max-width: 480px) {
 
-    .page-header h1{
-        font-size:26px;
+    .page-banner h1 {
+        font-size: 26px;
     }
 
-    .content{
-        padding:22px 18px;
+    .content-section {
+        padding: 24px 19px;
     }
 
-    .content h2{
-        font-size:20px;
+    .content-section h2 {
+        font-size: 20px;
     }
-
 }

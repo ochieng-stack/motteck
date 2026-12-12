@@ -412,12 +412,47 @@ body{
     background: #fff1f1;
 }
 
-/* POSTS DESKTOP ONLY */
-.post-container{
-    display:grid;
-    grid-template-columns:repeat(3, 1fr);
-    gap:22px;
-    padding:20px;
+/* HOMEPAGE LISTING GRID */
+#recent-posts.post-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    padding: 12px 16px 22px;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: start;
+}
+
+/* ADVERTISEMENTS SPAN THE FULL GRID WIDTH */
+#recent-posts .mc-banner-ad,
+#recent-posts .mc-sponsored-feed-slot {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
+
+/* TABLET: THREE COLUMNS */
+@media screen and (max-width: 1100px) and (min-width: 769px) {
+    #recent-posts.post-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        padding: 12px;
+    }
+}
+
+/* MOBILE: KEEP THE EXISTING SINGLE-COLUMN DESIGN */
+@media screen and (max-width: 768px) {
+    #recent-posts.post-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 12px;
+    }
+
+    #recent-posts .mc-banner-ad,
+    #recent-posts .mc-sponsored-feed-slot {
+        width: 100%;
+    }
 }
 
 /* CARD */

@@ -2236,7 +2236,55 @@ input:focus-visible {
     object-fit: cover;
     object-position: center;
 }
+/* =========================================================
+   FULL-WIDTH DESKTOP AD PLACEMENTS
+   Banner and sponsored listing span all grid columns
+========================================================= */
 
+@media (min-width: 1101px) {
+
+    #spare_partPost > .mc-banner-ad,
+    #spare_partPost > .mc-sponsored-feed-slot {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #spare_partPost > .mc-sponsored-feed-slot {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+    }
+
+    #spare_partPost > .mc-sponsored-feed-slot > .mc-part-card {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+
+    #spare_partPost > .mc-banner-ad,
+    #spare_partPost > .mc-sponsored-feed-slot {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #spare_partPost > .mc-sponsored-feed-slot {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+    }
+
+    #spare_partPost > .mc-sponsored-feed-slot > .mc-part-card {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: 100%;
+    }
+}
 .spare_part-search-wrapper {
     position: relative;
     width: 100%;

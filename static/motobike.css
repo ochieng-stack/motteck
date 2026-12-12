@@ -2222,3 +2222,44 @@ body{
     font-weight: 600;
     cursor: pointer;
 }
+
+/* =========================================================
+   MOTTECK MOTORBIKE FEED ADVERTISEMENTS
+   Desktop only — full-width banner and sponsored listing
+   Mobile/tablet layout remains unchanged
+========================================================= */
+
+@media screen and (min-width: 901px) {
+
+    /* Full-width banner advertisement */
+    #motobikePost > .mc-banner-ad {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        align-self: stretch !important;
+    }
+
+    /* Full-width sponsored listing placement */
+    #motobikePost > .mc-sponsored-feed-slot {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* Keep the complete sponsored motorbike card */
+    #motobikePost > .mc-sponsored-feed-slot > .mc-motobike-card {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    /* Banner image fills its advertisement */
+    #motobikePost > .mc-banner-ad .mc-banner-ad-image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+    }
+
+}
