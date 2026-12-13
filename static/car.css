@@ -1873,6 +1873,100 @@ body{
     font-weight: 800 !important;
     z-index: 2 !important;
 }
+/* =========================================================
+   CARS GALLERY — IMAGE ALIGNMENT AND EQUAL SIZING FIX
+========================================================= */
+
+#carPost .mc-car-gallery {
+    overflow: hidden !important;
+    position: relative !important;
+}
+
+#carPost .mc-car-gallery-grid {
+    display: grid !important;
+    width: 100% !important;
+    height: 100% !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+}
+
+/* ONE PHOTO */
+
+#carPost .mc-car-gallery-single {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+}
+
+/* TWO PHOTOS */
+
+#carPost .mc-car-gallery-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+}
+
+/* THREE OR MORE PHOTOS */
+
+#carPost .mc-car-gallery-three {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+}
+
+/* MAIN IMAGE AND RIGHT-HAND CONTAINER */
+
+#carPost .mc-car-main-image,
+#carPost .mc-car-gallery-side {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    display: block !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+/* TWO RIGHT-HAND PHOTOS MUST BE EQUAL */
+
+#carPost .mc-car-gallery-side {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    align-items: stretch !important;
+}
+
+/* ALL GALLERY IMAGES */
+
+#carPost .mc-car-gallery-image {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+}
+
+/* + MORE OVERLAY */
+
+#carPost .mc-car-gallery-more {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+#carPost .mc-more-count {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 5 !important;
+}
 
 /* AUTHOR HEADER */
 #carPost .post-author-header {
