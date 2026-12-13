@@ -1539,43 +1539,169 @@ function createMotorbikeDetails(post) {
 
 
 
+
 /* Build the MOTORBIKE photo gallery */
 function createMotorbikeGallery(post, postId, title) {
+
     const images = getPostImages(post);
-
-    // Count only photos actually uploaded by the seller
     const photoCount = images.length;
-
-    // Use a default image only for display, never for counting
-    const mainImage = photoCount > 0
-        ? images[0]
-        : "/static/images/default.jpg";
 
     const safeTitle = escapeHTML(title || "Motorbike for sale");
     const postURL = "/post/" + encodeURIComponent(postId);
 
+    const defaultImage = "/static/images/default.jpg";
+
+    // No uploaded photos: show the default image without a counter
+    if (photoCount === 0) {
+        return `
+            <div class="mc-motobike-gallery">
+                <div class="mc-motobike-gallery-grid mc-motobike-gallery-single">
+                    <a
+                        class="mc-motobike-main-image"
+                        href="${postURL}"
+                        aria-label="View ${safeTitle}"
+                    >
+                        <img
+                            src="${defaultImage}"
+                            alt="${safeTitle}"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                    </a>
+                </div>
+            </div>
+        `;
+    }
+
+    // One photo
+    if (photoCount === 1) {
+        return `
+            <div class="mc-motobike-gallery">
+                <div class="mc-motobike-gallery-grid mc-motobike-gallery-single">
+
+                    <a
+                        class="mc-motobike-main-image"
+                        href="${postURL}"
+                        aria-label="View ${safeTitle}"
+                    >
+                        <img
+                            src="${escapeHTML(images[0])}"
+                            alt="${safeTitle}"
+                            loading="lazy"
+                            decoding="async"
+                            onerror="this.onerror=null;this.src='${defaultImage}';"
+                        >
+
+                        <span class="mc-photo-count">
+                            <i class="fa-regular fa-images"></i>
+                            1 photo
+                        </span>
+                    </a>
+
+                </div>
+            </div>
+        `;
+    }
+
+    // Two photos: equal-sized images side by side
+    if (photoCount === 2) {
+        return `
+            <div class="mc-motobike-gallery">
+                <div class="mc-motobike-gallery-grid mc-motobike-gallery-two">
+
+                    ${images.slice(0, 2).map((image, index) => `
+                        <a
+                            class="mc-motobike-gallery-image"
+                            href="${postURL}"
+                            aria-label="View ${safeTitle}, photo ${index + 1}"
+                        >
+                            <img
+                                src="${escapeHTML(image)}"
+                                alt="${safeTitle} photo ${index + 1}"
+                                loading="lazy"
+                                decoding="async"
+                                onerror="this.onerror=null;this.src='${defaultImage}';"
+                            >
+
+                            ${index === 0 ? `
+                                <span class="mc-photo-count">
+                                    <i class="fa-regular fa-images"></i>
+                                    2 photos
+                                </span>
+                            ` : ""}
+                        </a>
+                    `).join("")}
+
+                </div>
+            </div>
+        `;
+    }
+
+    // Three or more photos: large left image and two stacked right images
+    const remainingPhotos = photoCount - 3;
+
     return `
         <div class="mc-motobike-gallery">
-            <a
-                class="mc-motobike-main-image"
-                href="${postURL}"
-                aria-label="View ${safeTitle}"
-            >
-                <img
-                    src="${escapeHTML(mainImage)}"
-                    alt="${safeTitle}"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.onerror=null;this.src='/static/images/default.jpg';"
-                >
+            <div class="mc-motobike-gallery-grid mc-motobike-gallery-three">
 
-                ${photoCount > 0 ? `
+                <a
+                    class="mc-motobike-main-image"
+                    href="${postURL}"
+                    aria-label="View ${safeTitle}"
+                >
+                    <img
+                        src="${escapeHTML(images[0])}"
+                        alt="${safeTitle}"
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.onerror=null;this.src='${defaultImage}';"
+                    >
+
                     <span class="mc-photo-count">
                         <i class="fa-regular fa-images"></i>
-                        ${photoCount} photo${photoCount === 1 ? "" : "s"}
+                        ${photoCount} photos
                     </span>
-                ` : ""}
-            </a>
+                </a>
+
+                <div class="mc-motobike-gallery-side">
+
+                    <a
+                        class="mc-motobike-gallery-image"
+                        href="${postURL}"
+                        aria-label="View ${safeTitle}, photo 2"
+                    >
+                        <img
+                            src="${escapeHTML(images[1])}"
+                            alt="${safeTitle} photo 2"
+                            loading="lazy"
+                            decoding="async"
+                            onerror="this.onerror=null;this.src='${defaultImage}';"
+                        >
+                    </a>
+
+                    <a
+                        class="mc-motobike-gallery-image mc-motobike-gallery-more"
+                        href="${postURL}"
+                        aria-label="View all ${photoCount} photos"
+                    >
+                        <img
+                            src="${escapeHTML(images[2])}"
+                            alt="${safeTitle} photo 3"
+                            loading="lazy"
+                            decoding="async"
+                            onerror="this.onerror=null;this.src='${defaultImage}';"
+                        >
+
+                        ${remainingPhotos > 0 ? `
+                            <span class="mc-more-count">
+                                +${remainingPhotos}
+                            </span>
+                        ` : ""}
+                    </a>
+
+                </div>
+
+            </div>
         </div>
     `;
 }
