@@ -657,33 +657,109 @@ function createPostCard(post) {
     const postLink = `/post/${encodeURIComponent(postId)}`;
 
 
+
+    const galleryImages = hasUploadedImages
+        ? uploadedImages
+        : ["/static/images/default.jpg"];
+
+    function galleryImage(imageUrl, className, index) {
+        return `
+            <img
+                src="${escapeHTML(imageUrl)}"
+                alt="${title} - photo ${index + 1}"
+                loading="lazy"
+                decoding="async"
+                class="${className}"
+                onerror="
+                    this.onerror=null;
+                    this.src='/static/images/default.jpg';
+                "
+            >
+        `;
+    }
+
+    let galleryLayoutHTML = "";
+
+    /* ONE PHOTO: FULL-WIDTH IMAGE */
+
+    if (photoCount <= 1) {
+
+        galleryLayoutHTML = `
+            <div class="mc-gallery-grid mc-gallery-single">
+                ${galleryImage(galleryImages[0], "mc-main-image", 0)}
+            </div>
+        `;
+
+    }
+
+    /* TWO PHOTOS: EQUAL SIDE-BY-SIDE IMAGES */
+
+    else if (photoCount === 2) {
+
+        galleryLayoutHTML = `
+            <div class="mc-gallery-grid mc-gallery-two">
+                ${galleryImage(galleryImages[0], "mc-main-image", 0)}
+                ${galleryImage(galleryImages[1], "mc-gallery-image", 1)}
+            </div>
+        `;
+
+    }
+
+    /* THREE OR MORE: ONE LARGE + TWO STACKED */
+
+    else {
+
+        const extraPhotoCount = photoCount - 3;
+
+        galleryLayoutHTML = `
+            <div class="mc-gallery-grid mc-gallery-three">
+
+                ${galleryImage(galleryImages[0], "mc-main-image", 0)}
+
+                <div class="mc-gallery-side">
+
+                    ${galleryImage(galleryImages[1], "mc-gallery-image", 1)}
+
+                    <div class="mc-gallery-more">
+
+                        ${galleryImage(galleryImages[2], "mc-gallery-image", 2)}
+
+                        ${
+                            extraPhotoCount > 0
+                                ? `<span class="mc-more-count">+${extraPhotoCount}</span>`
+                                : ""
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+    }
+
+
+    /* COMPLETE HOMEPAGE GALLERY */
+
     const galleryHTML = `
         <div class="mc-gallery">
 
             <a
-               href="${postLink}"
-               class="mc-gallery-link"
-               aria-label="View all photos for ${title}"
+                href="${postLink}"
+                class="mc-gallery-link"
+                aria-label="View all ${photoCount} photos for ${title}"
             >
-               <img
-                   src="${safeMainImage}"
-                   alt="${title}"
-                   loading="lazy"
-                   decoding="async"
-                   class="mc-main-image"
-                   onerror="
-                       this.onerror=null;
-                       this.src='/static/images/default.jpg';
-                   "
-                >
+
+                ${galleryLayoutHTML}
 
                 ${
                     hasUploadedImages
                         ? `
-                           <div class="mc-photo-count">
-                               <i class="fa-regular fa-images"></i>
-                               ${photoCount} ${photoCount === 1 ? "photo" : "photos"}
-                           </div>
+                            <div class="mc-photo-count">
+                                <i class="fa-regular fa-images"></i>
+                                ${photoCount} ${photoCount === 1 ? "photo" : "photos"}
+                            </div>
                         `
                         : ""
                 }
