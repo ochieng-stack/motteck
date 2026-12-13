@@ -2228,3 +2228,134 @@ body{
     background: #f0f7ff !important;
 }
 
+/* =========================================================
+   MOTTECK TRUCK GALLERY
+   1 photo: full width
+   2 photos: equal side by side
+   3+ photos: large left + two stacked right
+========================================================= */
+
+#truckPost .mc-truck-gallery {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 155px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 10px !important;
+    background: #eee !important;
+    box-sizing: border-box !important;
+}
+
+#truckPost .mc-truck-gallery-grid {
+    display: grid !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+}
+
+/* One photo */
+#truckPost .mc-truck-gallery-single {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* Two equal photos */
+#truckPost .mc-truck-gallery-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Three or more photos */
+#truckPost .mc-truck-gallery-three {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) !important;
+}
+
+/* All gallery image containers */
+#truckPost .mc-truck-gallery-image {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    background: #e5e7eb !important;
+}
+
+/* Actual photos */
+#truckPost .mc-truck-gallery-image img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    border-radius: 0 !important;
+}
+
+/* Right-hand stacked photos */
+#truckPost .mc-truck-gallery-side {
+    display: grid !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Remaining photo count */
+#truckPost .mc-truck-gallery-more {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(0, 0, 0, 0.58) !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+}
+
+/* Keep photo counter at bottom-left */
+#truckPost .mc-truck-gallery > .mc-photo-count {
+    position: absolute !important;
+    left: 9px !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 8px !important;
+    inset: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 6px 9px !important;
+    background: rgba(0, 0, 0, 0.75) !important;
+    color: #fff !important;
+    border-radius: 5px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    z-index: 10 !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* Mobile */
+@media screen and (max-width: 768px) {
+    #truckPost .mc-truck-gallery {
+        height: 190px !important;
+    }
+}
+
+/* Very small mobile */
+@media screen and (max-width: 360px) {
+    #truckPost .mc-truck-gallery {
+        height: 185px !important;
+    }
+}
