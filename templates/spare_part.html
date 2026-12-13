@@ -1601,102 +1601,133 @@ function createPostCard(post) {
         `;
     }
 
+
     /* -----------------------------------------------------
        PHOTO GALLERY
-       Photo counter displayed at bottom-left of image.
+       1 photo: full width
+       2 photos: equal side-by-side
+       3+ photos: large left + two stacked right
     ----------------------------------------------------- */
 
-    const visibleImages = images.slice(0, 3);
-    const remainingImages = Math.max(0, images.length - 3);
+    const photoCount = images.length;
+    const displayImages = photoCount > 0
+        ? images
+        : [fallbackImage];
 
-    const photoCountHTML = images.length > 0 ? `
-        <span class="mc-photo-total">
-            <i class="fa-regular fa-images"></i>
-            ${images.length} photo${images.length === 1 ? "" : "s"}
-        </span>
-    ` : "";
+    const remainingImages = Math.max(0, photoCount - 3);
 
-    let galleryHTML = "";
+    const postURL = `/post/${encodeURIComponent(postId)}`;
 
-    if (visibleImages.length <= 1) {
+    function createPartImageTile(image, altText, extraClass = "") {
 
-        galleryHTML = `
+        return `
             <a
-                href="/post/${encodeURIComponent(postId)}"
-                class="mc-part-single-image"
+               href="${postURL}"
+               class="mc-part-gallery-tile ${extraClass}"
+               aria-label="View ${escapeHTML(altText)}"
             >
-
-                <img
-                    src="${escapeHTML(mainImage)}"
-                    alt="${title}"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.onerror=null;this.src='${fallbackImage}';"
+               <img
+                   src="${escapeHTML(image)}"
+                   alt="${escapeHTML(altText)}"
+                   loading="lazy"
+                   decoding="async"
+                   onerror="this.onerror=null;this.src='${fallbackImage}';"
                 >
-
-                ${photoCountHTML}
-
             </a>
+        `;
+    }
+
+    let galleryLayoutHTML = "";
+
+    if (photoCount <= 1) {
+
+        galleryLayoutHTML = `
+            <div class="mc-part-gallery-grid mc-part-gallery-single">
+
+                ${createPartImageTile(displayImages[0], title)}
+
+            </div>
+        `;
+
+    } else if (photoCount === 2) {
+
+        galleryLayoutHTML = `
+            <div class="mc-part-gallery-grid mc-part-gallery-two">
+
+                ${createPartImageTile(
+                    images[0],
+                    title + " photo 1"
+                )}
+
+                ${createPartImageTile(
+                    images[1],
+                    title + " photo 2"
+                )}
+
+            </div>
         `;
 
     } else {
 
-        galleryHTML = `
-            <div class="mc-part-gallery">
+        galleryLayoutHTML = `
+            <div class="mc-part-gallery-grid mc-part-gallery-three">
 
-                <a
-                    href="/post/${encodeURIComponent(postId)}"
-                    class="mc-part-gallery-main"
-                >
-
-                    <img
-                        src="${escapeHTML(visibleImages[0])}"
-                        alt="${title}"
-                        loading="lazy"
-                        decoding="async"
-                        onerror="this.onerror=null;this.src='${fallbackImage}';"
-                    >
-
-                    ${photoCountHTML}
-
-                </a>
+                ${createPartImageTile(
+                    images[0],
+                    title + " photo 1",
+                    "mc-part-gallery-large"
+                )}
 
                 <div class="mc-part-gallery-side">
 
-                    ${visibleImages.slice(1).map((image, index, array) => {
+                    ${createPartImageTile(
+                        images[1],
+                        title + " photo 2"
+                    )}
 
-                        const isLast = index === array.length - 1;
+                    <a
+                        href="${postURL}"
+                        class="mc-part-gallery-tile mc-part-gallery-more"
+                        aria-label="View all ${photoCount} photos"
+                    >
 
-                        return `
-                            <a
-                                href="/post/${encodeURIComponent(postId)}"
-                                class="mc-part-gallery-thumb"
-                            >
+                        <img
+                            src="${escapeHTML(images[2])}"
+                            alt="${escapeHTML(title + " photo 3")}"
+                            loading="lazy"
+                            decoding="async"
+                            onerror="this.onerror=null;this.src='${fallbackImage}';"
+                        >
 
-                                <img
-                                    src="${escapeHTML(image)}"
-                                    alt="${title} photo ${index + 2}"
-                                    loading="lazy"
-                                    decoding="async"
-                                    onerror="this.onerror=null;this.src='${fallbackImage}';"
-                                >
+                        ${remainingImages > 0 ? `
+                            <span class="mc-part-more-photos">
+                                +${remainingImages}
+                            </span>
+                        ` : ""}
 
-                                ${isLast && remainingImages > 0 ? `
-                                    <span class="mc-part-more-photos">
-                                        +${remainingImages}
-                                    </span>
-                                ` : ""}
-
-                            </a>
-                        `;
-
-                    }).join("")}
+                    </a>
 
                 </div>
 
             </div>
         `;
     }
+
+    galleryHTML = `
+        <div class="mc-part-gallery">
+
+            ${galleryLayoutHTML}
+
+            ${photoCount > 0 ? `
+                <span class="mc-photo-total">
+                    <i class="fa-regular fa-images"></i>
+                    ${photoCount} photo${photoCount === 1 ? "" : "s"}
+                </span>
+            ` : ""}
+
+        </div>
+    `;
+
 
 
     /* -----------------------------------------------------
