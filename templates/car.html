@@ -1166,6 +1166,7 @@ function createAuthorHeader(post) {
 
     `;
 }
+
 /* =========================================================
    TOGGLE FOR FOLLOW
 ========================================================= */
@@ -1543,46 +1544,164 @@ function createCarDetails(post) {
 
 
 
-/* Build the car photo gallery */
+
+/* =========================================
+   CAR PHOTO GALLERY
+   1 photo: Full width
+   2 photos: Equal side-by-side
+   3+ photos: One large + two stacked
+========================================= */
+
 function createCarGallery(post, postId, title) {
+
     const images = getPostImages(post);
 
-    // Count only photos actually uploaded by the seller
+    // Count only photos uploaded by the seller
     const photoCount = images.length;
 
-    // Use a default image only for display, never for counting
-    const mainImage = photoCount > 0
-        ? images[0]
-        : "/static/images/default.jpg";
+    // Default image is for display only
+    const galleryImages = photoCount > 0
+        ? images
+        : ["/static/images/default.jpg"];
 
     const safeTitle = escapeHTML(title || "Car for sale");
     const postURL = "/post/" + encodeURIComponent(postId);
 
+    function createGalleryImage(image, index, className) {
+        return `
+            <img
+                src="${escapeHTML(image)}"
+                alt="${safeTitle} - photo ${index + 1}"
+                class="${className}"
+                loading="lazy"
+                decoding="async"
+                onerror="this.onerror=null;this.src='/static/images/default.jpg';"
+            >
+        `;
+    }
+
+    let galleryLayout = "";
+
+    /* ONE PHOTO */
+
+    if (photoCount <= 1) {
+
+        galleryLayout = `
+            <div class="mc-car-gallery-grid mc-car-gallery-single">
+
+                ${createGalleryImage(
+                    galleryImages[0],
+                    0,
+                    "mc-car-gallery-image"
+                )}
+
+            </div>
+        `;
+
+    }
+
+    /* TWO PHOTOS */
+
+    else if (photoCount === 2) {
+
+        galleryLayout = `
+            <div class="mc-car-gallery-grid mc-car-gallery-two">
+
+                ${createGalleryImage(
+                    galleryImages[0],
+                    0,
+                    "mc-car-gallery-image"
+                )}
+
+                ${createGalleryImage(
+                    galleryImages[1],
+                    1,
+                    "mc-car-gallery-image"
+                )}
+
+            </div>
+        `;
+
+    }
+
+    /* THREE OR MORE PHOTOS */
+
+    else {
+
+        const extraPhotoCount = photoCount - 3;
+
+        galleryLayout = `
+            <div class="mc-car-gallery-grid mc-car-gallery-three">
+
+                ${createGalleryImage(
+                    galleryImages[0],
+                    0,
+                    "mc-car-gallery-image"
+                )}
+
+                <div class="mc-car-gallery-side">
+
+                    ${createGalleryImage(
+                        galleryImages[1],
+                        1,
+                        "mc-car-gallery-image"
+                    )}
+
+                    <div class="mc-car-gallery-more">
+
+                        ${createGalleryImage(
+                            galleryImages[2],
+                            2,
+                            "mc-car-gallery-image"
+                        )}
+
+                        ${
+                            extraPhotoCount > 0
+                                ? `
+                                    <span class="mc-more-count">
+                                        +${extraPhotoCount}
+                                    </span>
+                                `
+                                : ""
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+    }
+
     return `
         <div class="mc-car-gallery">
+
             <a
                 class="mc-car-main-image"
                 href="${postURL}"
                 aria-label="View ${safeTitle}"
             >
-                <img
-                    src="${escapeHTML(mainImage)}"
-                    alt="${safeTitle}"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.onerror=null;this.src='/static/images/default.jpg';"
-                >
 
-                ${photoCount > 0 ? `
-                    <span class="mc-photo-count">
-                        <i class="fa-regular fa-images"></i>
-                        ${photoCount} photo${photoCount === 1 ? "" : "s"}
-                    </span>
-                ` : ""}
+                ${galleryLayout}
+
+                ${
+                    photoCount > 0
+                        ? `
+                            <span class="mc-photo-count">
+                                <i class="fa-regular fa-images"></i>
+                                ${photoCount} photo${photoCount === 1 ? "" : "s"}
+                            </span>
+                        `
+                        : ""
+                }
+
             </a>
+
         </div>
     `;
 }
+
 
 
 /* Main car card */
