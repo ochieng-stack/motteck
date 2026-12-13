@@ -1554,134 +1554,99 @@ function createTruckDetails(post) {
 
 /* Build the truck photo gallery */
 function createTruckGallery(post, postId, title) {
-
     const images = getPostImages(post);
     const photoCount = images.length;
-
-    const mainImage = photoCount > 0
-        ? images[0]
-        : "/static/images/default.jpg";
 
     const safeTitle = escapeHTML(title || "truck for sale");
     const postURL = "/post/" + encodeURIComponent(postId);
 
-    /* Reusable image markup */
-    function createImage(image, index, extraClass = "") {
-        return `
-            <a
-                class="mc-truck-gallery-image-link ${extraClass}"
-                href="${postURL}"
-                aria-label="View truck photo ${index + 1}"
+    const displayImages = photoCount > 0
+        ? images
+        : ["/static/images/default.jpg"];
+
+    const imageHTML = (src, extraClass = "") => `
+        <a
+            class="mc-truck-gallery-image ${extraClass}"
+            href="${postURL}"
+            aria-label="View ${safeTitle}"
+        >
+            <img
+                src="${escapeHTML(src)}"
+                alt="${safeTitle}"
+                loading="lazy"
+                decoding="async"
+                onerror="this.onerror=null;this.src='/static/images/default.jpg';"
             >
-                <img
-                    class="mc-truck-gallery-image"
-                    src="${escapeHTML(image)}"
-                    alt="${safeTitle} - photo ${index + 1}"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.onerror=null;this.src='/static/images/default.jpg';"
-                >
-            </a>
+        </a>
+    `;
+
+    let galleryContent = "";
+
+    if (displayImages.length === 1) {
+        galleryContent = `
+            <div class="mc-truck-gallery-grid mc-truck-gallery-single">
+                ${imageHTML(displayImages[0])}
+            </div>
         `;
-    }
+    } else if (displayImages.length === 2) {
+        galleryContent = `
+            <div class="mc-truck-gallery-grid mc-truck-gallery-two">
+                ${imageHTML(displayImages[0])}
+                ${imageHTML(displayImages[1])}
+            </div>
+        `;
+    } else {
+        const remainingCount = displayImages.length - 3;
 
-    /* ONE PHOTO */
-    if (photoCount <= 1) {
+        galleryContent = `
+            <div class="mc-truck-gallery-grid mc-truck-gallery-three">
 
-        return `
-            <div class="mc-truck-gallery">
+                ${imageHTML(displayImages[0], "mc-truck-gallery-main")}
 
-                <div class="mc-truck-gallery-grid mc-truck-gallery-single">
+                <div class="mc-truck-gallery-side">
+
+                    ${imageHTML(displayImages[1])}
 
                     <a
-                        class="mc-truck-main-image"
+                        class="mc-truck-gallery-image mc-truck-gallery-last"
                         href="${postURL}"
                         aria-label="View ${safeTitle}"
                     >
                         <img
-                            class="mc-truck-gallery-image"
-                            src="${escapeHTML(mainImage)}"
+                            src="${escapeHTML(displayImages[2])}"
                             alt="${safeTitle}"
                             loading="lazy"
                             decoding="async"
                             onerror="this.onerror=null;this.src='/static/images/default.jpg';"
                         >
 
-                        ${photoCount > 0 ? `
-                            <span class="mc-photo-count">
-                                <i class="fa-regular fa-images"></i>
-                                ${photoCount} photo${photoCount === 1 ? "" : "s"}
+                        ${remainingCount > 0 ? `
+                            <span class="mc-truck-gallery-more">
+                                +${remainingCount}
                             </span>
                         ` : ""}
                     </a>
 
                 </div>
-
             </div>
         `;
     }
-
-    /* TWO PHOTOS */
-    if (photoCount === 2) {
-
-        return `
-            <div class="mc-truck-gallery">
-
-                <div class="mc-truck-gallery-grid mc-truck-gallery-two">
-
-                    ${createImage(images[0], 0)}
-                    ${createImage(images[1], 1)}
-
-                </div>
-
-                <span class="mc-photo-count">
-                    <i class="fa-regular fa-images"></i>
-                    ${photoCount} photos
-                </span>
-
-            </div>
-        `;
-    }
-
-    /* THREE OR MORE PHOTOS */
-    const remainingPhotos = photoCount - 3;
 
     return `
         <div class="mc-truck-gallery">
 
-            <div class="mc-truck-gallery-grid mc-truck-gallery-three">
+            ${galleryContent}
 
-                ${createImage(images[0], 0, "mc-truck-main-image")}
-
-                <div class="mc-truck-gallery-side">
-
-                    ${createImage(images[1], 1)}
-
-                    <div class="mc-truck-gallery-more">
-
-                        ${createImage(images[2], 2)}
-
-                        ${remainingPhotos > 0 ? `
-                            <span class="mc-more-count">
-                                +${remainingPhotos}
-                            </span>
-                        ` : ""}
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <span class="mc-photo-count">
-                <i class="fa-regular fa-images"></i>
-                ${photoCount} photos
-            </span>
+            ${photoCount > 0 ? `
+                <span class="mc-photo-count">
+                    <i class="fa-regular fa-images"></i>
+                    ${photoCount} photo${photoCount === 1 ? "" : "s"}
+                </span>
+            ` : ""}
 
         </div>
     `;
 }
-
 
 
 /* Main truck card */
