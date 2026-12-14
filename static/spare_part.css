@@ -1945,7 +1945,8 @@ input:focus-visible {
         font-size: 10px;
     }
 
-    #spare_partPost.post-container {
+    #spare_partPost.post-container,
+    #featured-posts.post-container {
         padding-right: 10px;
         padding-left: 10px;
         gap: 11px;

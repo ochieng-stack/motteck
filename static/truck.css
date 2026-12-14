@@ -1981,8 +1981,7 @@ body{
 @media screen and (min-width: 901px) {
 
     /* Banner spans all four listing columns */
-    #truckPost .mc-banner-ad,
-    #featured-posts .mc-banner-ad {
+    #truckPost .mc-banner-ad {
         grid-column: 1 / -1 !important;
         width: 100% !important;
         max-width: 100% !important;
@@ -1991,8 +1990,7 @@ body{
     }
 
     /* Banner image */
-    #truckPost .mc-banner-ad-image,
-    #featured-posts .mc-banner-ad-image {
+    #truckPost .mc-banner-ad-image {
         display: block;
         width: 100%;
         height: 180px;
@@ -2002,16 +2000,14 @@ body{
     }
 
     /* Sponsored truck listing spans all four columns */
-    #truckPost .mc-sponsored-feed-slot,
-    #featured-posts .mc-sponsored-feed-slot{
+    #truckPost .mc-sponsored-feed-slot,{
         grid-column: 1 / -1 !important;
         width: 100% !important;
         min-width: 0 !important;
     }
 
     /* Keep the complete sponsored card and its actions */
-    #truckPost .mc-sponsored-feed-slot .mc-truck-card,
-    #featured-posts .mc-sponsored-feed-slot .mc-truck-card {
+    #truckPost .mc-sponsored-feed-slot .mc-truck-card {
         width: 100% !important;
         max-width: 100% !important;
     }
