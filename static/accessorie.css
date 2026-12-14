@@ -566,6 +566,11 @@ input:focus-visible {
    Four columns on wide desktop.
 ========================================================= */
 
+/* =========================================================
+   8. FEATURED AND RECENT ACCESSORIE POST GRID
+========================================================= */
+
+#featured-posts.post-container,
 #accessoriePost.post-container {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -579,6 +584,7 @@ input:focus-visible {
     box-sizing: border-box;
 }
 
+#featured-posts .mc-accessorie-card,
 #accessoriePost .mc-accessorie-card {
     align-self: start;
     width: 100%;
@@ -1593,7 +1599,8 @@ input:focus-visible {
 ========================================================= */
 
 @media (max-width: 1100px) and (min-width: 769px) {
-    #accessoriePost.post-container {
+    #accessoriePost.post-container,
+    #featured-posts.post-container, {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
         padding: 12px;
@@ -1727,7 +1734,8 @@ input:focus-visible {
         font-size: 13px;
     }
 
-    #accessoriePost.post-container {
+    #accessoriePost.post-container,
+    #featured-posts.post-container, {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         align-items: start;
@@ -1736,7 +1744,8 @@ input:focus-visible {
         padding: 10px 12px 22px;
     }
 
-    #accessoriePost .mc-accessorie-card {
+    #accessoriePost .mc-accessorie-card,
+    #featured-posts .mc-accessorie-card, {
         width: 100%;
         max-width: 100%;
     }

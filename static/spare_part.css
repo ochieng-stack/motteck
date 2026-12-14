@@ -567,7 +567,8 @@ input:focus-visible {
    Four columns on wide desktop.
 ========================================================= */
 
-#spare_partPost.post-container {
+#spare_partPost.post-container,
+#featured-posts.post-container {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: start;
@@ -580,7 +581,8 @@ input:focus-visible {
     box-sizing: border-box;
 }
 
-#spare_partPost .mc-part-card {
+#spare_partPost .mc-part-card,
+#featured-posts .mc-part-card {
     align-self: start;
     width: 100%;
     min-width: 0;
@@ -1579,7 +1581,8 @@ input:focus-visible {
 ========================================================= */
 
 @media (max-width: 1100px) and (min-width: 769px) {
-    #spare_partPost.post-container {
+    #spare_partPost.post-container,
+    #featured-posts.post-container {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
         padding: 12px;
@@ -1712,7 +1715,8 @@ input:focus-visible {
         font-size: 13px;
     }
 
-    #spare_partPost.post-container {
+    #spare_partPost.post-container,
+    #featured-posts .post-container{
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         align-items: start;
@@ -1721,7 +1725,8 @@ input:focus-visible {
         padding: 10px 12px 22px;
     }
 
-    #spare_partPost .mc-part-card {
+    #spare_partPost .mc-part-card
+    #featured-posts .mc-part-card {
         width: 100%;
         max-width: 100%;
     }
