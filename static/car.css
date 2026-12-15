@@ -1756,7 +1756,8 @@ body{
 
 /* GRID CONTAINER */
 #carPost,
-#featured-posts {
+#featured-posts,
+#car-search-results {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 14px !important;
@@ -1768,7 +1769,8 @@ body{
 
 /* CARD */
 #carPost .mc-car-card,
-#featured-posts .mc-car-card{
+#featured-posts .mc-car-card,
+#car-search-results .mc-car-card{
     display: flex !important;
     flex-direction: column !important;
     width: 100% !important;
@@ -1783,7 +1785,8 @@ body{
 /* IMAGE GALLERY */
 
 #carPost .mc-car-gallery,
-#featured-posts .mc-car-gallery {
+#featured-posts .mc-car-gallery,
+#car-search-results .mc-car-gallery {
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -1796,7 +1799,8 @@ body{
 /* INNER GALLERY GRID */
 
 #carPost .mc-car-gallery-grid,
-#featured-posts .mc-car-gallery-grid {
+#featured-posts .mc-car-gallery-grid,
+#car-search-results .mc-car-gallery-grid {
     display: grid !important;
     width: 100% !important;
     height: 100% !important;
@@ -1806,7 +1810,8 @@ body{
 /* ONE PHOTO */
 
 #carPost .mc-car-gallery-single,
-#featured-posts .mc-car-gallery-single{
+#featured-posts .mc-car-gallery-single,
+#car-search-results .mc-car-gallery-single{
     grid-template-columns: 1fr !important;
     grid-template-rows: 1fr !important;
 }
@@ -1814,7 +1819,8 @@ body{
 /* TWO PHOTOS */
 
 #carPost .mc-car-gallery-two,
-#featured-posts .mc-car-gallery-two {
+#featured-posts .mc-car-gallery-two,
+#car-search-results .mc-car-gallery-two {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     grid-template-rows: 1fr !important;
 }
@@ -1822,7 +1828,8 @@ body{
 /* THREE OR MORE PHOTOS */
 
 #carPost .mc-car-gallery-three,
-#featured-posts .mc-car-gallery-three{
+#featured-posts .mc-car-gallery-three,
+#car-search-results .mc-car-gallery-three{
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important;
     grid-template-rows: 1fr !important;
 }
@@ -1832,7 +1839,9 @@ body{
 #carPost .mc-car-main-image,
 #carPost .mc-car-gallery-side,
 #featured-posts .mc-car-main-image,
-#featured-posts .mc-car-gallery-side, {
+#featured-posts .mc-car-gallery-side,
+#car-search-results .mc-car-main-image,
+#car-search-results .mc-car-gallery-side {
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -1845,7 +1854,8 @@ body{
 /* IMAGE DISPLAY */
 
 #carPost .mc-car-gallery-image,
-#featured-posts .mc-car-gallery-image{
+#featured-posts .mc-car-gallery-image,
+#car-search-results .mc-car-gallery-image {
     display: block !important;
     width: 100% !important;
     height: 100% !important;
@@ -1856,7 +1866,8 @@ body{
 /* RIGHT-HAND STACK */
 
 #carPost .mc-car-gallery-side,
-#featured-posts .mc-car-gallery-side {
+#featured-posts .mc-car-gallery-side,
+#car-search-results .mc-car-gallery-side {
     display: grid !important;
     grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
     gap: 4px !important;
@@ -1865,7 +1876,8 @@ body{
 /* + MORE OVERLAY */
 
 #carPost .mc-car-gallery-more,
-#featured-posts .mc-car-gallery-side {
+#featured-posts .mc-car-gallery-side,
+#car-search-results .mc-car-gallery-side {
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -1874,7 +1886,8 @@ body{
 }
 
 #carPost .mc-more-count,
-#featured-posts .mc-more-count {
+#featured-posts .mc-more-count,
+#car-search-results .mc-more-count {
     position: absolute !important;
     inset: 0 !important;
     display: flex !important;
@@ -1891,13 +1904,15 @@ body{
 ========================================================= */
 
 #carPost .mc-car-gallery,
-#featured-posts .mc-car-gallery {
+#featured-posts .mc-car-gallery,
+#car-search-results .mc-car-gallery {
     overflow: hidden !important;
     position: relative !important;
 }
 
 #carPost .mc-car-gallery-grid,
-#featured-posts .mc-car-gallery-grid{
+#featured-posts .mc-car-gallery-grid,
+#car-search-results .mc-car-gallery-grid{
     display: grid !important;
     width: 100% !important;
     height: 100% !important;
@@ -1909,7 +1924,8 @@ body{
 /* ONE PHOTO */
 
 #carPost .mc-car-gallery-single,
-#featured-posts .mc-car-gallery-single {
+#featured-posts .mc-car-gallery-single,
+#car-search-results .mc-car-gallery-single{
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: minmax(0, 1fr) !important;
 }
@@ -1917,7 +1933,8 @@ body{
 /* TWO PHOTOS */
 
 #carPost .mc-car-gallery-two,
-#featured-posts .mc-car-gallery-two {
+#featured-posts .mc-car-gallery-two,
+#car-search-results .mc-car-gallery-two{
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     grid-template-rows: minmax(0, 1fr) !important;
 }
@@ -1925,7 +1942,8 @@ body{
 /* THREE OR MORE PHOTOS */
 
 #carPost .mc-car-gallery-three,
-#featured-posts .mc-car-gallery-three{
+#featured-posts .mc-car-gallery-three,
+#car-search-results .mc-car-gallery-three{
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important;
     grid-template-rows: minmax(0, 1fr) !important;
 }
@@ -1935,7 +1953,9 @@ body{
 #carPost .mc-car-main-image,
 #carPost .mc-car-gallery-side,
 #featured-posts .mc-car-main-image,
-#featured-posts .mc-car-gallery-side {
+#featured-posts .mc-car-gallery-side,
+#car-search-results .mc-car-main-image,
+#car-search-results .mc-car-gallery-side {
     width: 100% !important;
     height: 100% !important;
     min-width: 0 !important;
@@ -1948,7 +1968,8 @@ body{
 /* TWO RIGHT-HAND PHOTOS MUST BE EQUAL */
 
 #carPost .mc-car-gallery-side,
-#featured-posts .mc-car-gallery-side {
+#featured-posts .mc-car-gallery-side,
+#car-search-results .mc-car-gallery-side {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
@@ -1959,7 +1980,8 @@ body{
 /* ALL GALLERY IMAGES */
 
 #carPost .mc-car-gallery-image,
-#featured-posts .mc-car-gallery-image {
+#featured-posts .mc-car-gallery-image,
+#car-search-results .mc-car-gallery-image {
     display: block !important;
     width: 100% !important;
     height: 100% !important;
@@ -1973,7 +1995,8 @@ body{
 /* + MORE OVERLAY */
 
 #carPost .mc-car-gallery-more,
-#featured-posts .mc-car-gallery-more {
+#featured-posts .mc-car-gallery-more,
+#car-search-results .mc-car-gallery-more{
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -1983,7 +2006,8 @@ body{
 }
 
 #carPost .mc-more-count,
-#featured-posts .mc-more-count {
+#featured-posts .mc-more-count,
+#car-search-results .mc-more-count{
     position: absolute !important;
     inset: 0 !important;
     display: flex !important;
@@ -1994,7 +2018,8 @@ body{
 
 /* AUTHOR HEADER */
 #carPost .post-author-header,
-#featured-posts .post-author-header {
+#featured-posts .post-author-header,
+#car-search-results .post-author-header {
     padding: 9px 10px 8px !important;
     gap: 6px !important;
 }
@@ -2004,7 +2029,10 @@ body{
 #carPost .post-author-avatar-placeholder,
 #featured-posts .post-author-avatar-link,
 #featured-posts .post-author-avatar,
-#featured-posts .post-author-avatar-placeholder, {
+#featured-posts .post-author-avatar-placeholder,
+#car-search-results .post-author-avatar-link,
+#car-search-results .post-author-avatar,
+#car-search-results .post-author-avatar-placeholder{
     width: 36px !important;
     height: 36px !important;
     min-width: 36px !important;
@@ -2013,30 +2041,35 @@ body{
 
 /* AUTHOR TEXT */
 #carPost .post-author-name,
-#featured-posts .post-author-name {
+#featured-posts .post-author-name,
+#car-search-results .post-author-name{
     font-size: 12px !important;
 }
 
 #carPost .post-author-category,
-#featured-posts .post-author-category{
+#featured-posts .post-author-category,
+#car-search-results .post-author-category{
     font-size: 10px !important;
 }
 
 #carPost .post-author-time,
-#featured-posts .post-author-time{
+#featured-posts .post-author-time,
+#car-search-results .post-author-time{
     font-size: 10px !important;
 }
 
 /* FOLLOW BUTTON */
 #carPost .follow-btn,
-#featured-posts .follow-btn {
+#featured-posts .follow-btn,
+#car-search-results .follow-btn {
     padding: 5px 8px !important;
     font-size: 10px !important;
 }
 
 /* CONTENT */
 #carPost .mc-car-content,
-#featured-posts .mc-car-content {
+#featured-posts .mc-car-content,
+#car-search-results .mc-car-content {
     padding: 10px !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
@@ -2044,7 +2077,8 @@ body{
 
 /* TITLE */
 #carPost .mc-car-title,
-#featured-posts .mc-car-title {
+#featured-posts .mc-car-title,
+#car-search-results .mc-car-title{
     font-size: 15px !important;
     line-height: 1.35 !important;
     margin-bottom: 8px !important;
@@ -2052,28 +2086,32 @@ body{
 
 /* DETAILS */
 #carPost .mc-car-details,
-#featured-posts .mc-car-details {
+#featured-posts .mc-car-details,
+#car-search-results .mc-car-details {
     gap: 4px !important;
     margin-bottom: 8px !important;
 }
 
 /* PRICE */
 #carPost .mc-car-price, 
-#featured-posts .mc-car-price{
+#featured-posts .mc-car-price,
+#car-search-results .mc-car-price{
     font-size: 19px !important;
     margin: 8px 0 !important;
 }
 
 /* ENGAGEMENT */
 #carPost .mc-car-engagement,
-#featured-posts .mc-car-engagement{
+#featured-posts .mc-car-engagement,
+#car-search-results .mc-car-engagement{
     gap: 10px !important;
     padding: 8px 0 !important;
 }
 
 /* SALE BUTTONS */
 #carPost .mc-car-sale-actions,
-#featured-posts .mc-car-sale-actions {
+#featured-posts .mc-car-sale-actions,
+#car-search-results .mc-car-sale-actions {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 6px !important;
@@ -2083,7 +2121,8 @@ body{
 
 /* INDIVIDUAL BUTTONS */
 #carPost .mc-car-button,
-#featured-posts .mc-car-button {
+#featured-posts .mc-car-button,
+#car-search-results .mc-car-button{
     display: inline-flex !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -2103,14 +2142,15 @@ body{
 ========================================================= */
 @media screen and (max-width: 1100px) and (min-width: 769px) {
 
-    #carPost, #featured-posts{
+    #carPost, #featured-posts, #car-search-results{
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 12px !important;
         padding: 12px !important;
     }
 
     #carPost .mc-car-gallery,
-    #featured-posts .mc-car-gallery {
+    #featured-posts .mc-car-gallery,
+    #car-search-results .mc-car-gallery{
         height: 145px !important;
     }
 
@@ -2121,7 +2161,7 @@ body{
 ========================================================= */
 @media screen and (max-width: 768px) {
 
-    #carPost, #featured-posts {
+    #carPost, #featured-posts, #car-search-results {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) !important;
         gap: 12px !important;
@@ -2129,46 +2169,54 @@ body{
     }
 
     #carPost .mc-car-card,
-    #featured-posts .mc-car-card {
+    #featured-posts .mc-car-card,
+    #car-search-results .mc-car-card{
         width: 100% !important;
         max-width: 100% !important;
     }
 
     #carPost .mc-car-gallery,
-    #featured-posts .mc-car-gallery {
+    #featured-posts .mc-car-gallery,
+    #car-search-results .mc-car-gallery {
         height: 190px !important;
     }
 
     #carPost .mc-car-content,
-    #featured-posts .mc-car-content {
+    #featured-posts .mc-car-content,
+    #car-search-results .mc-car-content {
         padding: 12px !important;
     }
 
     #carPost .mc-car-title,
-    #featured-posts .mc-car-title {
+    #featured-posts .mc-car-title,
+    #car-search-results .mc-car-title{
         font-size: 18px !important;
     }
 
     #carPost .mc-car-price,
-    #featured-posts .mc-car-price {
+    #featured-posts .mc-car-price,
+    #car-search-results .mc-car-price {
         font-size: 21px !important;
     }
 
     #carPost .mc-car-sale-actions,
-    #featured-posts .mc-car-sale-actions {
+    #featured-posts .mc-car-sale-actions,
+    #car-search-results .mc-car-sale-actions {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
     }
 
     #carPost .mc-car-button,
-    #featured-posts .mc-car-button {
+    #featured-posts .mc-car-button,
+    #car-search-results .mc-car-button{
         min-height: 40px !important;
         padding: 9px 8px !important;
         font-size: 12px !important;
     }
 
     #carPost .post-author-header,
-    #featured-posts .post-author-header {
+    #featured-posts .post-author-header,
+    #car-search-results .post-author-header {
         padding: 10px 12px !important;
     }
 
@@ -2177,7 +2225,10 @@ body{
     #carPost .post-author-avatar-placeholder,
     #featured-posts .post-author-avatar-link,
     #featured-posts .post-author-avatar,
-    #featured-posts .post-author-avatar-placeholder {
+    #featured-posts .post-author-avatar-placeholder,
+    #car-search-results .post-author-avatar-link,
+    #car-search-results .post-author-avatar,
+    #car-search-results .post-author-avatar-placeholder{
         width: 40px !important;
         height: 40px !important;
         min-width: 40px !important;
@@ -2190,7 +2241,8 @@ body{
 @media screen and (max-width: 360px) {
 
     #carPost .mc-car-gallery,
-    #featured-posts .mc-car-gallery {
+    #featured-posts .mc-car-gallery,
+    #car-search-results .mc-car-gallery{
         height: 185px !important;
     }
 
@@ -2200,13 +2252,15 @@ body{
 ========================================================= */
 
 #carPost .mc-car-gallery .mc-car-main-image,
-#featured-posts .mc-car-gallery .mc-car-main-image {
+#featured-posts .mc-car-gallery .mc-car-main-image,
+#car-search-results .mc-car-gallery .mc-car-main-image{
     position: relative !important;
     display: block;
 }
 
 #carPost .mc-car-gallery .mc-car-main-image .mc-photo-count,
-#featured-posts .mc-car-gallery .mc-car-main-image.mc-photo-count  {
+#featured-posts .mc-car-gallery .mc-car-main-image.mc-photo-count,
+#car-search-results .mc-car-gallery .mc-car-main-image.mc-photo-count  {
     position: absolute !important;
 
     left: 9px !important;
