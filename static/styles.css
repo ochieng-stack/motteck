@@ -2389,7 +2389,8 @@ body {
 }
 @media (min-width: 769px) and (max-width: 1100px) {
 
-    #recent-posts.post-container {
+    #recent-posts.post-container,
+    #search-results.post-container {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
