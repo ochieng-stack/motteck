@@ -2398,7 +2398,7 @@ body {
 
 /* Mobile: one full-width listing per row */
 @media (max-width: 768px) {
-    #recent-posts.post-container 
+    #recent-posts.post-container, 
     #search-results.post-container{
         display: grid;
         grid-template-columns: minmax(0, 1fr);
