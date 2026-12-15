@@ -1099,7 +1099,7 @@ body {
    MOTTECK PRODUCT / VEHICLE POST CARDS
 ========================================================= */
 
-.mc-post-card {
+.mc-post-card,{
     position: relative;
     overflow: hidden;
     background: #fff;
@@ -1981,7 +1981,8 @@ body {
 }
 
 /* Recent feed: four columns on desktop */
-#recent-posts.post-container {
+#recent-posts.post-container,
+#search-results.post-container {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: start;
@@ -2004,7 +2005,8 @@ body {
     margin: 0;
 }
 
-#recent-posts .mc-post-card {
+#recent-posts .mc-post-card,
+#search-results .mc-post-card {
     width: 100%;
     min-width: 0;
     height: fit-content;
@@ -2012,7 +2014,8 @@ body {
 }
 
 /* Compact main feed cards */
-#recent-posts .mc-gallery {
+#recent-posts .mc-gallery,
+#search-results .mc-gallery  {
     display: block;
     width: 100%;
     height: 155px;
@@ -2020,7 +2023,8 @@ body {
     overflow: hidden;
 }
 
-#recent-posts .mc-gallery-link {
+#recent-posts .mc-gallery-link,
+#search-results .mc-gallery-link {
     position: relative;
     display: block;
     width: 100%;
@@ -2028,19 +2032,23 @@ body {
     overflow: hidden;
 }
 
-#recent-posts .mc-gallery-link .mc-main-image {
+#recent-posts .mc-gallery-link .mc-main-image,
+#search-results .mc-gallery-link .mc-main-image {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
-#recent-posts .mc-post-card .post-author-header {
+#recent-posts .mc-post-card .post-author-header,
+#search-results .mc-post-card .post-author-header {
     padding: 9px 10px 8px;
     gap: 6px;
 }
 
 #recent-posts .post-author-avatar-link,
-#recent-posts .post-author-avatar {
+#recent-posts .post-author-avatar,
+#search-results .post-author-avatar-link,
+#search-results .post-author-avatar {
     width: 34px !important;
     height: 34px !important;
     min-width: 34px;
@@ -2049,85 +2057,103 @@ body {
     max-height: 34px;
 }
 
-#recent-posts .post-author-name {
+#recent-posts .post-author-name,
+#search-results .post-author-name {
     font-size: 12px;
 }
 
-#recent-posts .follow-btn {
+#recent-posts .follow-btn,
+#search-results .follow-btn {
     padding: 5px 8px;
     font-size: 10px;
 }
 
-#recent-posts .mc-badges {
+#recent-posts .mc-badges,
+#search-results .mc-badges {
     padding: 7px 9px 0;
 }
 
-#recent-posts .mc-badge {
+#recent-posts .mc-badge,
+#search-results .mc-badge {
     padding: 4px 6px;
     font-size: 9px;
 }
 
-#recent-posts .mc-post-content {
+#recent-posts .mc-post-content,
+#search-results .mc-post-content {
     padding: 9px 10px 10px;
 }
 
-#recent-posts .mc-post-card .mc-title {
+#recent-posts .mc-post-card .mc-title,
+#search-results .mc-post-card .mc-title{
     font-size: 14px;
     line-height: 1.35;
     margin-bottom: 3px;
 }
 
-#recent-posts .mc-details {
+#recent-posts .mc-details,
+#search-results .mc-details{
     gap: 4px;
     margin-bottom: 3px;
 }
 
-#recent-posts .mc-detail {
+#recent-posts .mc-detail,
+#search-results .mc-detail {
     padding: 5px 6px;
 }
 
-#recent-posts .mc-detail-label {
+#recent-posts .mc-detail-label,
+#search-results .mc-detail-label {
     font-size: 9px;
 }
 
-#recent-posts .mc-detail strong {
+#recent-posts .mc-detail strong,
+#search-results .mc-detail strong {
     font-size: 10px;
 }
 
-#recent-posts .mc-price {
+#recent-posts .mc-price,
+#search-results .mc-price {
     font-size: 18px;
     margin: 2px 0 4px;
 }
 
-#recent-posts .mc-description {
+#recent-posts .mc-description,
+#search-results .mc-description {
     margin-bottom: 8px;
 }
 
-#recent-posts .mc-description-text {
+#recent-posts .mc-description-text,
+#search-results .mc-description-text {
     font-size: 12px;
     line-height: 1.5;
 }
 
-#recent-posts .mc-post-actions {
+#recent-posts .mc-post-actions,
+#search-results .mc-post-actions{
     gap: 5px;
     padding: 4px 0;
     margin-bottom: 3px;
 }
 
-#recent-posts .mc-post-actions .post-action-btn {
+#recent-posts .mc-post-actions .post-action-btn,
+#search-results .mc-post-actions .post-action-btn{
     font-size: 11px;
 }
 
-#recent-posts .mc-contact-actions {
+#recent-posts .mc-contact-actions,
+#search-results .mc-contact-actions {
     gap: 5px;
 }
 
-#recent-posts .mc-button {
+#recent-posts .mc-button,
+#search-results .mc-contact-actions {
     min-height: 36px;
     padding: 7px 5px;
     font-size: 10px;
     gap: 4px;
 }
+
 .mc-home-view-details {
     display: flex;
     align-items: center;
