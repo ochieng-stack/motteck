@@ -1671,7 +1671,7 @@ body{
 ========================================================= */
 
 /* GRID CONTAINER */
-#truckPost,#featured-posts {
+#truckPost,#featured-posts, #truck-search-results {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 14px !important;
@@ -1683,7 +1683,8 @@ body{
 
 /* CARD */
 #truckPost .mc-truck-card,
-#featured-posts .mc-truck-card{
+#featured-posts .mc-truck-card,
+#truck-search-results .mc-truck-card{
     display: flex !important;
     flex-direction: column !important;
     width: 100% !important;
@@ -1697,7 +1698,8 @@ body{
 
 /* IMAGE GALLERY */
 #truckPost .mc-truck-gallery,
-#featured-posts .mc-truck-gallery {
+#featured-posts .mc-truck-gallery,
+#truck-search-results .mc-truck-gallery {
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -1709,7 +1711,8 @@ body{
 
 /* MAIN IMAGE WRAPPER */
 #truckPost .mc-truck-main-image,
-#featured-posts .mc-truck-main-image {
+#featured-posts .mc-truck-main-image,
+#truck-search-results .mc-truck-main-image {
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -1719,7 +1722,8 @@ body{
 
 /* IMAGE */
 #truckPost .mc-truck-main-image img,
-#featured-posts .mc-truck-main-image img {
+#featured-posts .mc-truck-main-image img,
+#truck-search-results .mc-truck-main-image img {
     display: block !important;
     width: 100% !important;
     height: 100% !important;
@@ -1729,7 +1733,8 @@ body{
 
 /* AUTHOR HEADER */
 #truckPost .post-author-header,
-#featured-posts .post-author-header {
+#featured-posts .post-author-header,
+#truck-search-results .post-author-header {
     padding: 9px 10px 8px !important;
     gap: 6px !important;
 }
@@ -1739,7 +1744,10 @@ body{
 #truckPost .post-author-avatar-placeholder,
 #featured-posts .post-author-avatar-link,
 #featured-posts .post-author-avatar,
-#featured-posts .post-author-avatar-placeholder {
+#featured-posts .post-author-avatar-placeholder,
+#truck-search-results .post-author-avatar-link,
+#truck-search-results .post-author-avatar,
+#truck-search-results .post-author-avatar-placeholder{
     width: 36px !important;
     height: 36px !important;
     min-width: 36px !important;
@@ -1748,30 +1756,35 @@ body{
 
 /* AUTHOR TEXT */
 #truckPost .post-author-name,
-#featured-posts .post-author-name {
+#featured-posts .post-author-name,
+#truck-search-results .post-author-name{
     font-size: 12px !important;
 }
 
 #truckPost .post-author-category,
-#featured-posts .post-author-category {
+#featured-posts .post-author-category,
+#truck-search-results .post-author-category{
     font-size: 10px !important;
 }
 
 #truckPost .post-author-time,
-#featured-posts .post-author-time {
+#featured-posts .post-author-time,
+#truck-search-results .post-author-time {
     font-size: 10px !important;
 }
 
 /* FOLLOW BUTTON */
 #truckPost .follow-btn,
-#featured-posts .follow-btn {
+#featured-posts .follow-btn,
+#truck-search-results .follow-btn{
     padding: 5px 8px !important;
     font-size: 10px !important;
 }
 
 /* CONTENT */
 #truckPost .mc-truck-content,
-#featured-posts .mc-truck-content {
+#featured-posts .mc-truck-content,
+#truck-search-results .mc-truck-content{
     padding: 10px !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
@@ -1779,7 +1792,8 @@ body{
 
 /* TITLE */
 #truckPost .mc-truck-title,
-#featured-posts .mc-truck-title {
+#featured-posts .mc-truck-title,
+#truck-search-results .mc-truck-title{
     font-size: 15px !important;
     line-height: 1.35 !important;
     margin-bottom: 8px !important;
@@ -1787,28 +1801,32 @@ body{
 
 /* DETAILS */
 #truckPost .mc-truck-details,
-#featured-posts .mc-truck-details {
+#featured-posts .mc-truck-details,
+#truck-search-results .mc-truck-details {
     gap: 6px !important;
     margin-bottom: 8px !important;
 }
 
 /* PRICE */
 #truckPost .mc-truck-price,
-#featured-posts .mc-truck-price {
+#featured-posts .mc-truck-price,
+#truck-search-results .mc-truck-price{
     font-size: 19px !important;
     margin: 8px 0 !important;
 }
 
 /* ENGAGEMENT */
 #truckPost .mc-truck-engagement,
-#featured-posts .mc-truck-engagement {
+#featured-posts .mc-truck-engagement,
+#truck-search-results .mc-truck-engagement {
     gap: 10px !important;
     padding: 8px 0 !important;
 }
 
 /* SALE BUTTONS */
 #truckPost .mc-truck-sale-actions,
-#featured-posts .mc-truck-sale-actions {
+#featured-posts .mc-truck-sale-actions,
+#truck-search-results .mc-truck-sale-actions{
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 6px !important;
@@ -1818,7 +1836,8 @@ body{
 
 /* INDIVIDUAL BUTTONS */
 #truckPost .mc-truck-button,
-#featured-posts .mc-truck-button{
+#featured-posts .mc-truck-button,
+#truck-search-results .mc-truck-button{
     display: inline-flex !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -1838,14 +1857,15 @@ body{
 ========================================================= */
 @media screen and (max-width: 1100px) and (min-width: 769px) {
 
-    #truckPost, #featured-posts{
+    #truckPost, #featured-posts, #truck-search-results{
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 12px !important;
         padding: 12px !important;
     }
 
     #truckPost .mc-truck-gallery,
-    #featured-posts .mc-truck-gallery {
+    #featured-posts .mc-truck-gallery,
+    #truck-search-results .mc-truck-gallery{
         height: 145px !important;
     }
 
@@ -1856,7 +1876,7 @@ body{
 ========================================================= */
 @media screen and (max-width: 768px) {
 
-    #truckPost,  #featured-posts {
+    #truckPost,  #featured-posts,#truck-search-results {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) !important;
         gap: 12px !important;
@@ -1864,46 +1884,54 @@ body{
     }
 
     #truckPost .mc-truck-card,
-    #featured-posts .mc-truck-card {
+    #featured-posts .mc-truck-card,
+    #truck-search-results .mc-truck-card {
         width: 100% !important;
         max-width: 100% !important;
     }
 
     #truckPost .mc-truck-gallery,
-    #featured-posts .mc-truck-gallery {
+    #featured-posts .mc-truck-gallery,
+    #truck-search-results .mc-truck-gallery{
         height: 190px !important;
     }
 
     #truckPost .mc-truck-content,
-    #featured-posts .mc-truck-content {
+    #featured-posts .mc-truck-content,
+    #truck-search-results .mc-truck-content{
         padding: 12px !important;
     }
 
     #truckPost .mc-truck-title,
-    #featured-posts .mc-truck-title {
+    #featured-posts .mc-truck-title,
+    #truck-search-results .mc-truck-title{
         font-size: 18px !important;
     }
 
     #truckPost .mc-truck-price,
-    #featured-posts .mc-truck-price {
+    #featured-posts .mc-truck-price,
+    #truck-search-results .mc-truck-price {
         font-size: 21px !important;
     }
 
     #truckPost .mc-truck-sale-actions,
-    #featured-posts .mc-truck-sale-actions {
+    #featured-posts .mc-truck-sale-actions,
+    #truck-search-results .mc-truck-sale-actions {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
     }
 
     #truckPost .mc-truck-button,
-    #featured-posts .mc-truck-button {
+    #featured-posts .mc-truck-button,
+    #truck-search-results .mc-truck-button {
         min-height: 40px !important;
         padding: 9px 8px !important;
         font-size: 12px !important;
     }
 
     #truckPost .post-author-header,
-    #featured-posts .post-author-header{
+    #featured-posts .post-author-header,
+    #truck-search-results .post-author-header{
         padding: 10px 12px !important;
     }
 
@@ -1912,7 +1940,10 @@ body{
     #truckPost .post-author-avatar-placeholder,
     #featured-posts .post-author-avatar-link,
     #featured-posts .post-author-avatar,
-    #featured-posts .post-author-avatar-placeholder{
+    #featured-posts .post-author-avatar-placeholder,
+    #truck-search-results .post-author-avatar-link,
+    #truck-search-results .post-author-avatar,
+    #truck-search-results .post-author-avatar-placeholder{
         width: 40px !important;
         height: 40px !important;
         min-width: 40px !important;
@@ -1925,7 +1956,8 @@ body{
 @media screen and (max-width: 360px) {
 
     #truckPost .mc-truck-gallery,
-    #featured-posts .mc-truck-gallery{
+    #featured-posts .mc-truck-gallery,
+    #truck-search-results .mc-truck-gallery{
         height: 185px !important;
     }
 
@@ -1935,13 +1967,15 @@ body{
 ========================================================= */
 
 #truckPost .mc-truck-gallery .mc-truck-main-image,
-#featured-posts .mc-truck-gallery .mc-truck-main-image {
+#featured-posts .mc-truck-gallery .mc-truck-main-image,
+#truck-search-results .mc-truck-gallery .mc-truck-main-image{
     position: relative !important;
     display: block;
 }
 
 #truckPost .mc-truck-gallery .mc-truck-main-image .mc-photo-count,
-#featured-posts .mc-truck-gallery .mc-truck-main-image .mc-photo-count {
+#featured-posts .mc-truck-gallery .mc-truck-main-image .mc-photo-count,
+#truck-search-results .mc-truck-gallery .mc-truck-main-image .mc-photo-count {
     position: absolute !important;
 
     left: 9px !important;
@@ -2270,7 +2304,8 @@ body{
 ========================================================= */
 
 #truckPost .mc-truck-gallery,
-#featured-posts .mc-truck-gallery {
+#featured-posts .mc-truck-gallery,
+#truck-search-results .mc-truck-gallery {
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -2284,7 +2319,8 @@ body{
 }
 
 #truckPost .mc-truck-gallery-grid,
-#featured-posts .mc-truck-gallery-grid {
+#featured-posts .mc-truck-gallery-grid,
+#truck-search-results .mc-truck-gallery-grid {
     display: grid !important;
     width: 100% !important;
     height: 100% !important;
@@ -2296,25 +2332,29 @@ body{
 
 /* One photo */
 #truckPost .mc-truck-gallery-single,
-#featured-posts .mc-truck-gallery-single {
+#featured-posts .mc-truck-gallery-single,
+#truck-search-results .mc-truck-gallery-single{
     grid-template-columns: minmax(0, 1fr) !important;
 }
 
 /* Two equal photos */
 #truckPost .mc-truck-gallery-two,
-#featured-posts .mc-truck-gallery-two {
+#featured-posts .mc-truck-gallery-two,
+#truck-search-results .mc-truck-gallery-two {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
 
 /* Three or more photos */
 #truckPost .mc-truck-gallery-three
-#featured-posts .mc-truck-gallery-three {
+#featured-posts .mc-truck-gallery-three,
+#truck-search-results .mc-truck-gallery-three{
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) !important;
 }
 
 /* All gallery image containers */
 #truckPost .mc-truck-gallery-image,
-#featured-posts .mc-truck-gallery-image {
+#featured-posts .mc-truck-gallery-image,
+#truck-search-results .mc-truck-gallery-image {
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -2327,7 +2367,8 @@ body{
 
 /* Actual photos */
 #truckPost .mc-truck-gallery-image img,
-#featured-posts .mc-truck-gallery-image img {
+#featured-posts .mc-truck-gallery-image img,
+#truck-search-results .mc-truck-gallery-image img{
     display: block !important;
     width: 100% !important;
     height: 100% !important;
@@ -2340,7 +2381,8 @@ body{
 
 /* Right-hand stacked photos */
 #truckPost .mc-truck-gallery-side,
-#featured-posts .mc-truck-gallery-side {
+#featured-posts .mc-truck-gallery-side, 
+#truck-search-results .mc-truck-gallery-side{
     display: grid !important;
     grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
     gap: 4px !important;
@@ -2351,7 +2393,8 @@ body{
 
 /* Remaining photo count */
 #truckPost .mc-truck-gallery-more,
-#featured-posts .mc-truck-gallery-more {
+#featured-posts .mc-truck-gallery-more,
+#truck-search-results .mc-truck-gallery-more{
     position: absolute !important;
     inset: 0 !important;
     display: flex !important;
@@ -2365,7 +2408,8 @@ body{
 
 /* Keep photo counter at bottom-left */
 #truckPost .mc-truck-gallery > .mc-photo-count, 
-#featured-posts .mc-truck-gallery > .mc-photo-count{
+#featured-posts .mc-truck-gallery > .mc-photo-count,
+#truck-search-results .mc-truck-gallery > .mc-photo-count{
     position: absolute !important;
     left: 9px !important;
     right: auto !important;
@@ -2393,7 +2437,8 @@ body{
 /* Mobile */
 @media screen and (max-width: 768px) {
     #truckPost .mc-truck-gallery,
-     #featured-posts .mc-truck-gallery{
+     #featured-posts .mc-truck-gallery,
+     #truck-search-results .mc-truck-gallery{
         height: 190px !important;
     }
 }
@@ -2401,7 +2446,8 @@ body{
 /* Very small mobile */
 @media screen and (max-width: 360px) {
     #truckPost .mc-truck-gallery,
-     #featured-posts .mc-truck-gallery {
+     #featured-posts .mc-truck-gallery,
+     #truck-search-results .mc-truck-gallery{
         height: 185px !important;
     }
 }
