@@ -1722,7 +1722,7 @@ body{
 ========================================================= */
 
 /* GRID CONTAINER */
-#motobikePost, #featured-posts{
+#motobikePost, #featured-posts, #motobike-search-results{
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 14px !important;
@@ -1734,7 +1734,8 @@ body{
 
 /* CARD */
 #motobikePost .mc-motobike-card,
-#featured-posts .mc-motobike-card {
+#featured-posts .mc-motobike-card,
+#motobike-search-results .mc-motobike-card{
     display: flex !important;
     flex-direction: column !important;
     width: 100% !important;
@@ -1749,7 +1750,8 @@ body{
 
 /* IMAGE GALLERY */
 #motobikePost .mc-motobike-gallery,
-#featured-posts .mc-motobike-gallery{
+#featured-posts .mc-motobike-gallery,
+#motobike-search-results .mc-motobike-gallery{
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -1761,7 +1763,8 @@ body{
 
 /* GALLERY GRID */
 #motobikePost .mc-motobike-gallery-grid,
-#featured-posts .mc-motobike-gallery-grid {
+#featured-posts .mc-motobike-gallery-grid,
+#motobike-search-results .mc-motobike-gallery-grid{
     display: grid !important;
     width: 100% !important;
     height: 100% !important;
@@ -1770,17 +1773,20 @@ body{
 }
 
 #motobikePost .mc-motobike-gallery-single,
-#featured-posts .mc-motobike-gallery-single {
+#featured-posts .mc-motobike-gallery-single,
+#motobike-search-results .mc-motobike-gallery-single{
     grid-template-columns: minmax(0, 1fr) !important;
 }
 
 #motobikePost .mc-motobike-gallery-two,
-#featured-posts .mc-motobike-gallery-two {
+#featured-posts .mc-motobike-gallery-two,
+#motobike-search-results .mc-motobike-gallery-two{
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
 
 #motobikePost .mc-motobike-gallery-three,
-#featured-posts .mc-motobike-gallery-three {
+#featured-posts .mc-motobike-gallery-three,
+#motobike-search-results .mc-motobike-gallery-three{
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important;
 }
 
@@ -1788,7 +1794,9 @@ body{
 #motobikePost .mc-motobike-main-image,
 #motobikePost .mc-motobike-gallery-image,
 #featured-posts .mc-motobike-main-image,
-#featured-posts .mc-motobike-gallery-image {
+#featured-posts .mc-motobike-gallery-image,
+#motobike-search-results .mc-motobike-main-image,
+#motobike-search-results .mc-motobike-gallery-image{
     position: relative !important;
     display: block !important;
     width: 100% !important;
@@ -1799,7 +1807,8 @@ body{
 }
 
 #motobikePost .mc-motobike-gallery-side,
-#featured-posts .mc-motobike-gallery-side {
+#featured-posts .mc-motobike-gallery-side,
+#motobike-search-results .mc-motobike-gallery-side {
     display: grid !important;
     grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
     gap: 4px !important;
@@ -1809,7 +1818,8 @@ body{
 }
 
 #motobikePost .mc-motobike-gallery-grid img,
-#featured-posts .mc-motobike-gallery-grid img {
+#featured-posts .mc-motobike-gallery-grid img,
+#motobike-search-results .mc-motobike-gallery-grid img{
     display: block !important;
     width: 100% !important;
     height: 100% !important;
@@ -1820,7 +1830,8 @@ body{
 
 /* AUTHOR HEADER */
 #motobikePost .post-author-header,
-#featured-posts .post-author-header {
+#featured-posts .post-author-header,
+#motobike-search-results .post-author-header {
     padding: 9px 10px 8px !important;
     gap: 6px !important;
 }
@@ -1830,7 +1841,10 @@ body{
 #motobikePost .post-author-avatar-placeholder,
 #featured-posts .post-author-avatar-link,
 #featured-posts .post-author-avatar,
-#featured-posts .post-author-avatar-placeholder {
+#featured-posts .post-author-avatar-placeholder,
+#motobike-search-results .post-author-avatar-link,
+#motobike-search-results .post-author-avatar,
+#motobike-search-results .post-author-avatar-placeholder {
     width: 36px !important;
     height: 36px !important;
     min-width: 36px !important;
@@ -1839,30 +1853,35 @@ body{
 
 /* AUTHOR TEXT */
 #motobikePost .post-author-name,
-#featured-posts .post-author-name {
+#featured-posts .post-author-name,
+#motobike-search-results .post-author-name {
     font-size: 12px !important;
 }
 
 #motobikePost .post-author-category,
-#featured-posts .post-author-category {
+#featured-posts .post-author-category,
+#motobike-search-results .post-author-category {
     font-size: 10px !important;
 }
 
 #motobikePost .post-author-time,
-#featured-posts .post-author-time{
+#featured-posts .post-author-time,
+#motobike-search-results .post-author-time{
     font-size: 10px !important;
 }
 
 /* FOLLOW BUTTON */
 #motobikePost .follow-btn,
-#featured-posts .follow-btn, {
+#featured-posts .follow-btn,
+#motobike-search-results .follow-btn {
     padding: 5px 8px !important;
     font-size: 10px !important;
 }
 
 /* CONTENT */
 #motobikePost .mc-motobike-content,
-#featured-posts .mc-motobike-content{
+#featured-posts .mc-motobike-content,
+#motobike-search-results .mc-motobike-content{
     padding: 10px !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
@@ -1870,7 +1889,8 @@ body{
 
 /* TITLE */
 #motobikePost .mc-motobike-title, 
-#featured-posts .mc-motobike-title{
+#featured-posts .mc-motobike-title,
+#motobike-search-results .mc-motobike-title{
     font-size: 15px !important;
     line-height: 1.35 !important;
     margin-bottom: 8px !important;
@@ -1878,28 +1898,32 @@ body{
 
 /* DETAILS */
 #motobikePost .mc-motobike-details,
-#featured-posts .mc-motobike-details{
+#featured-posts .mc-motobike-details,
+#motobike-search-results .mc-motobike-details{
     gap: 6px !important;
     margin-bottom: 8px !important;
 }
 
 /* PRICE */
 #motobikePost .mc-motobike-price,
-#featured-posts .mc-motobike-price {
+#featured-posts .mc-motobike-price,
+#motobike-search-results .mc-motobike-price{
     font-size: 19px !important;
     margin: 8px 0 !important;
 }
 
 /* ENGAGEMENT */
 #motobikePost .mc-motobike-engagement,
-#featured-posts .mc-motobike-engagement {
+#featured-posts .mc-motobike-engagement,
+#motobike-search-results .mc-motobike-engagement{
     gap: 10px !important;
     padding: 8px 0 !important;
 }
 
 /* SALE BUTTONS */
 #motobikePost .mc-motobike-sale-actions,
-#featured-posts .mc-motobike-sale-actions {
+#featured-posts .mc-motobike-sale-actions,
+#motobike-search-results .mc-motobike-sale-actions{
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 6px !important;
@@ -1909,7 +1933,8 @@ body{
 
 /* INDIVIDUAL BUTTONS */
 #motobikePost .mc-motobike-button,
-#featured-posts .mc-motobike-button{
+#featured-posts .mc-motobike-button,
+#motobike-search-results .mc-motobike-button{
     display: inline-flex !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -1929,14 +1954,15 @@ body{
 ========================================================= */
 @media screen and (max-width: 1100px) and (min-width: 769px) {
 
-    #motobikePost, #featured-posts {
+    #motobikePost, #featured-posts, #motobike-search-results {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 12px !important;
         padding: 12px !important;
     }
 
     #motobikePost .mc-motobike-gallery,
-    #featured-posts .mc-motobike-gallery{
+    #featured-posts .mc-motobike-gallery,
+    #motobike-search-results .mc-motobike-gallery{
         height: 145px !important;
     }
 
@@ -1947,7 +1973,7 @@ body{
 ========================================================= */
 @media screen and (max-width: 768px) {
 
-    #motobikePost,#featured-posts {
+    #motobikePost,#featured-posts,#motobike-search-results {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) !important;
         gap: 12px !important;
@@ -1955,46 +1981,54 @@ body{
     }
 
     #motobikePost .mc-motobike-card,
-    #featured-posts .mc-motobike-card {
+    #featured-posts .mc-motobike-card,
+    #motobike-search-results .mc-motobike-card{
         width: 100% !important;
         max-width: 100% !important;
     }
 
     #motobikePost .mc-motobike-gallery,
-    #featured-posts .mc-motobike-gallery {
+    #featured-posts .mc-motobike-gallery,
+    #motobike-search-results .mc-motobike-gallery{
         height: 190px !important;
     }
 
     #motobikePost .mc-motobike-content,
-    #featured-posts .mc-motobike-content{
+    #featured-posts .mc-motobike-content,
+    #motobike-search-results .mc-motobike-content{
         padding: 12px !important;
     }
 
     #motobikePost .mc-motobike-title,
-    #featured-posts .mc-motobike-title {
+    #featured-posts .mc-motobike-title,
+    #motobike-search-results .mc-motobike-title{
         font-size: 18px !important;
     }
 
     #motobikePost .mc-motobike-price,
-    #featured-posts .mc-motobike-price {
+    #featured-posts .mc-motobike-price,
+    #motobike-search-results .mc-motobike-title {
         font-size: 21px !important;
     }
 
     #motobikePost .mc-motobike-sale-actions,
-    #featured-posts .mc-motobike-sale-actions {
+    #featured-posts .mc-motobike-sale-actions,
+    #motobike-search-results .mc-motobike-sale-actions{
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
     }
 
     #motobikePost .mc-motobike-button,
-    #featured-posts .mc-motobike-button {
+    #featured-posts .mc-motobike-button,
+    #motobike-search-results .mc-motobike-button {
         min-height: 40px !important;
         padding: 9px 8px !important;
         font-size: 12px !important;
     }
 
     #motobikePost .post-author-header,
-    #featured-posts .post-author-header {
+    #featured-posts .post-author-header,
+    #motobike-search-results .post-author-header{
         padding: 10px 12px !important;
     }
 
@@ -2003,7 +2037,10 @@ body{
     #motobikePost .post-author-avatar-placeholder,
     #featured-posts .post-author-avatar-link,
     #featured-posts .post-author-avatar,
-    #featured-posts .post-author-avatar-placeholder{
+    #featured-posts .post-author-avatar-placeholder,
+    #motobike-search-results .post-author-avatar-link,
+    #motobike-search-results .post-author-avatar,
+    #motobike-search-results .post-author-avatar-placeholder{
         width: 40px !important;
         height: 40px !important;
         min-width: 40px !important;
@@ -2016,7 +2053,8 @@ body{
 @media screen and (max-width: 360px) {
 
     #motobikePost .mc-motobike-gallery, 
-    #featured-posts .mc-motobike-gallery{
+    #featured-posts .mc-motobike-gallery,
+    #motobike-search-results .mc-motobike-gallery{
         height: 185px !important;
     }
 
@@ -2026,13 +2064,15 @@ body{
 ========================================================= */
 
 #motobikePost .mc-motobike-gallery .mc-motobike-main-image,
-#featured-posts .mc-motobike-gallery .mc-motobike-main-image {
+#featured-posts .mc-motobike-gallery .mc-motobike-main-image,
+#motobike-search-results .mc-motobike-gallery .mc-motobike-main-image{
     position: relative !important;
     display: block;
 }
 
 #motobikePost .mc-motobike-gallery .mc-motobike-main-image .mc-photo-count,
-#featured-posts .mc-motobike-gallery .mc-motobike-main-image .mc-photo-count{
+#featured-posts .mc-motobike-gallery .mc-motobike-main-image .mc-photo-count,
+#motobike-search-results .mc-motobike-gallery .mc-motobike-main-image .mc-photo-count{
     position: absolute !important;
 
     left: 9px !important;
@@ -2351,8 +2391,7 @@ body{
 @media screen and (min-width: 901px) {
 
     /* Full-width banner advertisement */
-    #motobikePost > .mc-banner-ad,
-    #featured-posts > .mc-banner-ad{
+    #motobikePost > .mc-banner-ad{
         grid-column: 1 / -1 !important;
         width: 100% !important;
         max-width: 100% !important;
@@ -2360,8 +2399,7 @@ body{
     }
 
     /* Full-width sponsored listing placement */
-    #motobikePost > .mc-sponsored-feed-slot,
-    #featured-posts > .mc-sponsored-feed-slot {
+    #motobikePost > .mc-sponsored-feed-slot {
         grid-column: 1 / -1 !important;
         width: 100% !important;
         min-width: 0 !important;
@@ -2369,15 +2407,13 @@ body{
     }
 
     /* Keep the complete sponsored motorbike card */
-    #motobikePost > .mc-sponsored-feed-slot > .mc-motobike-card,
-    #featured-posts > .mc-sponsored-feed-slot > .mc-motobike-card {
+    #motobikePost > .mc-sponsored-feed-slot > .mc-motobike-card {
         width: 100% !important;
         max-width: 100% !important;
     }
 
     /* Banner image fills its advertisement */
-    #motobikePost > .mc-banner-ad .mc-banner-ad-image,
-    #featured-posts > .mc-banner-ad .mc-banner-ad-image{
+    #motobikePost > .mc-banner-ad .mc-banner-ad-image{
         display: block;
         width: 100%;
         height: auto;
