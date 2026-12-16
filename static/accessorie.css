@@ -1600,7 +1600,7 @@ input:focus-visible {
 
 @media (max-width: 1100px) and (min-width: 769px) {
     #accessoriePost.post-container,
-    #featured-posts.post-container, {
+    #featured-posts.post-container {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
         padding: 12px;
@@ -1735,7 +1735,7 @@ input:focus-visible {
     }
 
     #accessoriePost.post-container,
-    #featured-posts.post-container, {
+    #featured-posts.post-container {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         align-items: start;
@@ -1745,7 +1745,7 @@ input:focus-visible {
     }
 
     #accessoriePost .mc-accessorie-card,
-    #featured-posts .mc-accessorie-card, {
+    #featured-posts .mc-accessorie-card {
         width: 100%;
         max-width: 100%;
     }
@@ -1970,7 +1970,7 @@ input:focus-visible {
         gap: 11px;
     }
 
-    .mc-accessorie-gallery, {
+    .mc-accessorie-gallery {
         height: 190px;
     }
 
