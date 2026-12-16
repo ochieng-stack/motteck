@@ -4085,6 +4085,8 @@ def enrich_posts_with_profiles(posts, viewer_id=None):
         for profile in profile_response.data or []:
             profiles_map[str(profile["id"])] = profile
 
+    post["profile_image"] = profile.get("profile_image")
+    
     # ---------------------------------------
     # GET WHO VIEWER IS FOLLOWING
     # ---------------------------------------
@@ -4126,6 +4128,10 @@ def enrich_posts_with_profiles(posts, viewer_id=None):
         post["account_type"] = profile.get("account_type")
         post["profile_image"] = profile.get("profile_image")
 
+        # Seller contact information
+        post["phone"] = profile.get("phone") or ""
+        post["business_phone"] = profile.get("business_phone") or ""
+        
         # Optional public profile information
         post["bio"] = profile.get("bio")
         post["is_verified"] = profile.get("is_verified", False)
@@ -4616,29 +4622,10 @@ def get_home_posts():
             reverse=True
         )
 
-        # ==========================================
-        # MIX SPONSORED POSTS INTO THE MAIN FEED
-        # One sponsored post after every 3 organic
-        # posts, then append any remaining sponsors.
-        # ==========================================
-        mixed_recent = []
-        sponsor_index = 0
-
-        for index, post in enumerate(recent):
-            mixed_recent.append(post)
-
-            if (index + 1) % 3 == 0:
-                if sponsor_index < len(sponsored):
-                    mixed_recent.append(sponsored[sponsor_index])
-                    sponsor_index += 1
-
-        while sponsor_index < len(sponsored):
-            mixed_recent.append(sponsored[sponsor_index])
-            sponsor_index += 1
 
         return jsonify({
             "featured": featured,
-            "recent": mixed_recent,
+            "recent": recent,
             "sponsored": sponsored,
 
             # Temporary compatibility with existing homepage JS.
@@ -6157,6 +6144,210 @@ def single_post(post_id):
 
         post = response.data[0]
 
+        # =====================================================
+        # RELATED LISTINGS
+        # =====================================================
+
+        import re
+
+        current_category = (post.get("category") or "").lower()
+
+        category_groups = {
+            "car": ["car"],
+            "truck": ["truck"],
+            "bike": ["bike", "bikes", "motobike", "motorbike"],
+            "accessorie": ["accessorie", "accessory", "accessories"],
+            "spare_part": ["spare_part", "sparepart"]
+        }
+
+        if current_category == "car":
+            category_values = category_groups["car"]
+            related_heading = "Related Cars"
+
+        elif current_category == "truck":
+            category_values = category_groups["truck"]
+            related_heading = "Related Trucks"
+
+        elif current_category in ["bike", "bikes", "motobike", "motorbike"]:
+            category_values = category_groups["bike"]
+            related_heading = "Related Bikes"
+
+        elif current_category in ["accessorie", "accessory", "accessories"]:
+            category_values = category_groups["accessorie"]
+            related_heading = "Related Accessories"
+
+        elif current_category in ["spare_part", "sparepart"]:
+            category_values = category_groups["spare_part"]
+            related_heading = "Related Spare Parts"
+
+        else:
+            category_values = []
+            related_heading = "Related Listings"
+
+
+        def normalize_related_value(value):
+            if not value:
+                return ""
+
+            return " ".join(
+                re.findall(r"[a-z0-9]+", str(value).lower())
+            )
+
+
+        def get_vehicle_title_key(title):
+            words = re.findall(r"[a-z0-9]+", (title or "").lower())
+
+            # Ignore years so 2018 and 2020 models can match.
+            words = [
+                word for word in words
+                if not re.fullmatch(r"(19|20)\d{2}", word)
+            ]
+
+            # Ignore common listing words.
+            ignored_words = {
+                "for", "sale", "selling", "available",
+                "used", "new", "clean", "foreign",
+                "imported", "locally", "registered"
+            }
+
+            words = [
+                word for word in words
+                if word not in ignored_words
+            ]
+
+            # First two meaningful words identify make and model.
+            return " ".join(words[:2])
+
+
+        related_posts = []
+
+        if category_values:
+
+            related_response = (
+                supabase.table("posts")
+                .select("*")
+                .in_("category", category_values)
+                .neq("id", post_id)
+                .order("created_at", desc=True)
+                .limit(100)
+                .execute()
+            )
+
+            candidates = related_response.data or []
+
+
+            # VEHICLES: Match make and model from the title.
+            if current_category in ["car", "truck", "bike", "bikes", "motobike", "motorbike"]:
+
+                current_key = get_vehicle_title_key(post.get("title"))
+
+                if current_key:
+                    related_posts = [
+                        item for item in candidates
+                        if get_vehicle_title_key(item.get("title")) == current_key
+                    ]
+
+
+            # ACCESSORIES: Match compatible vehicle first.
+            elif current_category in ["accessorie", "accessory", "accessories"]:
+
+                current_vehicle = normalize_related_value(
+                    post.get("compatible_vehicle")
+                )
+
+                current_type = normalize_related_value(
+                    post.get("accessory_type")
+                )
+
+                current_brand = normalize_related_value(
+                    post.get("accessory_brand")
+                )
+
+                related_posts = [
+                    item for item in candidates
+                    if (
+                        current_vehicle and
+                        normalize_related_value(item.get("compatible_vehicle")) == current_vehicle
+                    )
+                    or (
+                        not current_vehicle and
+                        current_type and
+                        normalize_related_value(item.get("accessory_type")) == current_type
+                    )
+                    or (
+                        not current_vehicle and
+                        not current_type and
+                        current_brand and
+                        normalize_related_value(item.get("accessory_brand")) == current_brand
+                    )
+                ]
+
+
+            # SPARE PARTS: Match compatible model or part name.
+            elif current_category in ["spare_part", "sparepart"]:
+
+                current_model = normalize_related_value(
+                    post.get("compatible_model")
+                )
+
+                current_part = normalize_related_value(
+                    post.get("part_name")
+                )
+
+                related_posts = [
+                    item for item in candidates
+                    if (
+                        current_model and
+                        normalize_related_value(item.get("compatible_model")) == current_model
+                    )
+                    or (
+                        not current_model and
+                        current_part and
+                        normalize_related_value(item.get("part_name")) == current_part
+                    )
+                ]
+
+
+            # Maximum of 8 related listings.
+            related_posts = related_posts[:8]
+
+
+            # Attach seller profile information.
+            seller_ids = list({
+                item.get("user_id")
+                for item in related_posts
+                if item.get("user_id")
+            })
+
+            seller_profiles = {}
+
+            if seller_ids:
+
+                profiles_response = (
+                    supabase.table("profiles")
+                    .select(
+                        "id,full_name,business_name,profile_image,"
+                        "phone,business_phone"
+                    )
+                    .in_("id", seller_ids)
+                    .execute()
+                )
+
+                seller_profiles = {
+                    profile["id"]: profile
+                    for profile in (profiles_response.data or [])
+                }
+
+
+            for item in related_posts:
+
+                seller = seller_profiles.get(item.get("user_id"), {})
+
+                item["full_name"] = seller.get("full_name")
+                item["business_name"] = seller.get("business_name")
+                item["profile_image"] = seller.get("profile_image")
+                item["phone"] = seller.get("phone") or ""
+                item["business_phone"] = seller.get("business_phone") or ""
 
         # =========================================
         # GET AUTHOR / BUSINESS PROFILE
@@ -6172,7 +6363,7 @@ def single_post(post_id):
                 .select(
                     "id,full_name,account_type,"
                     "profile_image,business_name,bio,is_verified,"
-                    "is_verified,business_phone,"
+                    "phone,business_phone"
                     "business_location,business_town"
                 )
                 .eq("id", author_id)
@@ -6194,7 +6385,7 @@ def single_post(post_id):
             # Seller contact information
             post["phone"] = profile.get("phone") or ""
             post["business_phone"] = profile.get("business_phone") or ""
-            
+
             post["bio"] = profile.get("bio")
             post["is_verified"] = profile.get("is_verified", False)
 
@@ -6317,7 +6508,9 @@ def single_post(post_id):
 
         return render_template(
             "single_post.html",
-            post=post
+            post=post,
+            related_posts=related_posts,
+            related_heading=related_heading
         )
 
 
