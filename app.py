@@ -4085,8 +4085,6 @@ def enrich_posts_with_profiles(posts, viewer_id=None):
         for profile in profile_response.data or []:
             profiles_map[str(profile["id"])] = profile
 
-    post["profile_image"] = profile.get("profile_image")
-    
     # ---------------------------------------
     # GET WHO VIEWER IS FOLLOWING
     # ---------------------------------------
