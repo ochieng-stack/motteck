@@ -262,6 +262,12 @@
 
 <script>
 /* =========================================================
+   for order enquiry and checkout  MENU
+========================================================= */ 
+
+const isLoggedIn = {{ 'true' if session.get("user_logged_in") else 'false' }}; 
+
+/* =========================================================
    MOBILE MENU
 ========================================================= */
 function toggleMenu() {
@@ -1076,10 +1082,15 @@ function createPostCard(post) {
             </div>
         `;
     } else if (isProduct && safeId) {
+
+        const buyNowUrl = isLoggedIn
+            ? `/checkout/${encodeURIComponent(postId)}`
+            : `/order-enquiry/${encodeURIComponent(postId)}`;
+            
         actionButtons = `
             <div class="mc-contact-actions">
                 <a
-                    href="/post/${encodeURIComponent(postId)}?buy=now"
+                    href="${buyNowUrl}"
                     class="mc-button mc-buy-now"
                 >
                     <i class="fa-solid fa-cart-shopping"></i>
