@@ -865,7 +865,247 @@
     </article>
 
 </main>
+<!-- =========================================================
+     RELATED LISTINGS
+========================================================= -->
 
+{% if related_posts %}
+
+<section class="related-listings-section">
+
+    <div class="related-listings-header">
+
+        <div>
+            <h2>{{ related_heading }}</h2>
+
+            <p>Explore more listings on MOTTECK</p>
+        </div>
+
+        <div class="related-scroll-buttons">
+
+            <button
+                type="button"
+                class="related-scroll-btn"
+                onclick="scrollRelatedListings(-1)"
+                aria-label="Scroll left">
+
+                <i class="fa-solid fa-chevron-left"></i>
+
+            </button>
+
+            <button
+                type="button"
+                class="related-scroll-btn"
+                onclick="scrollRelatedListings(1)"
+                aria-label="Scroll right">
+
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div class="related-listings-track" id="relatedListingsTrack">
+
+        {% for related in related_posts %}
+
+        <article class="related-listing-card">
+
+            <!-- LISTING IMAGE -->
+
+            <a
+                href="{{ url_for('single_post', post_id=related.id) }}"
+                class="related-listing-image">
+
+                {% if related.image_urls and related.image_urls[0] %}
+
+                <img
+                    src="{{ related.image_urls[0] }}"
+                    alt="{{ related.title }}"
+                    loading="lazy">
+
+                {% elif related.image_url %}
+
+                <img
+                    src="{{ related.image_url }}"
+                    alt="{{ related.title }}"
+                    loading="lazy">
+
+                {% else %}
+
+                <div class="related-no-image">
+                    <i class="fa-solid fa-image"></i>
+                    <span>No image available</span>
+                </div>
+
+                {% endif %}
+
+            </a>
+
+
+            <!-- LISTING INFORMATION -->
+
+            <div class="related-listing-content">
+
+                <h3>
+                    <a href="{{ url_for('single_post', post_id=related.id) }}">
+                        {{ related.title or "MOTTECK Listing" }}
+                    </a>
+                </h3>
+
+
+                {% if related.price is defined and related.price is not none and related.price != '' %}
+
+                <div class="related-listing-price">
+                    KSh {{ "{:,.0f}".format(related.price|float) }}
+                </div>
+
+                {% endif %}
+
+
+                {% if related.location %}
+
+                <div class="related-listing-location">
+
+                    <i class="fa-solid fa-location-dot"></i>
+
+                    {{ related.location }}
+
+                </div>
+
+                {% endif %}
+
+
+                <div class="related-listing-seller">
+
+                    {% if related.profile_image %}
+
+                    <img
+                        src="{{ related.profile_image }}"
+                        alt="Seller"
+                        onerror="this.onerror=null;this.src='/static/images/default-avatar.png';">
+
+                    {% else %}
+
+                    <img
+                        src="{{ url_for('static', filename='images/default-avatar.png') }}"
+                        alt="Seller">
+
+                    {% endif %}
+
+                    <span>
+                        {{ related.business_name or related.full_name or "MOTTECK Seller" }}
+                    </span>
+
+                </div>
+
+
+                <!-- RELATED LISTING ACTIONS -->
+
+                {% set related_category = (related.category or '')|lower %}
+
+                {% set related_vehicle_categories = [
+                    'car', 'truck', 'motobike', 'motorbike', 'bike'
+                ] %}
+
+                {% set related_accessory_categories = [
+                    'accessorie', 'accessory', 'accessories'
+                ] %}
+
+                {% set related_spare_categories = [
+                    'spare_part', 'sparepart'
+                ] %}
+
+                <div class="related-listing-actions">
+
+                    <!-- VIEW DETAILS: ALL CATEGORIES -->
+
+                    <a href="{{ url_for('single_post', post_id=related.id) }}"
+                       class="related-view-details-btn">
+
+                       View Details
+                       <i class="fa-solid fa-arrow-right"></i>
+
+                    </a>
+
+
+                    <!-- CARS / BIKES / TRUCKS -->
+
+                    {% if related_category in related_vehicle_categories %}
+
+                    <div class="related-secondary-actions">
+
+                        <button
+                            type="button"
+                            class="related-contact-btn"
+                            onclick="openSellerContactMenu(event, this)">
+
+                            <i class="fa-solid fa-phone"></i>
+                            Contact Seller
+
+                        </button>
+
+                        <a href="{% if session.get('user_logged_in') %}
+                                    {{ url_for('checkout', post_id=related.id) }}
+                                 {% else %}
+                                    {{ url_for('order_enquiry', post_id=related.id) }}
+                                 {% endif %}"
+                           class="related-buy-now-btn">
+
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            Buy Now
+
+                        </a>
+
+                    </div>
+
+                    <a href="{{ url_for('request_motteck', post_id=related.id) }}"
+                       class="related-request-btn related-request-full">
+
+                       <i class="fa-solid fa-handshake"></i>
+                       Request MOTTECK
+
+                    </a>
+
+
+                    <!-- ACCESSORIES / SPARE PARTS -->
+
+                    {% elif related_category in related_accessory_categories + related_spare_categories %}
+
+                    <div class="related-secondary-actions">
+
+                        <a href="{% if session.get('user_logged_in') %}
+                                     {{ url_for('checkout', post_id=related.id) }}
+                                 {% else %}
+                                     {{ url_for('order_enquiry', post_id=related.id) }}
+                                 {% endif %}"
+                           class="related-buy-now-btn">
+
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        Buy Now
+
+                        </a>
+
+                        <a href="{{ url_for('request_motteck', post_id=related.id) }}"
+                           class="related-request-btn">
+
+                           <i class="fa-solid fa-handshake"></i>
+                           Request MOTTECK
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+</section>
+
+{% endif %}
 
 <!-- =========================================================
      FOOTER
@@ -1517,6 +1757,29 @@ window.openSellerContactMenu = openSellerContactMenu;
 
 
 </script>
+<script>
 
+function scrollRelatedListings(direction) {
+
+    const track = document.getElementById("relatedListingsTrack");
+
+    if (!track) return;
+
+    const card = track.querySelector(".related-listing-card");
+
+    if (!card) return;
+
+    const gap = 18;
+
+    const scrollAmount = card.offsetWidth + gap;
+
+    track.scrollBy({
+        left: direction * scrollAmount,
+        behavior: "smooth"
+    });
+
+}
+
+</script>
 </body>
 </html>
