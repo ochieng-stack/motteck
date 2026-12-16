@@ -2345,7 +2345,7 @@ body{
 }
 
 /* Three or more photos */
-#truckPost .mc-truck-gallery-three
+#truckPost .mc-truck-gallery-three,
 #featured-posts .mc-truck-gallery-three,
 #truck-search-results .mc-truck-gallery-three{
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) !important;
