@@ -6361,7 +6361,7 @@ def single_post(post_id):
                 .select(
                     "id,full_name,account_type,"
                     "profile_image,business_name,bio,is_verified,"
-                    "phone,business_phone"
+                    "phone,business_phone,"
                     "business_location,business_town"
                 )
                 .eq("id", author_id)
@@ -8876,6 +8876,7 @@ def invoice(invoice_number):
         )
 
         return "Unable to load invoice.", 500
+
 # =========================================================
 # ADMIN - ORDERS
 # =========================================================
