@@ -2588,7 +2588,14 @@ body {
 .mc-banner-ad-image:not([src]) {
     display: none;
 }
-
+@media (min-width: 769px) {
+    .mc-banner-ad-image {
+        height: 190px;
+        aspect-ratio: auto;
+        object-fit: cover;
+        object-position: center;
+    }
+}
 /* =========================================================
    HOMEPAGE SEARCH SUGGESTIONS
 ========================================================= */
