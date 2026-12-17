@@ -1003,6 +1003,7 @@
                 </div>
 
 
+
                 <!-- RELATED LISTING ACTIONS -->
 
                 {% set related_category = (related.category or '')|lower %}
@@ -1027,76 +1028,63 @@
                        class="related-view-details-btn">
 
                        View Details
-                       <i class="fa-solid fa-arrow-right"></i>
+                    <i class="fa-solid fa-arrow-right"></i>
 
-                    </a>
+                </a>
 
 
-                    <!-- CARS / BIKES / TRUCKS -->
+                <!-- CARS / BIKES / TRUCKS -->
 
-                    {% if related_category in related_vehicle_categories %}
+                {% if related_category in related_vehicle_categories %}
 
-                    <div class="related-secondary-actions">
+                <div class="related-secondary-actions">
 
-                        <button
-                            type="button"
-                            class="related-contact-btn"
-                            onclick="openSellerContactMenu(event, this)">
+                    <button
+                        type="button"
+                        class="related-contact-btn"
+                        onclick="openSellerContactMenu(event, this)">
 
-                            <i class="fa-solid fa-phone"></i>
-                            Contact Seller
+                        <i class="fa-solid fa-phone"></i>
+                        Contact Seller
 
-                        </button>
-
-                        <a href="{% if session.get('user_logged_in') %}
-                                    {{ url_for('checkout', post_id=related.id) }}
-                                 {% else %}
-                                    {{ url_for('order_enquiry', post_id=related.id) }}
-                                 {% endif %}"
-                           class="related-buy-now-btn">
-
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            Buy Now
-
-                        </a>
-
-                    </div>
+                    </button>
 
                     <a href="{{ url_for('request_motteck', post_id=related.id) }}"
-                       class="related-request-btn related-request-full">
+                       class="related-request-btn">
 
-                       <i class="fa-solid fa-handshake"></i>
-                       Request MOTTECK
+                        <i class="fa-solid fa-handshake"></i>
+                        Request MOTTECK
 
                     </a>
 
+                </div>
 
-                    <!-- ACCESSORIES / SPARE PARTS -->
 
-                    {% elif related_category in related_accessory_categories + related_spare_categories %}
+                <!-- ACCESSORIES / SPARE PARTS -->
 
-                    <div class="related-secondary-actions">
+                {% elif related_category in related_accessory_categories + related_spare_categories %}
 
-                        <a href="{% if session.get('user_logged_in') %}
-                                     {{ url_for('checkout', post_id=related.id) }}
-                                 {% else %}
-                                     {{ url_for('order_enquiry', post_id=related.id) }}
-                                 {% endif %}"
-                           class="related-buy-now-btn">
+                <div class="related-secondary-actions">
+
+                    <a href="{% if session.get('user_logged_in') %}{{ url_for('checkout', post_id=related.id) }}{% else %}{{ url_for('order_enquiry', post_id=related.id) }}{% endif %}"
+                       class="related-buy-now-btn">
 
                         <i class="fa-solid fa-cart-shopping"></i>
                         Buy Now
 
-                        </a>
+                    </a>
 
-                        <a href="{{ url_for('request_motteck', post_id=related.id) }}"
-                           class="related-request-btn">
+                    <a href="{{ url_for('request_motteck', post_id=related.id) }}"
+                       class="related-request-btn">
 
-                           <i class="fa-solid fa-handshake"></i>
-                           Request MOTTECK
+                        <i class="fa-solid fa-handshake"></i>
+                        Request MOTTECK
 
-                        </a>
-                {% endif %}
+                    </a>
+
+                </div>
+
+            {% endif %}
 
             </div> <!-- related-listing-content -->
 
