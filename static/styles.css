@@ -407,30 +407,56 @@ body {
     flex: 1;
 }
 
+
 .post-author-avatar-link {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
     border-radius: 50%;
     overflow: hidden;
+    text-decoration: none;
 }
 
 .post-author-avatar {
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px;
-    min-height: 44px;
-    max-width: 44px;
-    max-height: 44px;
-    object-fit: cover;
-    display: block;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
     border-radius: 50%;
-    background: #eeeeee;
-    border: 1px solid #dddddd;
+    overflow: hidden;
+    background: #e9e9e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
 }
+
+.post-author-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
+
+.post-author-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e9e9e9;
+    color: #777;
+    font-size: 19px;
+}
+
+.post-author-placeholder[hidden] {
+    display: none;
+}
+
 
 .post-author-info {
     display: flex;
