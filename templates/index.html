@@ -402,9 +402,6 @@ function getCategoryLabel(category) {
     return category || "";
 }
 
-/* =========================================================
-   AUTHOR HEADER
-========================================================= */
 
 function createAuthorHeader(post) {
     const name =
@@ -425,16 +422,10 @@ function createAuthorHeader(post) {
 
     picture = String(picture).trim();
 
-    // Reject empty, malformed, or plain-text image values.
     const validPicture =
         /^(https?:\/\/|\/)/i.test(picture) &&
         !/[\s<>"']/.test(picture);
 
-    if (!validPicture) {
-        picture = "/static/images/default-avatar.png";
-    }
-
-    const safePicture = escapeHTML(picture);
     const safeName = escapeHTML(name);
     const userId = String(post.user_id || "");
     const isFollowing = post.is_following === true;
@@ -461,36 +452,62 @@ function createAuthorHeader(post) {
     return `
         <div class="post-author-header">
             <div class="post-author-left">
+
                 <a
                     href="${profileLink}"
                     class="post-author-avatar-link"
                     aria-label="View ${safeName}'s profile"
                     ${userId ? "" : 'aria-disabled="true"'}
                 >
-                    <img
-                        src="${safePicture}"
-                        class="post-author-avatar"
-                        alt="${safeName}"
-                        loading="lazy"
-                        onerror="this.onerror=null;this.src='/static/images/default-avatar.png';"
-                    >
+                    <div class="post-author-avatar">
+
+                        ${
+                            validPicture
+                                ? `
+                                    <img
+                                        src="${escapeHTML(picture)}"
+                                        class="post-author-image"
+                                        alt="${safeName}"
+                                        loading="lazy"
+                                        onerror="
+                                            this.style.display='none';
+                                            this.nextElementSibling.hidden=false;
+                                        "
+                                    >
+                                `
+                                : ""
+                        }
+
+                        <span
+                            class="post-author-placeholder"
+                            ${validPicture ? "hidden" : ""}
+                        >
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+
+                    </div>
                 </a>
 
                 <div class="post-author-info">
                     <div class="post-author-name">${safeName}</div>
+
                     <div class="post-author-category">
                         ${escapeHTML(getCategoryLabel(category))}
                     </div>
+
                     <div class="post-author-time">
                         ${escapeHTML(post.time_ago || "")}
                     </div>
                 </div>
             </div>
 
-            <div class="post-author-right">${followButton}</div>
+            <div class="post-author-right">
+                ${followButton}
+            </div>
         </div>
     `;
 }
+
 
 
 /* =========================================================
