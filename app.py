@@ -917,6 +917,13 @@ def approve_submission(submission_id):
 
         post_data = {
             "user_id": submission.get("user_id"),
+                # Seller information
+            "account_type": submission.get("account_type"),
+            "submitter_name": submission.get("submitter_name"),
+            "submitter_phone": submission.get("submitter_phone"),
+            "submitter_email": submission.get("submitter_email"),
+            "business_name": submission.get("business_name"),
+            "submitter_location": submission.get("submitter_location"),
             "title": submission.get("title"),
             "category": submission.get("category"),
             "description": submission.get("description"),
@@ -3051,12 +3058,16 @@ def submit_post():
         submitter_name = (
             user_profile.get("full_name") or "Unknown"
         )
+        
+        if account_type == "business":
+            submitter_phone = (
+                user_profile.get("business_phone") or ""
+            ).strip()
+        else:
+            submitter_phone = (
+                user_profile.get("phone") or ""
+            ).strip()
 
-        submitter_phone = (
-            user_profile.get("business_phone")
-            or user_profile.get("phone")
-            or ""
-        )
 
         submitter_email = (
             session.get("email")
@@ -4076,7 +4087,8 @@ def enrich_posts_with_profiles(posts, viewer_id=None):
             .table("profiles")
             .select(
                 "id,full_name,account_type,"
-                "profile_image,business_name,bio,is_verified"
+                "profile_image,business_name,bio,is_verified,"
+                "phone,business_phone"
             )
             .in_("id", author_ids)
             .execute()
@@ -4127,8 +4139,18 @@ def enrich_posts_with_profiles(posts, viewer_id=None):
         post["profile_image"] = profile.get("profile_image")
 
         # Seller contact information
-        post["phone"] = profile.get("phone") or ""
-        post["business_phone"] = profile.get("business_phone") or ""
+        seller_account_type = str(
+            profile.get("account_type") or ""
+        ).strip().lower()
+
+        if seller_account_type == "business":
+            post["phone"] = (
+                profile.get("business_phone") or ""
+            ).strip()
+        else:
+            post["phone"] = (
+                profile.get("phone") or ""
+            ).strip()
         
         # Optional public profile information
         post["bio"] = profile.get("bio")
