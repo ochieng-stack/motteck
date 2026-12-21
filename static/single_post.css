@@ -1960,3 +1960,40 @@ body{
 .post-profile-placeholder[hidden] {
     display: none !important;
 }
+/* =========================================================
+   RELATED LISTING SELLER AVATAR
+========================================================= */
+
+.related-seller-avatar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #e9e9e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.related-seller-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.related-seller-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e9e9e9;
+    color: #777;
+    font-size: 17px;
+}
+
+.related-seller-placeholder[hidden] {
+    display: none !important;
+}
