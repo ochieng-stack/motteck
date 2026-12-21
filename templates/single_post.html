@@ -981,20 +981,22 @@
 
                 <div class="related-listing-seller">
 
-                    {% if related.profile_image %}
+                    <div class="related-seller-avatar">
+                        {% if related.profile_image %}
 
-                    <img
-                        src="{{ related.profile_image }}"
-                        alt="Seller"
-                        onerror="this.onerror=null;this.src='/static/images/default-avatar.png';">
-
-                    {% else %}
-
-                    <img
-                        src="{{ url_for('static', filename='images/default-avatar.png') }}"
-                        alt="Seller">
+                        <img
+                            src="{{ related.profile_image }}"
+                            alt="Seller"
+                            loading="lazy"
+                            onerror="this.onerror=null;this.src='/static/images/default-avatar.png';">
 
                     {% endif %}
+                    <span class="related-seller-placeholder"
+                          {% if related.profile_image %}hidden{% endif %}>
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+
+                </div>
 
                     <span>
                         {{ related.business_name or related.full_name or "MOTTECK Seller" }}
