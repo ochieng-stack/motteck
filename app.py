@@ -27,7 +27,8 @@ import requests
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
-
+import xml.etree.ElementTree as ET
+from flask import Response
 
 # ================= INIT =================
 app = Flask(__name__)
@@ -108,6 +109,66 @@ def verify_recaptcha(token):
 
         return False
 
+# ================= SITEMAP =================        
+@app.route("/sitemap.xml", methods=["GET"])
+def sitemap():
+
+    try:
+        base_url = "https://mottecknetwork.com"
+
+        # Create sitemap XML
+        urlset = ET.Element(
+            "urlset",
+            xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        )
+
+        # Homepage
+        home = ET.SubElement(urlset, "url")
+        ET.SubElement(home, "loc").text = base_url + "/"
+
+        # Fetch published posts
+        response = (
+            supabase
+            .table("posts")
+            .select("id, created_at")
+            .execute()
+        )
+
+        posts = response.data or []
+
+        # Add individual post pages
+        for post in posts:
+
+            post_url = ET.SubElement(urlset, "url")
+
+            ET.SubElement(
+                post_url,
+                "loc"
+            ).text = f"{base_url}/post/{post['id']}"
+
+            if post.get("created_at"):
+                ET.SubElement(
+                    post_url,
+                    "lastmod"
+                ).text = post["created_at"][:10]
+
+        # Generate XML
+        xml_content = ET.tostring(
+            urlset,
+            encoding="utf-8",
+            xml_declaration=True
+        )
+
+        return Response(
+            xml_content,
+            mimetype="application/xml"
+        )
+
+    except Exception as e:
+
+        print("SITEMAP ERROR:", repr(e))
+
+        return "Could not generate sitemap", 500
 
 # ================= TIME AGO =================
 def time_ago(dt_str):
