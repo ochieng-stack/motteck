@@ -252,7 +252,7 @@
                 <a href="/profile/{{ post.user_id }}"
                    class="post-profile-link"
                    aria-label="View {{ post.full_name or post.business_name or 'MOTTECK User' }}'s profile">
-
+                   <div class="post-profile-avatar">
                     {% if post.profile_image %}
 
                     <img src="{{ post.profile_image }}"
@@ -260,17 +260,16 @@
                          class="post-profile-image"
                          loading="eager"
                          decoding="async"
-                         onerror="this.onerror=null;this.src='/static/images/default-avatar.png';">
-
-                    {% else %}
-
-                    <img src="{{ url_for('static', filename='images/default-avatar.png') }}"
-                         alt="Profile"
-                         class="post-profile-image"
-                         loading="eager"
-                         decoding="async">
+                         onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
 
                     {% endif %}
+
+                    <span class="post-profile-placeholder"
+                          {% if post.profile_image %}hidden{% endif %}>
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+
+            </div>
 
                 </a>
 
@@ -551,6 +550,7 @@
             <button
                 type="button"
                 class="post-contact-btn contact-seller"
+                data-phone="{{ post.phone or post.phone_number or post.business_phone or '' }}"
                 onclick="openSellerContactMenu(event, this)"
             >
                 <i class="fa-solid fa-phone"></i>
@@ -1042,6 +1042,7 @@
                     <button
                         type="button"
                         class="related-contact-btn"
+                        data-phone="{{ related.phone or related.phone_number or related.business_phone or '' }}"
                         onclick="openSellerContactMenu(event, this)">
 
                         <i class="fa-solid fa-phone"></i>
@@ -1267,98 +1268,26 @@ if (mobileMenu && menuButton) {
 
 
 /* =========================================================
-   CLOSE MOBILE MENU
-========================================================= */
-
-document.addEventListener("click", function(event) {
-
-    if (
-        mobileMenu &&
-        menuButton &&
-        !mobileMenu.contains(event.target) &&
-        !menuButton.contains(event.target)
-    ) {
-
-        mobileMenu.classList.remove("active");
-        mobileMenu.style.display = "none";
-
-        menuButton.setAttribute("aria-expanded", "false");
-
-    }
-
-});
-
-
-/* =========================================================
-   PROFILE DROPDOWN
-========================================================= */
-
-const profileButton = document.getElementById(
-    "profileDropdownBtn"
-);
-
-const profileDropdown = document.querySelector(
-    ".profile-dropdown"
-);
-
-if (profileButton && profileDropdown) {
-
-    profileButton.addEventListener("click", function(event) {
-
-        event.stopPropagation();
-
-        profileDropdown.classList.toggle("active");
-
-    });
-
-
-    document.addEventListener("click", function(event) {
-
-        if (!profileDropdown.contains(event.target)) {
-
-            profileDropdown.classList.remove("active");
-
-        }
-
-    });
-
-}
-
-/* =========================================================
-   CLOSE OPEN DROPDOWNS WHEN USER SCROLLS
-========================================================= */
-
-window.addEventListener("scroll", function() {
-
-    // Close profile dropdown
-    const profileDropdown =
-        document.querySelector(".profile-dropdown");
-
-    if (profileDropdown) {
-        profileDropdown.classList.remove("active");
-    }
-
-    // Close mobile hamburger menu
-    const mobileMenu =
-        document.getElementById("mobileMenu");
-
-    if (mobileMenu) {
-        mobileMenu.style.display = "none";
-    }
-
-}, { passive: true });
-
-
-/* =========================================================
    CONTACT SELLER BUTTON
 ========================================================= */
 
 function openSellerContactMenu(event, button) {
 
+    event.preventDefault();
     event.stopPropagation();
 
-    // Close any existing menu
-    const existingMenu = document.getElementById("sellerContactFloatingMenu");
+    // Get seller phone number from the button
+    const rawPhone = (button.dataset.phone || "").trim();
+
+    if (!rawPhone) {
+        alert("Seller phone number is currently unavailable.");
+        return;
+    }
+
+    // Close an existing menu
+    const existingMenu = document.getElementById(
+        "sellerContactFloatingMenu"
+    );
 
     if (existingMenu) {
         if (existingMenu._triggerButton === button) {
@@ -1369,76 +1298,123 @@ function openSellerContactMenu(event, button) {
         existingMenu.remove();
     }
 
-    // Create dropdown menu
+    // Prepare phone number for calling
+    const callPhone = rawPhone.replace(/[^\d+]/g, "");
+
+    // Prepare Kenyan phone number for WhatsApp
+    let whatsappPhone = rawPhone.replace(/\D/g, "");
+
+    if (whatsappPhone.startsWith("0")) {
+        whatsappPhone = "254" + whatsappPhone.substring(1);
+    } else if (
+        whatsappPhone.startsWith("7") ||
+        whatsappPhone.startsWith("1")
+    ) {
+        whatsappPhone = "254" + whatsappPhone;
+    }
+
+    // Validate Kenyan WhatsApp number
+    const validWhatsApp = /^254[17]\d{8}$/.test(whatsappPhone);
+
+    // Create menu
     const menu = document.createElement("div");
 
     menu.id = "sellerContactFloatingMenu";
     menu._triggerButton = button;
 
     menu.style.cssText = `
-        position:fixed;
-        background:#fff;
-        border:1px solid #ddd;
-        border-radius:8px;
-        box-shadow:0 6px 20px rgba(0,0,0,0.20);
-        z-index:999999;
-        width:180px;
-        padding:6px 0;
-        font-family:inherit;
+        position: fixed;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.20);
+        z-index: 999999;
+        width: 180px;
+        padding: 6px 0;
+        font-family: inherit;
     `;
 
     menu.innerHTML = `
-        <div style="padding:12px;color:#222;cursor:pointer;">
+        <a href="tel:${callPhone}"
+           style="
+               display:block;
+               padding:12px;
+               color:#222;
+               text-decoration:none;
+           ">
             <i class="fa-solid fa-phone"></i> Call
-        </div>
+        </a>
 
-        <div style="padding:12px;color:#222;cursor:pointer;">
-            <i class="fa-brands fa-whatsapp"></i> WhatsApp
-        </div>
+        ${
+            validWhatsApp
+            ? `
+                <a href="https://wa.me/${whatsappPhone}"
+                   target="_blank"
+                   rel="noopener"
+                   style="
+                       display:block;
+                       padding:12px;
+                       color:#222;
+                       text-decoration:none;
+                   ">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+              `
+            : `
+                <div style="padding:12px;color:#999;">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    WhatsApp unavailable
+                </div>
+              `
+        }
     `;
 
     document.body.appendChild(menu);
 
-    // Position menu beneath the clicked button
+    // Position menu beneath button
     const rect = button.getBoundingClientRect();
 
     menu.style.left = rect.left + "px";
     menu.style.top = rect.bottom + "px";
 
-    // Prevent menu from going outside the screen
+    // Keep menu inside screen
     const menuRect = menu.getBoundingClientRect();
 
     if (menuRect.right > window.innerWidth) {
-        menu.style.left = (window.innerWidth - menuRect.width - 10) + "px";
+        menu.style.left =
+            (window.innerWidth - menuRect.width - 10) + "px";
     }
 
     if (menuRect.bottom > window.innerHeight) {
-        menu.style.top = (rect.top - menuRect.height) + "px";
+        menu.style.top =
+            (rect.top - menuRect.height) + "px";
     }
 
-    // Close menu and remove listeners
+    // Close menu
     function closeMenu() {
+
         menu.remove();
 
         document.removeEventListener("click", outsideClick);
         window.removeEventListener("scroll", closeMenu, true);
         window.removeEventListener("resize", closeMenu);
+
     }
 
-    // Close when clicking outside
     function outsideClick(e) {
-        if (!menu.contains(e.target) && !button.contains(e.target)) {
+
+        if (
+            !menu.contains(e.target) &&
+            !button.contains(e.target)
+        ) {
             closeMenu();
         }
+
     }
 
-    // Close immediately when scrolling
     window.addEventListener("scroll", closeMenu, true);
-
-    // Close if screen size changes
     window.addEventListener("resize", closeMenu);
 
-    // Detect outside clicks
     setTimeout(() => {
         document.addEventListener("click", outsideClick);
     }, 0);
