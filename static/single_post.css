@@ -619,13 +619,13 @@ body{
 }
 
 
-.engagement-btn.liked {
-    color: #e53935;
+.engagement-btn.save-btn.saved,
+.engagement-btn.save-btn.saved i {
+    color: #2196f3;
 }
 
-
-.engagement-btn.liked i {
-    font-weight: 900;
+.engagement-btn.save-btn.saved {
+    font-weight: 700;
 }
 
 

@@ -1551,8 +1551,13 @@ body{
     color: #111;
 }
 
-.mc-truck-engagement-btn.liked {
-    color: #d62839;
+.mc-truck-engagement .save-action.saved {
+    color: #2196f3;
+    font-weight: 700;
+}
+
+.mc-truck-engagement .save-action.saved i {
+    color: #2196f3;
 }
 
 .mc-truck-view-details {

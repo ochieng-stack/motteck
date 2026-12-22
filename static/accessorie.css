@@ -1152,12 +1152,13 @@ input:focus-visible {
     color: var(--mp-blue-dark);
 }
 
-.like-action.liked {
-    color: #d62839;
+.post-actions .save-action.saved {
+    color: #2196f3;
+    font-weight: 700;
 }
 
-.like-action.liked i {
-    font-weight: 900;
+.post-actions .save-action.saved i {
+    color: #2196f3;
 }
 
 .views {

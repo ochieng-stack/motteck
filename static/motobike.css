@@ -1602,8 +1602,13 @@ body{
     color: #111;
 }
 
-.mc-motobike-engagement-btn.liked {
-    color: #d62839;
+.mc-motobike-engagement .save-action.saved {
+    color: #2196f3;
+    font-weight: 700;
+}
+
+.mc-motobike-engagement .save-action.saved i {
+    color: #2196f3;
 }
 
 .mc-motobike-view-details {
