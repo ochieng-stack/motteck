@@ -1699,6 +1699,14 @@ body{
     color: #fff;
 }
 
+.mc-car-engagement .save-action.saved {
+    color: #2196f3;
+    font-weight: 700;
+}
+
+.mc-car-engagement .save-action.saved i {
+    color: #2196f3;
+}
 /* Responsive card gallery */
 @media (max-width: 600px) {
     .mc-car-gallery {
