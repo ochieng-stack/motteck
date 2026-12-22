@@ -754,60 +754,34 @@
         </div>
          
 
-        <!-- ENGAGEMENT -->
+        <!-- =================================================
+            ENGAGEMENT
+        ================================================== -->
+
         <div class="post-engagement">
 
-            <!-- COUNTS -->
-            <div class="engagement-counts">
-
-                <span>
-
-                    <i class="fa-solid fa-eye"></i>
-
-                    <span id="post-view-count">
-                        {{ post.views or 0 }}
-                    </span>
-
-                    views
-
-                </span>
-
-                <span>
-
-                    <i class="fa-solid fa-heart"></i>
-
-                    <span id="likeCount">
-                        {{ post.likes or 0 }}
-                    </span>
-
-                    likes
-
-                </span>
-
-            </div>
-
-
-            <!-- BUTTONS -->
             <div class="engagement-buttons">
 
-                <!-- LIKE -->
-                <button type="button"
-                        class="engagement-btn like-btn"
-                        id="likeButton">
-
-                    <i class="fa-regular fa-heart"></i>
-                    <span>Like</span>
-
+                <!-- SAVE -->
+                <button
+                    type="button"
+                    class="engagement-btn save-btn"
+                    id="saveButton"
+                    aria-label="Save post"
+                    aria-pressed="false"
+                >
+                    <i class="fa-regular fa-bookmark"></i>
+                    <span>Save</span>
                 </button>
 
                 <!-- SHARE -->
-                <button type="button"
-                        class="engagement-btn"
-                        id="shareButton">
-
+                <button
+                    type="button"
+                    class="engagement-btn"
+                    id="shareButton"
+                >
                     <i class="fa-solid fa-share"></i>
                     <span>Share</span>
-
                 </button>
 
             </div>
@@ -1625,56 +1599,60 @@ window.openSellerContactMenu = openSellerContactMenu;
     });
 
     /* =====================================================
-       LIKE
+       SAVE POST
     ===================================================== */
 
-    const likeButton =
-        document.getElementById("likeButton");
+    const saveButton = document.getElementById("saveButton");
 
-    const likeCount =
-        document.getElementById("likeCount");
+    const postId = {{ post.id | tojson }};
 
-    if (likeButton && likeCount && postId) {
+    if (saveButton) {
 
-        likeButton.addEventListener("click", async function () {
+        const storageKey = `motteck_saved_${postId}`;
 
-            try {
+        function updateSaveButton(isSaved) {
+            
+            const icon = saveButton.querySelector("i");
+            const label = saveButton.querySelector("span");
 
-                const response = await fetch(
-                    `/like/${encodeURIComponent(postId)}`,
-                    {
-                        method: "POST",
-                        credentials: "same-origin",
-                        headers: {
-                            "Content-Type": "application/json"
-                        }
-                    }
-                );
+            saveButton.classList.toggle("saved", isSaved);
 
-                if (!response.ok) {
-                    throw new Error("Like request failed");
+            saveButton.setAttribute(
+                "aria-pressed",
+                isSaved ? "true" : "false"
+            );
+
+            if (icon) {
+                icon.className = isSaved
+                    ? "fa-solid fa-bookmark"
+                    : "fa-regular fa-bookmark";
                 }
 
-                const data = await response.json();
-
-                if (data.likes !== undefined) {
-
-                    likeCount.textContent = data.likes;
-
-                }
-
-                likeButton.classList.add("liked");
-
-            } catch (error) {
-
-                console.error("Like error:", error);
-
+            if (label) {
+                label.textContent = isSaved ? "Saved" : "Save";
             }
+        }
+
+        updateSaveButton(
+            localStorage.getItem(storageKey) === "1"
+        );
+
+        saveButton.addEventListener("click", function () {
+            
+            const isSaved =
+                localStorage.getItem(storageKey) === "1";
+
+            if (isSaved) {
+                localStorage.removeItem(storageKey);
+            } else {
+                localStorage.setItem(storageKey, "1");
+            }
+
+            updateSaveButton(!isSaved);
 
         });
 
     }
-
 
     /* =====================================================
        VIEW TRACKING
