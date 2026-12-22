@@ -534,7 +534,70 @@ function isSalePost(post) {
         )
     );
 }
+/* =========================================================
+   SAVE LISTINGS
+========================================================= */
 
+const SAVED_POSTS_KEY = "motteck_saved_posts";
+
+function getSavedPostIds() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(SAVED_POSTS_KEY) || "[]"
+        );
+
+        return Array.isArray(saved) ? saved.map(String) : [];
+    } catch (error) {
+        console.error("Saved listings error:", error);
+        return [];
+    }
+}
+
+function isPostSaved(postId) {
+    return getSavedPostIds().includes(String(postId));
+}
+
+function savePost(postId) {
+    postId = String(postId);
+
+    const savedPosts = new Set(getSavedPostIds());
+
+    if (savedPosts.has(postId)) {
+        savedPosts.delete(postId);
+    } else {
+        savedPosts.add(postId);
+    }
+
+    try {
+        localStorage.setItem(
+            SAVED_POSTS_KEY,
+            JSON.stringify([...savedPosts])
+        );
+    } catch (error) {
+        console.error("Could not save listing:", error);
+        alert("Unable to save this listing on this device.");
+        return;
+    }
+
+    // Update every copy of this listing on the current page.
+    document.querySelectorAll(".save-action").forEach(button => {
+        if (button.dataset.postId !== postId) return;
+
+        const isSaved = savedPosts.has(postId);
+
+        button.classList.toggle("saved", isSaved);
+        button.setAttribute("aria-pressed", String(isSaved));
+        button.setAttribute(
+            "aria-label",
+            isSaved ? "Remove saved listing" : "Save listing"
+        );
+
+        button.innerHTML = `
+            <i class="${isSaved ? "fa-solid" : "fa-regular"} fa-bookmark"></i>
+            <span>${isSaved ? "Saved" : "Save"}</span>
+        `;
+    });
+}
 /* =========================================================
    POST CARD
 ========================================================= */
@@ -1145,33 +1208,31 @@ function createPostCard(post) {
                 ${locationHTML}
                 ${priceHTML}
 
-                <div class="post-actions mc-post-actions">
-                    <button
-                        type="button"
-                        id="like-btn-${safeId}"
-                        class="post-action-btn like-action"
-                        onclick="likePost('${safeId}')"
-                        aria-label="Like post"
-                    >
-                        <i class="fa-regular fa-heart"></i>
-                        <span id="like-count-${safeId}">${Number(post.likes || 0)}</span>
-                    </button>
+            <div class="post-actions mc-post-actions">
 
-                    <span class="post-action-btn views">
-                        <i class="fa-regular fa-eye"></i>
-                        <span id="view-count-${safeId}">${Number(post.views || 0)}</span>
-                    </span>
+                <button
+                    type="button"
+                    class="post-action-btn save-action ${isPostSaved(postId) ? "saved" : ""}"
+                    data-post-id="${safeId}"
+                    onclick="savePost('${safeId}')"
+                    aria-label="${isPostSaved(postId) ? "Remove saved listing" : "Save listing"}"
+                    aria-pressed="${isPostSaved(postId) ? "true" : "false"}"
+                >
+                    <i class="${isPostSaved(postId) ? "fa-solid" : "fa-regular"} fa-bookmark"></i>
+                    <span>${isPostSaved(postId) ? "Saved" : "Save"}</span>
+                </button>
 
-                    <button
-                        type="button"
-                        class="post-action-btn share-action"
-                        onclick="sharePost('${safeId}', ${JSON.stringify(titleText).replace(/</g, "\\u003c")})"
-                        aria-label="Share post"
-                    >
-                        <i class="fa-solid fa-share-nodes"></i>
-                        <span>Share</span>
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    class="post-action-btn share-action"
+                    onclick="sharePost('${safeId}', ${JSON.stringify(titleText).replace(/</g, "\\u003c")})"
+                    aria-label="Share post"
+                >
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span>Share</span>
+                </button>
+
+            </div>
                 <a
                     href="/post/${encodeURIComponent(postId)}"
                     class="mc-home-view-details"
@@ -1222,53 +1283,15 @@ async function toggleFollow(userId, button) {
     }
 }
 
+
 /* =========================================================
-   LIKES AND VIEWS
+   SAVE AND VIEWS
 ========================================================= */
+
 function initPostFeatures() {
-    document.querySelectorAll(".post-card").forEach(card => {
-        const likeBtn = card.querySelector("button[id^='like-btn-']");
-
-        if (likeBtn) {
-            const postId = likeBtn.id.replace("like-btn-", "");
-            if (localStorage.getItem(`liked-${postId}`)) {
-                likeBtn.classList.add("liked");
-            }
-        }
-    });
-
     initViewTracking();
 }
 
-function likePost(postId) {
-    const key = `liked-${postId}`;
-    const button = document.getElementById(`like-btn-${postId}`);
-
-    if (localStorage.getItem(key)) {
-        alert("You already liked this post!");
-        return;
-    }
-
-    if (button) button.disabled = true;
-
-    fetch(`/like/${encodeURIComponent(postId)}`, {
-        method: "POST",
-        credentials: "same-origin"
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            const count = document.getElementById(`like-count-${postId}`);
-            if (count) count.textContent = data.likes ?? 0;
-            if (button) button.classList.add("liked");
-            localStorage.setItem(key, "true");
-        }
-    })
-    .catch(error => console.error("Like error:", error))
-    .finally(() => {
-        if (button) button.disabled = false;
-    });
-}
 
 async function sharePost(postId, title) {
     const postUrl = `${window.location.origin}/post/${encodeURIComponent(postId)}`;
@@ -1327,12 +1350,8 @@ function initViewTracking() {
             .then(res => res.json())
             .then(data => {
                 if (data.success || typeof data.views !== "undefined") {
-                    const count = document.getElementById(`view-count-${postId}`);
-
-                    if (count && typeof data.views !== "undefined") {
-                        count.textContent = data.views;
-                    }
-
+                    // Record the view in the background.
+                    // No visible view counter is updated.
                     sessionStorage.setItem(viewedKey, "true");
                 }
             })
