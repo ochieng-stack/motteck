@@ -1817,28 +1817,20 @@ function createPostCard(post) {
                     </div>
                 ` : ""}
 
+
                 <div class="mc-car-engagement">
 
                     <button
                         type="button"
-                        id="like-btn-${escapeHTML(postId)}"
-                        class="post-action-btn like-action mc-car-engagement-btn"
-                        onclick="likePost('${escapeHTML(postId)}')"
-                        aria-label="Like car listing"
+                        class="post-action-btn save-action mc-car-engagement-btn"
+                        data-post-id="${escapeHTML(postId)}"
+                        onclick="savePost('${escapeHTML(postId)}', this)"
+                        aria-label="Save car listing"
+                        aria-pressed="false"
                     >
-                        <i class="fa-regular fa-heart"></i>
-                        <span id="like-count-${escapeHTML(postId)}">
-                            ${Number(post.likes || 0)}
-                        </span>
+                        <i class="fa-regular fa-bookmark"></i>
+                        <span>Save</span>
                     </button>
-
-                    <span class="post-action-btn mc-car-engagement-btn">
-                        <i class="fa-regular fa-eye"></i>
-                        <span id="view-count-${escapeHTML(postId)}">
-                            ${Number(post.views || 0)}
-                        </span>
-                        <span>Views</span>
-                    </span>
 
                     <button
                         type="button"
@@ -1851,6 +1843,7 @@ function createPostCard(post) {
                     </button>
 
                 </div>
+
 
                 <a
                     href="/post/${encodeURIComponent(postId)}"
@@ -2089,113 +2082,90 @@ async function toggleFollow(userId, button) {
 
 
 
+
 /* =========================================================
-   LIKE
+   SAVE CAR LISTING
 ========================================================= */
 
-async function likePost(postId) {
+function savePost(postId, button) {
 
+    if (!postId || !button) return;
 
-    if (!postId) {
-        return;
-    }
+    const storageKey = `motteck_saved_${postId}`;
 
+    const isSaved = localStorage.getItem(storageKey) === "1";
 
-    const storageKey =
-        `motteck_liked_${postId}`;
+    if (isSaved) {
 
+        localStorage.removeItem(storageKey);
 
-    if (
-        localStorage.getItem(storageKey)
-    ) {
+    } else {
 
-        return;
+        localStorage.setItem(storageKey, "1");
 
     }
 
+    updateSaveButton(button, !isSaved);
+}
 
 
-    try {
+/* Update bookmark appearance */
 
+function updateSaveButton(button, isSaved) {
 
-        const response =
-            await fetch(
-                `/like/${encodeURIComponent(postId)}`,
-                {
-                    method: "POST",
-                    credentials: "same-origin"
-                }
-            );
+    if (!button) return;
 
+    const icon = button.querySelector("i");
+    const label = button.querySelector("span");
 
-        const data =
-            await response.json();
+    button.classList.toggle("saved", isSaved);
 
+    button.setAttribute(
+        "aria-pressed",
+        isSaved ? "true" : "false"
+    );
 
-        if (data.login_required) {
+    if (icon) {
 
-            window.location.href =
-                "{{ url_for('login_user') }}";
-
-            return;
-
-        }
-
-
-        if (data.success) {
-
-
-            const count =
-                document.getElementById(
-                    `like-count-${postId}`
-                );
-
-
-            if (count) {
-
-                count.textContent =
-                    Number(
-                        data.likes ??
-                        count.textContent ??
-                        0
-                    );
-
-            }
-
-
-            const button =
-                document.getElementById(
-                    `like-btn-${postId}`
-                );
-
-
-            if (button) {
-
-                button.classList.add(
-                    "liked"
-                );
-
-            }
-
-
-            localStorage.setItem(
-                storageKey,
-                "1"
-            );
-
-        }
-
-
-    } catch (error) {
-
-        console.error(
-            "Like error:",
-            error
-        );
+        icon.className = isSaved
+            ? "fa-solid fa-bookmark"
+            : "fa-regular fa-bookmark";
 
     }
+
+    if (label) {
+
+        label.textContent = isSaved
+            ? "Saved"
+            : "Save";
+
+    }
+}
+
+
+/* Initialize saved listings */
+
+function initSavedPosts() {
+
+    document
+        .querySelectorAll(".save-action")
+        .forEach(button => {
+
+            const postId = button.dataset.postId;
+
+            if (!postId) return;
+
+            const isSaved =
+                localStorage.getItem(
+                    `motteck_saved_${postId}`
+                ) === "1";
+
+            updateSaveButton(button, isSaved);
+
+        });
 
 }
+
 
 
 
@@ -2775,7 +2745,7 @@ function renderPosts(posts, isSearch = false) {
             .map(post => createPostCard(post))
             .join("");
 
-        initLikes();
+        initSavedPosts();
 
         return;
 
