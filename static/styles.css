@@ -1484,8 +1484,14 @@ body {
     cursor: pointer;
 }
 
-.mc-post-actions .post-action-btn.liked {
-    color: #d92945;
+/* Saved listing */
+.mc-post-actions .post-action-btn.saved {
+    color: #2196f3;
+    font-weight: 700;
+}
+
+.mc-post-actions .post-action-btn.saved i {
+    color: #2196f3;
 }
 
 /* Contact, purchase and request buttons */
