@@ -1303,6 +1303,7 @@ def profile():
         )
 
         return redirect(url_for("home"))
+    
 # ================= PUBLIC PROFILE =================
 @app.route('/profile/<user_id>')
 def public_profile(user_id):
@@ -5040,6 +5041,7 @@ def filter_search_posts_by_category(posts, category=None):
 # MATCH SEARCH QUERY
 # ---------------------------------------------------------
 
+
 def search_post_matches(post, query):
 
     query = normalize_search_text(query)
@@ -5047,11 +5049,60 @@ def search_post_matches(post, query):
     if not query:
         return False
 
-    searchable_text = get_post_search_text(post)
+    category = normalize_search_category(
+        post.get("category")
+    )
+
+    if category == "spare_part":
+
+        fields = [
+            "part_make",
+            "compatible_model",
+            "compatibility",
+            "part_name",
+            "part_type",
+            "part_number",
+            "title",
+            "description"
+        ]
+
+        searchable = normalize_search_text(
+            " ".join(
+                str(post.get(field) or "")
+                for field in fields
+            )
+        )
+
+    elif category == "accessorie":
+
+        fields = [
+            "compatible_vehicle",
+            "compatibility",
+            "product_name",
+            "accessory_type",
+            "accessory_brand",
+            "title",
+            "description"
+        ]
+
+        searchable = normalize_search_text(
+            " ".join(
+                str(post.get(field) or "")
+                for field in fields
+            )
+        )
+
+    else:
+
+        searchable = get_post_search_text(post)
 
     terms = query.split()
 
-    return all(term in searchable_text for term in terms)
+    return all(
+        term in searchable
+        for term in terms
+    )
+
 
 # ---------------------------------------------------------
 # GET DISTINCT SUGGESTIONS FROM REAL POSTS
@@ -5206,6 +5257,7 @@ def get_search_suggestions(posts, query, category=None):
 # HOMEPAGE ONLY - UNIVERSAL CATEGORY SUGGESTIONS
 # =========================================================
 
+
 def get_homepage_category_suggestions(posts, query):
 
     query = normalize_search_text(query)
@@ -5223,11 +5275,25 @@ def get_homepage_category_suggestions(posts, query):
         "accessorie": "Accessories"
     }
 
-    # -----------------------------------------------------
-    # CHECK RELEVANCE USING CATEGORY-SPECIFIC FIELDS
-    # -----------------------------------------------------
+    category_matches = {
+        "car": [],
+        "truck": [],
+        "motobike": [],
+        "spare_part": [],
+        "accessorie": []
+    }
 
-    def matches_category(post, category):
+    # Check each published listing against the original
+    # search phrase using the appropriate category fields.
+
+    for post in posts:
+
+        category = normalize_search_category(
+            post.get("category")
+        )
+
+        if category not in category_matches:
+            continue
 
         if category in ("car", "truck", "motobike"):
 
@@ -5253,7 +5319,7 @@ def get_homepage_category_suggestions(posts, query):
                 )
             )
 
-        elif category == "accessorie":
+        else:
 
             fields = [
                 "compatible_vehicle",
@@ -5272,103 +5338,15 @@ def get_homepage_category_suggestions(posts, query):
                 )
             )
 
-        else:
-            return False
-
-        return all(term in searchable for term in terms)
-
-    # -----------------------------------------------------
-    # FIND MATCHES IN EACH CATEGORY
-    # -----------------------------------------------------
-
-    category_matches = {
-        "car": [],
-        "truck": [],
-        "motobike": [],
-        "spare_part": [],
-        "accessorie": []
-    }
-
-    for post in posts:
-
-        category = normalize_search_category(
-            post.get("category")
-        )
-
-        if category not in category_matches:
-            continue
-
-        if matches_category(post, category):
-
+        # Every search word must be present.
+        if all(term in searchable for term in terms):
             category_matches[category].append(post)
-
-    # -----------------------------------------------------
-    # IDENTIFY RELEVANT VEHICLE CATEGORIES
-    #
-    # Example:
-    # Toyota -> Cars/Trucks if matching Toyota vehicles exist.
-    # Bajaj -> Motorbikes if matching Bajaj bikes exist.
-    # -----------------------------------------------------
-
-    vehicle_categories = [
-        "car",
-        "truck",
-        "motobike"
-    ]
-
-    relevant_categories = [
-        category
-        for category in vehicle_categories
-        if category_matches[category]
-    ]
-
-    # Spare parts and accessories remain discoverable
-    # even when their matching vehicle listing is absent.
-    relevant_categories.extend([
-        "spare_part",
-        "accessorie"
-    ])
-
-    # -----------------------------------------------------
-    # BUILD A BETTER DISPLAY NAME
-    # -----------------------------------------------------
-
-    display_name = query.title()
-
-    for category in vehicle_categories:
-
-        for post in category_matches[category]:
-
-            brand = str(post.get("brand") or "").strip()
-            vehicle_type = str(
-                post.get("vehicle_type") or ""
-            ).strip()
-
-            if brand and vehicle_type:
-
-                combined = f"{brand} {vehicle_type}"
-
-                if all(
-                    term in normalize_search_text(combined)
-                    for term in terms
-                ):
-                    display_name = combined
-                    break
-
-        if display_name != query.title():
-            break
-
-    # -----------------------------------------------------
-    # CREATE CATEGORY SUGGESTIONS WITH REAL COUNTS
-    # -----------------------------------------------------
 
     suggestions = []
 
-    for category in relevant_categories:
+    # Only display categories with actual matches.
+    for category, matching_posts in category_matches.items():
 
-        matching_posts = category_matches[category]
-
-        # Count unique published post IDs.
         unique_ids = {
             str(post.get("id"))
             for post in matching_posts
@@ -5377,32 +5355,39 @@ def get_homepage_category_suggestions(posts, query):
 
         count = len(unique_ids)
 
-        label = f"{display_name} {category_labels[category]}"
+        if count == 0:
+            continue
 
         suggestions.append({
-            "label": label,
+            "label": f"{query.title()} {category_labels[category]}",
             "category": category,
             "category_label": category_labels[category],
             "count": count
         })
 
-    # -----------------------------------------------------
-    # ALL CATEGORY RESULTS
-    # -----------------------------------------------------
-
-    total_unique_ids = {
+    # Add All Results only when matching listings exist.
+    all_unique_ids = {
         str(post.get("id"))
-        for category_posts in category_matches.values()
-        for post in category_posts
+        for matching_posts in category_matches.values()
+        for post in matching_posts
         if post.get("id") is not None
     }
 
-    suggestions.append({
-        "label": f'All results for "{display_name}"',
-        "category": "all",
-        "category_label": "All Categories",
-        "count": len(total_unique_ids)
-    })
+    if all_unique_ids:
+        suggestions.append({
+            "label": f'All results for "{query.title()}"',
+            "category": "all",
+            "category_label": "All Categories",
+            "count": len(all_unique_ids)
+        })
+
+    suggestions.sort(
+        key=lambda item: (
+            item["category"] == "all",
+            -item["count"],
+            item["category_label"]
+        )
+    )
 
     return suggestions
 
@@ -5538,7 +5523,12 @@ def motteck_search_suggestions():
                 posts,
                 query
             )
-
+            
+            matched_posts = [
+                post for post in category_posts
+                if search_post_matches(post, query)
+                ]
+            
         # CATEGORY PAGE SUGGESTIONS
         else:
 
