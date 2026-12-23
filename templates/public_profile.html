@@ -453,88 +453,255 @@
 
                         </a>
 
-
-
                         <!-- ================= POST CONTENT ================= -->
 
                         <div class="public-profile-card-content">
 
+                            {% set post_category = (post.category or '')|lower|trim|replace('-', '_')|replace(' ', '_') %}
 
                             <!-- CATEGORY -->
-
                             <div class="public-profile-card-category">
-
-                                {{ post.category
-                                   |replace('_', ' ')
-                                   |title }}
-
+                                 {{ post.category|replace('_', ' ')|title }}
                             </div>
 
-
-
                             <!-- TITLE -->
-
-                            <h3>
+                            <h3 class="public-profile-card-title">
                                 {{ post.title }}
                             </h3>
-                            
-                            <!-- ================= CATEGORY-BASED ACTIONS ================= -->
-                             
-                            <div class="public-profile-card-actions">
-                                
-                                {% set post_category = (post.category or '')|lower|trim|replace('-', '_')|replace(' ', '_') %}
-                                
-                                <!-- CARS / BIKES / TRUCKS: CONTACT SELLER + REQUEST MOTTECK -->
-                                 
-                                {% if post_category in ['car', 'cars', 'bike', 'bikes', 'motobike', 'motorbike', 'motorbikes', 'truck', 'trucks', 'bus', 'buses'] %}
 
-                                     <a
-                                        href="{{ url_for('single_post', post_id=post.id, contact='seller') }}"
-                                        class="public-profile-view-btn"
-                                     >
-                                        <i class="fa-solid fa-phone"></i>
-                                        {% if post.account_type == 'business' %}
-                                        
-                                        Contact Business
-                                        
-                                        {% else %}
+                            <!-- PRICE -->
+                            {% if post.price is not none and post.price != '' %}
+                                <div class="public-profile-card-price">
+                                    KSh {{ "{:,.0f}".format(post.price|float) }}
+                                </div>
+                            {% else %}
+                                <div class="public-profile-card-price">
+                                    Price on request
+                                </div>
+                            {% endif %}
 
-                                        Contact Seller
+                            <!-- LOCATION -->
+                            {% set listing_location = post.location or post.submitter_location or post.town %}
+
+                            {% if listing_location %}
+                                <div class="public-profile-card-location">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    <span>{{ listing_location }}</span>
+                                </div>
+                            {% endif %}
+
+                            <!-- PRODUCT / VEHICLE TAGS -->
+                            <div class="public-profile-card-tags">
+
+                                <!-- CARS -->
+                                {% if post_category in ['car', 'cars'] %}
+
+                                    {% if post.vehicle_type %}
+                                        <span class="public-profile-tag">
+                                             {{ post.vehicle_type }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.vehicle_year %}
+                                        <span class="public-profile-tag">
+                                             {{ post.vehicle_year }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.condition %}
+                                        <span class="public-profile-tag">
+                                             {{ post.condition }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.transmission %}
+                                        <span class="public-profile-tag">
+                                             {{ post.transmission }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.fuel %}
+                                        <span class="public-profile-tag">
+                                             {{ post.fuel }}
+                                        </span>
+                                    {% endif %}
+
+                                <!-- MOTORBIKES -->
+                                {% elif post_category in ['bike', 'bikes', 'motobike', 'motorbike', 'motorbikes'] %}
+
+                                    {% if post.vehicle_type %}
+                                        <span class="public-profile-tag">
+                                             {{ post.vehicle_type }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.vehicle_year %}
+                                        <span class="public-profile-tag">
+                                            {{ post.vehicle_year }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.condition %}
+                                        <span class="public-profile-tag">
+                                            {{ post.condition }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.fuel %}
+                                        <span class="public-profile-tag">
+                                            {{ post.fuel }}
+                                        </span>
+                                    {% endif %}
+
+                                <!-- TRUCKS -->
+                                {% elif post_category in ['truck', 'trucks', 'bus', 'buses'] %}
+
+                                    {% if post.vehicle_type %}
+                                        <span class="public-profile-tag">
+                                            {{ post.vehicle_type }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.vehicle_year %}
+                                        <span class="public-profile-tag">
+                                            {{ post.vehicle_year }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.condition %}
+                                        <span class="public-profile-tag">
+                                            {{ post.condition }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.mileage %}
+                                        <span class="public-profile-tag">
+                                            {{ "{:,}".format(post.mileage|int) }} km
+                                        </span>
+                                    {% endif %}
+
+                                <!-- SPARE PARTS -->
+                                {% elif post_category in ['spare_part', 'spare_parts', 'sparepart', 'spareparts'] %}
+
+                                    {% if post.part_type %}
+                                        <span class="public-profile-tag">
+                                            {{ post.part_type }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if post.part_make %}
+                                        <span class="public-profile-tag">
+                                            {{ post.part_make }}
+                                        </span>
                                         {% endif %}
-                                     </a>
 
-                                     <a
-                                        href="{{ url_for('single_post', post_id=post.id, request='motteck') }}"
-                                        class="public-profile-request-btn"
-                                     >
-                                        <i class="fa-solid fa-handshake"></i>
-                                        Request MOTTECK
-                                     </a>
+                                        {% if post.compatible_model %}
+                                            <span class="public-profile-tag">
+                                                {{ post.compatible_model }}
+                                            </span>
+                                        {% endif %}
 
-                                  <!-- ACCESSORIES / SPARE PARTS: BUY NOW + REQUEST MOTTECK -->
+                                        {% if post.part_year %}
+                                            <span class="public-profile-tag">
+                                                {{ post.part_year }}
+                                            </span>
+                                        {% endif %}
 
-                                 {% elif post_category in ['accessorie', 'accessories', 'accessory', 'spare_part', 'spare_parts', 'sparepart', 'spareparts'] %}
+                                        {% if post.part_condition %}
+                                            <span class="public-profile-tag">
+                                                {{ post.part_condition }}
+                                            </span>
+                                        {% endif %}
 
-                                    <a
-                                       href="{{ url_for('single_post', post_id=post.id, buy='now') }}"
-                                       class="public-profile-view-btn"
-                                    >
-                                        <i class="fa-solid fa-cart-shopping"></i>
-                                        Buy Now
-                                    </a>
+                                        {% if post.part_number %}
+                                            <span class="public-profile-tag">
+                                                Part No: {{ post.part_number }}
+                                            </span>
+                                        {% endif %}
 
-                                    <a
-                                       href="{{ url_for('single_post', post_id=post.id, request='motteck') }}"
-                                       class="public-profile-request-btn"
-                                    >
-                                      <i class="fa-solid fa-handshake"></i>
-                                      Request MOTTECK
-                                    </a>
+                                    <!-- ACCESSORIES -->
+                                    {% elif post_category in ['accessorie', 'accessories', 'accessory'] %}
 
-                                {% endif %}
+                                        {% if post.accessory_type %}
+                                            <span class="public-profile-tag">
+                                                {{ post.accessory_type }}
+                                            </span>
+                                        {% endif %}
 
-                    </div>
+                                        {% if post.accessory_brand %}
+                                            <span class="public-profile-tag">
+                                                {{ post.accessory_brand }}
+                                            </span>
+                                        {% endif %}
 
+                                        {% if post.compatible_vehicle %}
+                                            <span class="public-profile-tag">
+                                                {{ post.compatible_vehicle }}
+                                            </span>
+                                        {% endif %}
+
+                                        {% if post.accessory_condition %}
+                                            <span class="public-profile-tag">
+                                                {{ post.accessory_condition }}
+                                            </span>
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </div>
+
+                                <!-- ================= CATEGORY-BASED ACTIONS ================= -->
+
+                                <div class="public-profile-card-actions">
+
+                                    <!-- CARS / BIKES / TRUCKS -->
+                                    {% if post_category in ['car', 'cars', 'bike', 'bikes', 'motobike', 'motorbike', 'motorbikes', 'truck', 'trucks', 'bus', 'buses'] %}
+
+                                        <a
+                                            href="{{ url_for('single_post', post_id=post.id, contact='seller') }}"
+                                            class="public-profile-view-btn"
+                                        >
+                                            <i class="fa-solid fa-phone"></i>
+
+                                            {% if post.account_type == 'business' %}
+                                                Contact Business
+                                            {% else %}
+                                                Contact Seller
+                                            {% endif %}
+                                        </a>
+
+                                        <a
+                                            href="{{ url_for('single_post', post_id=post.id, request='motteck') }}"
+                                            class="public-profile-request-btn"
+                                        >
+                                            <i class="fa-solid fa-handshake"></i>
+                                            Request MOTTECK
+                                        </a>
+
+                                    <!-- ACCESSORIES / SPARE PARTS -->
+                                    {% elif post_category in ['accessorie', 'accessories', 'accessory', 'spare_part', 'spare_parts', 'sparepart', 'spareparts'] %}
+
+                                        <a
+                                            href="{{ url_for('single_post', post_id=post.id, buy='now') }}"
+                                            class="public-profile-view-btn"
+                                        >
+                                            <i class="fa-solid fa-cart-shopping"></i>
+                                            Buy Now
+                                        </a>
+
+                                        <a
+                                            href="{{ url_for('single_post', post_id=post.id, request='motteck') }}"
+                                            class="public-profile-request-btn"
+                                        >
+                                            <i class="fa-solid fa-handshake"></i>
+                                            Request MOTTECK
+                                        </a>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
 
                     </article>
 
@@ -549,8 +716,8 @@
 
 
             <!-- =================================================
-                 NO POSTS
-                 ================================================= -->
+                NO POSTS
+            ================================================= -->
 
             <div class="public-profile-empty">
 
