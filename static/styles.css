@@ -2042,6 +2042,29 @@ body {
      margin-top: 90px;
 }
 
+#search-results .home-search-loading {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin: 0;
+    padding: 30px 20px;
+}
+
+#search-results .home-search-loading i {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+#search-results .home-search-loading p {
+    margin: 0;
+    text-align: center;
+}
+
 /* Full-width advertising placements */
 #recent-posts .mc-banner-ad,
 #recent-posts .mc-sponsored-feed-slot {
