@@ -1946,12 +1946,14 @@ function showHomepageSuggestions(suggestions) {
 
             // All-results suggestion uses the original search phrase.
             // Category suggestions use their actual suggested label.
-            const selectedQuery =
-                selectedCategory === "all"
-                    ? input.value.trim()
-                    : suggestion.label;
+            const selectedQuery = input.value.trim();
 
-            input.value = selectedQuery;
+            hideHomepageSuggestions();
+
+            performHomepageSearch(
+                selectedQuery,
+                selectedCategory
+            );
 
             hideHomepageSuggestions();
 
