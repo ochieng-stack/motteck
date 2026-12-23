@@ -1,760 +1,522 @@
+
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
-
-<meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
-<title>Dashboard | Motteck</title>
-
-<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
-
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MOTTECK</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
 </head>
 
 <body>
 
-<!-- ================= HEADER ================= -->
-
+<!-- HEADER -->
 <header class="dashboard-header">
+    <div class="header-left">
+        <a href="{{ url_for('home') }}" class="logo">MOTTECK</a>
+    </div>
 
-
-<div class="header-left">
-
-    <a href="{{ url_for('home') }}"
-       class="logo">
-
-        MOTTECK
-
-    </a>
-
-</div>
-
-
-<div class="header-right">
-
-    <a href="{{ url_for('profile') }}"
-       class="profile-link">
-
-        Profile
-
-    </a>
-
-
-    <a href="{{ url_for('logout') }}"
-       class="logout-btn">
-
-        Logout
-
-    </a>
-
-</div>
-
-
+    <div class="header-right">
+        <a href="{{ url_for('profile') }}" class="profile-link">Profile</a>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
 </header>
 
-<!-- ================= MAIN ================= -->
 
 <main class="dashboard-container">
 
+    <!-- DASHBOARD TITLE -->
+    <div class="dashboard-title">
+        <div>
 
-<!-- ================= TITLE ================= -->
+            {% if account_type == "business" %}
+                <div class="account-label business-label">BUSINESS ACCOUNT</div>
+                <h1>Business Dashboard</h1>
+                <p>Manage your listings and track your business activity.</p>
+            {% else %}
+                <div class="account-label individual-label">INDIVIDUAL ACCOUNT</div>
+                <h1>My Dashboard</h1>
+                <p>Manage your listings, saved items and orders in one place.</p>
+            {% endif %}
 
-<div class="dashboard-title">
+        </div>
 
-    <div>
+        <a href="{{ url_for('submit_post') }}" class="submit-btn">
+            <i class="fa-solid fa-plus"></i> Submit Post
+        </a>
+    </div>
+
+
+    <!-- ================= OVERVIEW ================= -->
+
+    <section class="stats-grid">
 
         {% if account_type == "business" %}
 
-            <div class="account-label business-label">
-                BUSINESS ACCOUNT
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                <div>
+                    <span>Total Posts</span>
+                    <strong>{{ posts|length }}</strong>
+                </div>
             </div>
 
-            <h1>Business Dashboard</h1>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-eye"></i></div>
+                <div>
+                    <span>Total Views</span>
+                    <strong>{{ total_views or 0 }}</strong>
+                </div>
+            </div>
 
-            <p>
-                Track how your posts are performing.
-            </p>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-regular fa-bookmark"></i></div>
+                <div>
+                    <span>Total Saves</span>
+                    <strong>{{ total_saves or 0 }}</strong>
+                </div>
+            </div>
+
+            {% if can_receive_orders %}
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-box"></i></div>
+                <div>
+                    <span>Total Orders</span>
+                    <strong>{{ total_orders or 0 }}</strong>
+                </div>
+            </div>
+            {% endif %}
 
         {% else %}
 
-            <div class="account-label individual-label">
-                INDIVIDUAL ACCOUNT
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+                <div>
+                    <span>My Posts</span>
+                    <strong>{{ posts|length }}</strong>
+                </div>
             </div>
 
-            <h1>Dashboard</h1>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-eye"></i></div>
+                <div>
+                    <span>Total Views</span>
+                    <strong>{{ total_views or 0 }}</strong>
+                </div>
+            </div>
 
-            <p>
-                Manage your posts and see how they are performing.
-            </p>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-regular fa-bookmark"></i></div>
+                <div>
+                    <span>Saved Posts</span>
+                    <strong>{{ saved_posts|length }}</strong>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-box"></i></div>
+                <div>
+                    <span>My Orders</span>
+                    <strong>{{ orders|length }}</strong>
+                </div>
+            </div>
 
         {% endif %}
 
-    </div>
+    </section>
 
 
-    <a href="{{ url_for('submit_post') }}"
-       class="submit-btn">
+    <!-- ================= BUSINESS EXTRA STATS ================= -->
 
-        + Submit Post
+    {% if account_type == "business" %}
 
-    </a>
+    <section class="business-extra-stats">
 
-</div>
-
-
-
-
-<!-- ================= STATS ================= -->
-
-<section class="stats-grid">
-
-
-    <!-- TOTAL POSTS -->
-
-    <div class="stat-card">
-
-        <div class="stat-icon">
-            📝
+        <div class="business-stat">
+            <span>Followers Gained</span>
+            <strong>{{ total_followers_gained or 0 }}</strong>
+            <small>Available after follow system</small>
         </div>
 
-        <div>
-
-            <span>Total Posts</span>
-
-            <strong>
-                {{ posts|length }}
-            </strong>
-
+        <div class="business-stat">
+            <span>Total Interactions</span>
+            <strong>{{ total_interactions or 0 }}</strong>
+            <small>Saves and other recorded interactions</small>
         </div>
 
-    </div>
-
-
-
-
-    <!-- VIEWS -->
-
-    <div class="stat-card">
-
-        <div class="stat-icon">
-            👁
-        </div>
-
-        <div>
-
-            <span>Total Views</span>
-
-            <strong>
-                {{ total_views }}
-            </strong>
-
-        </div>
-
-    </div>
-
-
-
-
-    <!-- LIKES -->
-
-    <div class="stat-card">
-
-        <div class="stat-icon">
-            ❤️
-        </div>
-
-        <div>
-
-            <span>Total Likes</span>
-
-            <strong>
-                {{ total_likes }}
-            </strong>
-
-        </div>
-
-    </div>
-
-
-
-
-    <!-- COMMENTS -->
-
-    <div class="stat-card">
-
-        <div class="stat-icon">
-            💬
-        </div>
-
-        <div>
-
-            <span>Total Comments</span>
-
-            <strong>
-                {{ total_comments }}
-            </strong>
-
-        </div>
-
-    </div>
-
-
-</section>
-
-
-
-
-<!-- ================= BUSINESS EXTRA STATS ================= -->
-
-{% if account_type == "business" %}
-
-<section class="business-extra-stats">
-
-
-    <div class="business-stat">
-
-        <span>Followers Gained</span>
-
-        <strong>
-            {{ total_followers_gained }}
-        </strong>
-
-        <small>
-            Available after follow system
-        </small>
-
-    </div>
-
-
-    <div class="business-stat">
-
-        <span>Total Interactions</span>
-
-        <strong>
-            {{ total_interactions }}
-        </strong>
-
-        <small>
-            Likes + comments
-        </small>
-
-    </div>
-
-
-</section>
-
-{% endif %}
-
-
-
-
-<!-- ================= POSTS ================= -->
-
-<section class="posts-section">
-
-
-    <div class="section-header">
-
-        <div>
-
-            {% if account_type == "business" %}
-
-                <h2>Your Business Posts</h2>
-
-                <p>
-                    Click a post to view its performance.
-                </p>
-
-            {% else %}
-
-                <h2>Your Posts</h2>
-
-                <p>
-                    Track the performance of everything you've submitted.
-                </p>
-
-            {% endif %}
-
-        </div>
-
-    </div>
-
-
-
-
-    {% if posts %}
-
-
-    <div class="posts-list">
-
-
-        {% for post in posts %}
-
-
-        <!-- ================= POST ================= -->
-
-        <div class="post-wrapper">
-
-
-            <div class="post-row
-                {% if account_type == 'business' %}
-                    business-post
-                {% endif %}"
-
-                {% if account_type == "business" %}
-                onclick="toggleAnalytics('{{ post.id }}')"
-                {% endif %}>
-
-
-                <!-- IMAGE -->
-
-                <div class="post-image">
-
-                    {% if post.image_url %}
-
-                        <img src="{{ post.image_url }}"
-                             alt="{{ post.title }}">
-
-                    {% else %}
-
-                        <div class="no-image">
-                            No Image
-                        </div>
-
-                    {% endif %}
-
-                </div>
-
-
-
-
-                <!-- INFORMATION -->
-
-                <div class="post-info">
-
-                    <h3>
-                        {{ post.title }}
-                    </h3>
-
-
-                    <p class="post-date">
-
-                        Posted:
-
-                        {% if post.created_at %}
-
-                            {{ post.created_at[:16].replace('T', ' ') }}
-
-                        {% else %}
-
-                            Date unavailable
-
-                        {% endif %}
-
-                    </p>
-
-
-
-
-                    <div class="post-status">
-
-                        {% if post.status == "approved" %}
-
-                            <span class="status approved">
-                                Approved
-                            </span>
-
-                        {% elif post.status == "rejected" %}
-
-                            <span class="status rejected">
-                                Rejected
-                            </span>
-
-                        {% else %}
-
-                            <span class="status pending">
-                                Pending
-                            </span>
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-
-
-
-                <!-- VIEWS -->
-
-                <div class="post-stat">
-
-                    <span class="stat-number">
-                        {{ post.views or 0 }}
-                    </span>
-
-                    <span class="stat-label">
-                        Views
-                    </span>
-
-                </div>
-
-
-
-
-                <!-- LIKES -->
-
-                <div class="post-stat">
-
-                    <span class="stat-number">
-                        {{ post.likes or 0 }}
-                    </span>
-
-                    <span class="stat-label">
-                        Likes
-                    </span>
-
-                </div>
-
-
-
-
-                <!-- COMMENTS -->
-
-                <div class="post-stat">
-
-                    <span class="stat-number">
-                        {{ post.comments_count or 0 }}
-                    </span>
-
-                    <span class="stat-label">
-                        Comments
-                    </span>
-
-                </div>
-
-
-
-
-                <!-- DELETE -->
-
-                <div class="post-actions"
-                     onclick="event.stopPropagation()">
-
-                    <form method="POST"
-                          action="{{ url_for('delete_post', post_id=post.id) }}"
-                          onsubmit="return confirm('Are you sure you want to delete this post?');">
-
-                        <button type="submit"
-                                class="delete-btn">
-
-                            Delete
-
-                        </button>
-
-                    </form>
-
-                </div>
-
-
-            </div>
-
-
-
-
-            <!-- ================= BUSINESS ANALYTICS ================= -->
-
-            {% if account_type == "business" %}
-
-            <div id="analytics-{{ post.id }}"
-                 class="analytics-panel">
-
-
-                <div class="analytics-header">
-
-                    <div>
-
-                        <span class="analytics-label">
-                            POST ANALYTICS
-                        </span>
-
-                        <h3>
-                            {{ post.title }}
-                        </h3>
-
-                    </div>
-
-
-                    <button type="button"
-                            class="close-analytics"
-                            onclick="toggleAnalytics('{{ post.id }}')">
-
-                        ×
-
-                    </button>
-
-                </div>
-
-
-
-
-                <!-- ANALYTICS NUMBERS -->
-
-                <div class="analytics-stats">
-
-
-                    <div>
-
-                        <span>
-                            Views
-                        </span>
-
-                        <strong>
-                            {{ post.views or 0 }}
-                        </strong>
-
-                    </div>
-
-
-                    <div>
-
-                        <span>
-                            Likes
-                        </span>
-
-                        <strong>
-                            {{ post.likes or 0 }}
-                        </strong>
-
-                    </div>
-
-
-                    <div>
-
-                        <span>
-                            Comments
-                        </span>
-
-                        <strong>
-                            {{ post.comments_count or 0 }}
-                        </strong>
-
-                    </div>
-
-
-                    <div>
-
-                        <span>
-                            Followers
-                        </span>
-
-                        <strong>
-                            0
-                        </strong>
-
-                        <small>
-                            Coming soon
-                        </small>
-
-                    </div>
-
-
-                </div>
-
-
-
-
-                <!-- GRAPH -->
-
-                <div class="graph-container">
-
-                    <div class="graph-title">
-
-                        <h4>
-                            Post Performance
-                        </h4>
-
-                        <span>
-                            Current data
-                        </span>
-
-                    </div>
-
-
-                    <div class="simple-graph">
-
-
-                        <!-- VIEWS GRAPH -->
-
-                        {% set views_width = [post.views or 0, 100] | min %}
-
-                        <div class="graph-bar">
-
-                            <span>
-                                Views
-                            </span>
-
-                            <div class="bar">
-
-                                <div class="bar-fill"
-                                     data-width="{{ [post.views or 0, 100] | min }}">
-
-                                </div>
-
-                            </div>
-
-                            <strong>
-                                {{ post.views or 0 }}
-                            </strong>
-
-                        </div>
-
-
-
-
-                        <!-- LIKES GRAPH -->
-
-                        {% set likes_width = [post.likes or 0, 100] | min %}
-
-                        <div class="graph-bar">
-
-                            <span>
-                                Likes
-                            </span>
-
-                            <div class="bar">
-
-                                <div class="bar-fill"
-                                     data-width="{{ [post.likes or 0, 100] | min }}">>
-
-                                </div>
-
-                            </div>
-
-                            <strong>
-                                {{ post.likes or 0 }}
-                            </strong>
-
-                        </div>
-
-
-
-
-                        <!-- COMMENTS GRAPH -->
-
-                        {% set comments_width = [post.comments_count or 0, 100] | min %}
-
-                        <div class="graph-bar">
-
-                            <span>
-                                Comments
-                            </span>
-
-                            <div class="bar">
-
-                                <div class="bar-fill"
-                                     data-width="{{ [post.comments_count or 0, 100] | min }}">
-
-                                </div>
-
-                            </div>
-
-                            <strong>
-                                {{ post.comments_count or 0 }}
-                            </strong>
-
-                        </div>
-
-
-                    </div>
-
-
-                    <p class="analytics-note">
-
-                        Detailed daily analytics will be available
-                        once Motteck begins recording post activity.
-
-                    </p>
-
-                </div>
-
-
-            </div>
-
-            {% endif %}
-
-
-        </div>
-
-
-        {% endfor %}
-
-
-    </div>
-
-
-    {% else %}
-
-
-    <!-- ================= EMPTY ================= -->
-
-    <div class="empty-dashboard">
-
-        <div class="empty-icon">
-            📝
-        </div>
-
-        <h3>
-            You haven't submitted any posts yet
-        </h3>
-
-        <p>
-            Share your first post with the Motteck community.
-        </p>
-
-        <a href="{{ url_for('submit_post') }}"
-           class="submit-btn">
-
-            Submit Your First Post
-
-        </a>
-
-    </div>
-
+    </section>
 
     {% endif %}
 
 
-</section>
+    <!-- ================= MY POSTS ================= -->
 
+    <section class="posts-section">
+
+        <div class="section-header">
+            <div>
+                {% if account_type == "business" %}
+                    <h2>Your Business Posts</h2>
+                    <p>Click a post to view its performance.</p>
+                {% else %}
+                    <h2>My Posts</h2>
+                    <p>Manage the listings you have submitted to MOTTECK.</p>
+                {% endif %}
+            </div>
+        </div>
+
+
+        {% if posts %}
+
+        <div class="posts-list">
+
+            {% for post in posts %}
+
+            <div class="post-wrapper">
+
+                <div class="post-row
+                    {% if account_type == 'business' %}business-post{% endif %}"
+
+                    {% if account_type == "business" %}
+                    onclick="toggleAnalytics('{{ post.id }}')"
+                    {% endif %}>
+
+                    <div class="post-image">
+                        {% if post.image_url %}
+                            <img src="{{ post.image_url }}" alt="{{ post.title }}">
+                        {% else %}
+                            <div class="no-image">No Image</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="post-info">
+                        <h3>{{ post.title }}</h3>
+
+                        <p class="post-date">
+                            Posted:
+                            {% if post.created_at %}
+                                {{ post.created_at[:16].replace('T', ' ') }}
+                            {% else %}
+                                Date unavailable
+                            {% endif %}
+                        </p>
+
+                        <div class="post-status">
+                            {% if post.status == "approved" %}
+                                <span class="status approved">Approved</span>
+                            {% elif post.status == "rejected" %}
+                                <span class="status rejected">Rejected</span>
+                            {% else %}
+                                <span class="status pending">Pending</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="post-stat">
+                        <span class="stat-number">{{ post.views or 0 }}</span>
+                        <span class="stat-label">Views</span>
+                    </div>
+
+                    {% if account_type == "business" %}
+                    <div class="post-stat">
+                        <span class="stat-number">{{ post.saves or 0 }}</span>
+                        <span class="stat-label">Saves</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="post-actions" onclick="event.stopPropagation()">
+                        <form method="POST"
+                              action="{{ url_for('delete_post', post_id=post.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this post?');">
+
+                            <button type="submit" class="delete-btn">Delete</button>
+                        </form>
+                    </div>
+
+                </div>
+
+
+                <!-- BUSINESS ANALYTICS -->
+                {% if account_type == "business" %}
+
+                <div id="analytics-{{ post.id }}" class="analytics-panel">
+
+                    <div class="analytics-header">
+                        <div>
+                            <span class="analytics-label">POST ANALYTICS</span>
+                            <h3>{{ post.title }}</h3>
+                        </div>
+
+                        <button type="button"
+                                class="close-analytics"
+                                onclick="toggleAnalytics('{{ post.id }}')">
+                            ×
+                        </button>
+                    </div>
+
+                    <div class="analytics-stats">
+
+                        <div>
+                            <span>Views</span>
+                            <strong>{{ post.views or 0 }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Saves</span>
+                            <strong>{{ post.saves or 0 }}</strong>
+                        </div>
+
+                        {% if can_receive_orders %}
+                        <div>
+                            <span>Orders</span>
+                            <strong>{{ post.orders_count or 0 }}</strong>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="graph-container">
+                        <div class="graph-title">
+                            <h4>Post Performance</h4>
+                            <span>Current data</span>
+                        </div>
+
+                        <div class="simple-graph">
+
+                            <div class="graph-bar">
+                                <span>Views</span>
+                                <div class="bar">
+                                    <div class="bar-fill"
+                                         data-width="{{ [post.views or 0, 100] | min }}">
+                                    </div>
+                                </div>
+                                <strong>{{ post.views or 0 }}</strong>
+                            </div>
+
+                            <div class="graph-bar">
+                                <span>Saves</span>
+                                <div class="bar">
+                                    <div class="bar-fill"
+                                         data-width="{{ [post.saves or 0, 100] | min }}">
+                                    </div>
+                                </div>
+                                <strong>{{ post.saves or 0 }}</strong>
+                            </div>
+
+                            {% if can_receive_orders %}
+                            <div class="graph-bar">
+                                <span>Orders</span>
+                                <div class="bar">
+                                    <div class="bar-fill"
+                                         data-width="{{ [post.orders_count or 0, 100] | min }}">
+                                    </div>
+                                </div>
+                                <strong>{{ post.orders_count or 0 }}</strong>
+                            </div>
+                            {% endif %}
+
+                        </div>
+
+                        <p class="analytics-note">
+                            Performance figures are based on activity recorded by MOTTECK.
+                        </p>
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-dashboard">
+            <div class="empty-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+            <h3>You haven't submitted any posts yet</h3>
+            <p>Share your first listing with the MOTTECK community.</p>
+
+            <a href="{{ url_for('submit_post') }}" class="submit-btn">
+                Submit Your First Post
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================= INDIVIDUAL SAVED POSTS ================= -->
+
+    {% if account_type != "business" %}
+
+    <section class="posts-section">
+
+        <div class="section-header">
+            <div>
+                <h2><i class="fa-regular fa-bookmark"></i> Saved Posts</h2>
+                <p>Listings you have saved to revisit later.</p>
+            </div>
+        </div>
+
+        {% if saved_posts %}
+
+        <div class="posts-list">
+
+            {% for saved in saved_posts %}
+
+            <div class="post-wrapper">
+
+                <a href="/post/{{ saved.id }}" class="post-row saved-post-row">
+
+                    <div class="post-image">
+                        {% if saved.image_url %}
+                            <img src="{{ saved.image_url }}" alt="{{ saved.title }}">
+                        {% else %}
+                            <div class="no-image">No Image</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="post-info">
+                        <h3>{{ saved.title }}</h3>
+
+                        <p class="post-date">
+                            {{ saved.category or "MOTTECK Listing" }}
+                        </p>
+
+                        {% if saved.price %}
+                        <strong class="saved-price">KSh {{ saved.price }}</strong>
+                        {% endif %}
+                    </div>
+
+                    <div class="saved-post-action">
+                        <span>View Listing</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </div>
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-dashboard">
+            <div class="empty-icon"><i class="fa-regular fa-bookmark"></i></div>
+            <h3>You haven't saved any posts yet</h3>
+            <p>Save interesting vehicles and parts to find them easily later.</p>
+            <a href="{{ url_for('home') }}" class="submit-btn">Explore Listings</a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================= INDIVIDUAL ORDERS ================= -->
+
+    <section class="posts-section">
+
+        <div class="section-header">
+            <div>
+                <h2><i class="fa-solid fa-box"></i> My Orders</h2>
+                <p>Keep track of orders you have placed on MOTTECK.</p>
+            </div>
+        </div>
+
+        {% if orders %}
+
+        <div class="posts-list">
+
+            {% for order in orders %}
+
+            <div class="post-wrapper">
+
+                <div class="order-row">
+
+                    <div class="order-icon">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+
+                    <div class="order-info">
+
+                        <h3>
+                            Order #{{ order.order_number or order.id }}
+                        </h3>
+
+                        <p class="post-date">
+                            {% if order.created_at %}
+                                {{ order.created_at[:16].replace('T', ' ') }}
+                            {% else %}
+                                Date unavailable
+                            {% endif %}
+                        </p>
+
+                        {% if order.title %}
+                            <p>{{ order.title }}</p>
+                        {% elif order.product_name %}
+                            <p>{{ order.product_name }}</p>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="order-details">
+
+                        {% if order.total_amount is defined %}
+                        <strong>KSh {{ order.total_amount }}</strong>
+                        {% elif order.amount is defined %}
+                        <strong>KSh {{ order.amount }}</strong>
+                        {% endif %}
+
+                        <span class="order-status">
+                            {{ (order.status or "Pending") | replace("_", " ") | title }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-dashboard">
+            <div class="empty-icon"><i class="fa-solid fa-box-open"></i></div>
+            <h3>You haven't placed any orders yet</h3>
+            <p>Your orders will appear here when you purchase accessories or spare parts.</p>
+            <a href="{{ url_for('home') }}" class="submit-btn">Explore MOTTECK</a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
 
 </main>
 
-<!-- ================= JAVASCRIPT ================= -->
 
+<!-- JAVASCRIPT -->
 {% if account_type == "business" %}
-
 <script>
 
 function toggleAnalytics(postId) {
+    const panel = document.getElementById("analytics-" + postId);
 
-    const panel =
-        document.getElementById(
-            "analytics-" + postId
-        );
-
-    if (!panel) {
-        return;
+    if (panel) {
+        panel.classList.toggle("open");
     }
-
-    panel.classList.toggle("open");
-
 }
 
 document.querySelectorAll(".bar-fill").forEach(function(bar) {
@@ -762,9 +524,7 @@ document.querySelectorAll(".bar-fill").forEach(function(bar) {
 });
 
 </script>
-
 {% endif %}
 
 </body>
-
 </html>
