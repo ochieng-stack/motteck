@@ -5524,11 +5524,6 @@ def motteck_search_suggestions():
                 query
             )
             
-            matched_posts = [
-                post for post in category_posts
-                if search_post_matches(post, query)
-                ]
-            
         # CATEGORY PAGE SUGGESTIONS
         else:
 
