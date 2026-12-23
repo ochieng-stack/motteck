@@ -5787,6 +5787,82 @@ def add_post():
             "error": "Unable to add post. Please try again."
         }), 500
 
+
+# =========================================================
+# SAVE / UNSAVE POST
+# =========================================================
+
+@app.route("/toggle-save/<int:post_id>", methods=["POST"])
+def toggle_save_post(post_id):
+
+    if not session.get("user_logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Please log in to save listings."
+        }), 401
+
+    user_id = session.get("user_id")
+
+    try:
+
+        # Check that listing exists
+        post_response = (
+            supabase.table("posts")
+            .select("id")
+            .eq("id", post_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not post_response.data:
+            return jsonify({
+                "success": False,
+                "error": "Listing not found."
+            }), 404
+
+        # Check whether already saved
+        existing = (
+            supabase.table("saved_posts")
+            .select("id")
+            .eq("user_id", user_id)
+            .eq("post_id", post_id)
+            .limit(1)
+            .execute()
+        )
+
+        if existing.data:
+
+            supabase.table("saved_posts") \
+                .delete() \
+                .eq("user_id", user_id) \
+                .eq("post_id", post_id) \
+                .execute()
+
+            return jsonify({
+                "success": True,
+                "saved": False
+            })
+
+        # Save listing
+        supabase.table("saved_posts").insert({
+            "user_id": user_id,
+            "post_id": post_id
+        }).execute()
+
+        return jsonify({
+            "success": True,
+            "saved": True
+        })
+
+    except Exception as e:
+
+        print("SAVE POST ERROR:", repr(e))
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to save listing."
+        }), 500
+
 # =========================================================
 # ANALYTICS DASHBOARD - SUPABASE DATA
 # =========================================================
@@ -8569,7 +8645,7 @@ def request_motteck(post_id):
 
             "status": "new",
 
-            "search_fee_kes": 50,
+            "search_fee_kes": 500,
 
             "payment_status": "disabled",
 
@@ -8604,7 +8680,7 @@ def request_motteck(post_id):
 
         flash(
             "Your MOTTECK request has been recorded successfully. "
-            "The KES 50 payment service is not yet active. "
+            "The KES 500 payment service is not yet active. "
             "Your search will begin once payment is enabled and verified.",
             "success"
         )
