@@ -294,7 +294,7 @@
                 <label for="images">Upload Photos</label>
 
                 {% if account_type == "individual" %}
-                    <p class="upload-info">You can upload up to 5 photos.</p>
+                    <p class="upload-info">You can upload up to 10 photos.</p>
                 {% else %}
                     <p class="upload-info">You can upload up to 10 photos.</p>
                 {% endif %}
@@ -337,19 +337,12 @@
                 <label>Choose Listing Period <span class="required">*</span></label>
 
                 <div class="duration-options">
-                    <label class="duration-card">
-                        <input type="radio" name="listing_duration" value="1_day" required>
-                        <span class="duration-content">
-                            <strong>1 Day</strong>
-                            <small>KSh 100</small>
-                        </span>
-                    </label>
 
                     <label class="duration-card">
                         <input type="radio" name="listing_duration" value="7_days" required>
                         <span class="duration-content">
                             <strong>1 Week</strong>
-                            <small>KSh 500</small>
+                            <small>KSh 250</small>
                         </span>
                     </label>
 
@@ -357,7 +350,7 @@
                         <input type="radio" name="listing_duration" value="1_month" required>
                         <span class="duration-content">
                             <strong>1 Month</strong>
-                            <small>KSh 1,500</small>
+                            <small>KSh 1,200</small>
                         </span>
                     </label>
                 </div>
@@ -545,8 +538,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const price = document.getElementById("price");
 
     const normalPrices = {
-        "7_days": 60,
-        "1_month": 1500
+        "7_days": 250,
+        "1_month": 1200
     };
 
     const promotionPrices = {
