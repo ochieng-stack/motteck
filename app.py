@@ -3991,24 +3991,26 @@ def featured_posts():
         return redirect(url_for("profile"))
 
 
-# ================= DASHBOARD =================
+# =========================================================
+# DASHBOARD
+# =========================================================
 
 @app.route("/dashboard")
 def dashboard():
 
-    # Make sure user is logged in
-    if "user_id" not in session:
+    if not session.get("user_id"):
         return redirect(url_for("login_user"))
 
-    user_id = session["user_id"]
-
-    # Get account type
+    user_id = session.get("user_id")
     account_type = session.get("account_type", "individual")
 
     try:
 
-        # Get the user's posts
-        response = (
+        # =========================================
+        # GET USER POSTS
+        # =========================================
+
+        posts_response = (
             supabase
             .table("posts")
             .select("*")
@@ -4017,13 +4019,73 @@ def dashboard():
             .execute()
         )
 
-        posts = response.data or []
+        posts = posts_response.data or []
 
-        # Calculate totals
         total_views = sum(
             int(post.get("views") or 0)
             for post in posts
         )
+
+        # =========================================
+        # GET CHECKOUT ORDERS
+        # =========================================
+
+        if account_type == "business":
+
+            orders_response = (
+                supabase
+                .table("orders")
+                .select("*")
+                .eq("seller_id", user_id)
+                .order("created_at", desc=True)
+                .execute()
+            )
+
+        else:
+
+            orders_response = (
+                supabase
+                .table("orders")
+                .select("*")
+                .eq("customer_id", user_id)
+                .order("created_at", desc=True)
+                .execute()
+            )
+
+        orders = orders_response.data or []
+
+        total_orders = len(orders)
+
+        # =========================================
+        # BUSINESS ORDER COUNTS PER POST
+        # =========================================
+
+        if account_type == "business":
+
+            orders_by_post = {}
+
+            for order in orders:
+
+                post_id = order.get("post_id")
+
+                if post_id is not None:
+
+                    post_id = str(post_id)
+
+                    orders_by_post[post_id] = (
+                        orders_by_post.get(post_id, 0) + 1
+                    )
+
+            for post in posts:
+
+                post["orders_count"] = orders_by_post.get(
+                    str(post.get("id")),
+                    0
+                )
+
+        # =========================================
+        # EXISTING POST STATISTICS
+        # =========================================
 
         total_likes = sum(
             int(post.get("likes") or 0)
@@ -4035,41 +4097,76 @@ def dashboard():
             for post in posts
         )
 
-        # Business-only values
-        # Followers will be connected later
-        total_followers_gained = 0
+        # =========================================
+        # TEMPORARY VALUES
+        # SAVE SYSTEM AND BUSINESS REGISTRATION
+        # STILL NEED THEIR ACTUAL DATABASE FIELDS.
+        # =========================================
 
-        # Total interactions currently available
-        total_interactions = (
-            total_likes +
-            total_comments
+        total_saves = 0
+        saved_posts = []
+
+        can_receive_orders = (
+            account_type == "business"
         )
+
+        total_followers_gained = 0
+        total_interactions = total_comments
+
+        # =========================================
+        # DISPLAY DASHBOARD
+        # =========================================
 
         return render_template(
             "dashboard.html",
+
             posts=posts,
+
+            orders=orders,
+            total_orders=total_orders,
+
+            saved_posts=saved_posts,
+            total_saves=total_saves,
+
+            can_receive_orders=can_receive_orders,
+
             total_views=total_views,
+
             total_likes=total_likes,
             total_comments=total_comments,
+
             total_followers_gained=total_followers_gained,
             total_interactions=total_interactions,
+
             account_type=account_type
         )
 
     except Exception as e:
 
-        print("Dashboard error:", repr(e))
+        print("DASHBOARD ERROR:", repr(e))
 
         return render_template(
             "dashboard.html",
+
             posts=[],
+            orders=[],
+            total_orders=0,
+
+            saved_posts=[],
+            total_saves=0,
+
+            can_receive_orders=False,
+
             total_views=0,
             total_likes=0,
             total_comments=0,
+
             total_followers_gained=0,
             total_interactions=0,
+
             account_type=account_type
         )
+
 
 
 # ============= DELETE POST FROM DASHBOARD ============
@@ -7466,6 +7563,7 @@ def order_enquiry(post_id):
     return redirect(
         url_for("order_enquiry", post_id=post_id)
     )
+
 @app.route("/admin/checkout-orders", methods=["GET"])
 def admin_checkout_orders():
 
