@@ -3584,7 +3584,7 @@ def submit_post():
     ]
 
     max_images = (
-        5 if account_type == "individual" else 10
+        10 if account_type == "individual" else 10
     )
 
     if len(image_files) > max_images:
