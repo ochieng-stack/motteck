@@ -5213,3 +5213,363 @@ th, td {
         padding: 22px;
     }
 }
+/* =====================================================
+   LISTING ACTIVITY
+===================================================== */
+
+#listing-activity-page {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.la-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 28px 0 24px;
+}
+
+.la-eyebrow {
+    display: block;
+    color: #e87516;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 7px;
+}
+
+.la-header h2 {
+    margin: 0 0 7px;
+    color: #172033;
+    font-size: 25px;
+}
+
+.la-header p,
+.la-section-heading p {
+    margin: 0;
+    color: #788394;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.la-refresh {
+    width: auto;
+    padding: 10px 16px;
+    background: #fff;
+    color: #344054;
+    border: 1px solid #dfe5ed;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.la-refresh:hover {
+    background: #f5f7fa;
+}
+
+/* SUMMARY */
+
+.la-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.la-stat {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border: 1px solid #e5e8ed;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.la-stat-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    flex-shrink: 0;
+    font-size: 19px;
+}
+
+.la-green {
+    background: #e7f7ed;
+    color: #16834c;
+}
+
+.la-red {
+    background: #fff0ed;
+    color: #c34235;
+}
+
+.la-stat small {
+    display: block;
+    color: #778293;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.la-stat strong {
+    display: block;
+    color: #172033;
+    font-size: 26px;
+}
+
+/* SELLER MANAGEMENT */
+
+.la-management {
+    border: 1px solid #e5e8ed;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.la-section-heading {
+    padding: 20px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.la-section-heading h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    color: #172033;
+}
+
+.la-toolbar {
+    display: flex;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.la-toolbar input,
+.la-toolbar select {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #dfe5ed;
+    border-radius: 8px;
+    background: #fff;
+    color: #344054;
+    font-size: 13px;
+    outline: none;
+}
+
+.la-toolbar input {
+    flex: 1;
+    min-width: 0;
+}
+
+.la-toolbar select {
+    width: 190px;
+}
+
+.la-toolbar input:focus,
+.la-toolbar select:focus {
+    border-color: #879bb7;
+}
+
+.la-seller-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+}
+
+.la-seller-card {
+    border: 1px solid #e4e8ee;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.la-seller-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.la-seller-header h4 {
+    margin: 0 0 5px;
+    color: #172033;
+    font-size: 16px;
+}
+
+.la-seller-header p {
+    margin: 0;
+    color: #778293;
+    font-size: 12px;
+}
+
+.la-listing-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.la-listing-row:last-child {
+    border-bottom: none;
+}
+
+.la-listing-image {
+    width: 76px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #edf0f4;
+    flex-shrink: 0;
+}
+
+.la-listing-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.la-listing-info h4 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    color: #263449;
+    overflow-wrap: anywhere;
+}
+
+.la-listing-info p {
+    margin: 4px 0;
+    font-size: 12px;
+    color: #778293;
+}
+
+.la-status {
+    display: inline-flex;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.la-status-active {
+    background: #e7f7ed;
+    color: #16834c;
+}
+
+.la-status-expired {
+    background: #ffeceb;
+    color: #b42318;
+}
+
+.la-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.la-actions button,
+.la-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: auto;
+    padding: 10px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.la-contact {
+    background: #e9f7ef;
+    color: #167344;
+    border: 1px solid #ccebd8;
+}
+
+.la-renew {
+    background: #111;
+    color: #fff;
+    border: 1px solid #111;
+}
+
+.la-empty {
+    padding: 35px 15px;
+    text-align: center;
+    color: #778293;
+    font-size: 13px;
+    border: 1px dashed #dce2ea;
+    border-radius: 10px;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+    .la-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .la-header h2 {
+        font-size: 22px;
+    }
+
+    .la-stats {
+        gap: 9px;
+    }
+
+    .la-stat {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .la-stat-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .la-stat small {
+        font-size: 10px;
+    }
+
+    .la-stat strong {
+        font-size: 21px;
+    }
+
+    .la-toolbar {
+        flex-direction: column;
+        padding: 14px;
+    }
+
+    .la-toolbar select {
+        width: 100%;
+    }
+
+    .la-seller-list {
+        padding: 12px;
+    }
+
+    .la-listing-row {
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    .la-listing-row .la-actions {
+        width: 100%;
+    }
+
+    .la-actions button,
+    .la-actions a {
+        flex: 1;
+    }
+}
