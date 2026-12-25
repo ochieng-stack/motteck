@@ -93,6 +93,7 @@ const hubObserver=new MutationObserver(updateAdminHubCounts);document.addEventLi
 <button class="admin-tile" onclick="openAdminPanel('sponsored-page')"><span class="tile-icon">★</span><span class="tile-title">Sponsored &amp; Featured</span><span class="tile-description">Promotion tracking</span></button>
 <button class="admin-tile admin-tile-wide" onclick="openAdminPanel('published-page')"><span class="tile-icon">▤</span><span class="tile-title">All Submitted Posts</span><span class="tile-description">Browse and manage published posts</span></button>
 <button class="admin-tile" onclick="openAdminPanel('analytics-page')"><span class="tile-icon">⌁</span><span class="tile-title">Analytics</span><span class="tile-description">Website performance</span></button>
+<button type="button" class="admin-tile" onclick="openAdminPanel('listing-activity-page')"><span class="tile-icon"><i class="fa-solid fa-chart-column"></i></span><span class="tile-title">Listing Activity</span><span class="tile-description">Monitor active and expired listings,contact sellers and manage renewals.</span></button>
 </div>
 </section>
 <!-- =====================================================
@@ -3043,7 +3044,82 @@ document.addEventListener('DOMContentLoaded', function() {
 
     </div>
 </div>
+<!-- ================= LISTING ACTIVITY ================= -->
 
+<section id="listing-activity-page"
+         class="admin-panel la-panel"
+         style="display: none;">
+
+    <button type="button"
+            class="admin-back"
+            onclick="backToAdminHome()">
+        <i class="fa-solid fa-arrow-left"></i>
+        Dashboard
+    </button>
+
+    <div class="la-header">
+        <div>
+            <span class="la-eyebrow">LISTING MANAGEMENT</span>
+            <h2>Listing Activity</h2>
+            <p>Monitor ordinary listings and manage seller renewals.</p>
+        </div>
+
+        <button type="button" class="la-refresh"
+                id="laRefresh">
+            <i class="fa-solid fa-rotate"></i> Refresh
+        </button>
+    </div>
+
+    <div class="la-stats">
+        <div class="la-stat">
+            <span class="la-stat-icon la-green">
+                <i class="fa-solid fa-circle-check"></i>
+            </span>
+            <div>
+                <small>Active Listings</small>
+                <strong id="laActiveCount">—</strong>
+            </div>
+        </div>
+
+        <div class="la-stat">
+            <span class="la-stat-icon la-red">
+                <i class="fa-solid fa-clock"></i>
+            </span>
+            <div>
+                <small>Expired Listings</small>
+                <strong id="laExpiredCount">—</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="la-management">
+
+        <div class="la-section-heading">
+            <h3>Seller Listings</h3>
+            <p>Listings grouped by seller for follow-up and renewal.</p>
+        </div>
+
+        <div class="la-toolbar">
+            <input type="search"
+                   id="laSearch"
+                   placeholder="Search seller or listing...">
+
+            <select id="laStatusFilter" aria-label="Listing status">
+                <option value="all">Active and Expired</option>
+                <option value="active">Active</option>
+                <option value="expired">Expired</option>
+            </select>
+        </div>
+
+        <div id="laSellerList" class="la-seller-list">
+            <div class="la-empty">
+                Listing activity will appear here once connected.
+            </div>
+        </div>
+
+    </div>
+
+</section>
 <script>
 
 /* =========================================================
