@@ -1125,3 +1125,320 @@ body {
     }
 
 }
+
+/* =========================
+   DASHBOARD SECTION SPACING
+========================= */
+
+.posts-section {
+    margin-bottom: 25px;
+}
+
+
+/* =========================
+   ORDER ROW
+========================= */
+
+.order-row {
+
+    display: grid;
+
+    grid-template-columns: 55px minmax(200px, 1fr) 180px;
+
+    align-items: center;
+
+    gap: 20px;
+
+    padding: 22px 25px;
+
+    background: #fff;
+
+    transition: background .2s;
+}
+
+
+.order-row:hover {
+
+    background: #fafafa;
+}
+
+
+.order-icon {
+
+    width: 48px;
+
+    height: 48px;
+
+    background: #f1f1f1;
+
+    border-radius: 9px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 20px;
+
+    color: #222;
+}
+
+
+/* =========================
+   ORDER INFORMATION
+========================= */
+
+.order-info {
+
+    min-width: 0;
+}
+
+
+.order-info h3 {
+
+    font-size: 15px;
+
+    margin-bottom: 8px;
+
+    color: #222;
+
+    overflow-wrap: anywhere;
+}
+
+
+.order-info p {
+
+    color: #777;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+    margin-bottom: 3px;
+
+    overflow-wrap: anywhere;
+}
+
+
+.order-info .post-date {
+
+    color: #999;
+
+    font-size: 11px;
+
+    margin-bottom: 8px;
+}
+
+
+/* =========================
+   ORDER DETAILS
+========================= */
+
+.order-details {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-end;
+
+    gap: 9px;
+
+    text-align: right;
+}
+
+
+.order-details strong {
+
+    font-size: 17px;
+
+    color: #111;
+}
+
+
+.order-status {
+
+    display: inline-block;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    background: #f1f1f1;
+
+    color: #444;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    text-transform: capitalize;
+
+    overflow-wrap: anywhere;
+}
+
+
+.order-details small {
+
+    color: #888;
+
+    font-size: 11px;
+}
+
+
+/* =========================
+   TABLET ORDER LAYOUT
+========================= */
+
+@media (max-width: 900px) {
+
+    .order-row {
+
+        grid-template-columns: 50px minmax(0, 1fr) 140px;
+
+        gap: 14px;
+
+        padding: 20px;
+    }
+
+}
+
+
+/* =========================
+   MOBILE ORDER LAYOUT
+========================= */
+
+@media (max-width: 600px) {
+
+    .order-row {
+
+        grid-template-columns: 45px minmax(0, 1fr);
+
+        gap: 12px;
+
+        padding: 17px;
+    }
+
+
+    .order-icon {
+
+        width: 42px;
+
+        height: 42px;
+
+        font-size: 17px;
+    }
+
+
+    .order-info h3 {
+
+        font-size: 14px;
+    }
+
+
+    .order-info p {
+
+        font-size: 11px;
+    }
+
+
+    .order-details {
+
+        grid-column: 1 / -1;
+
+        flex-direction: row;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        text-align: left;
+
+        background: #f7f7f7;
+
+        padding: 12px;
+
+        border-radius: 7px;
+
+        gap: 8px;
+    }
+
+
+    .order-details strong {
+
+        font-size: 15px;
+    }
+
+
+    .order-status {
+
+        font-size: 10px;
+    }
+
+}
+
+/* =========================================
+   CUSTOMER ORDER ACTIONS
+========================================= */
+
+.order-decision-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.order-decision-actions form {
+    margin: 0;
+}
+
+.order-available-btn,
+.order-unavailable-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.order-available-btn {
+    background: #198754;
+    color: #fff;
+}
+
+.order-unavailable-btn {
+    background: #dc3545;
+    color: #fff;
+}
+
+.order-available-btn:hover,
+.order-unavailable-btn:hover {
+    opacity: 0.88;
+}
+
+.order-details small {
+    display: block;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+
+    .order-decision-actions {
+        width: 100%;
+    }
+
+    .order-decision-actions form {
+        flex: 1;
+    }
+
+    .order-available-btn,
+    .order-unavailable-btn {
+        width: 100%;
+    }
+
+}

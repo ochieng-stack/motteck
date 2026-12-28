@@ -1,6 +1,8 @@
 /* ================= RESET ================= */
 
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -210,6 +212,44 @@ body {
     color: #666;
 }
 
+/* ================= LISTING ACTIONS ================= */
+
+.submission-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.renew-listing-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+    border: 1px solid #111;
+    border-radius: 7px;
+
+    background: #111;
+    color: #fff;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.renew-listing-btn:hover {
+    background: #333;
+    border-color: #333;
+}
+
+.renew-listing-btn:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 3px;
+}
 
 /* ================= ADMIN NOTES ================= */
 
@@ -339,4 +379,21 @@ body {
         align-items: flex-start;
     }
 
+    .submission-actions {
+        width: 100%;
+    }
+
+    .renew-listing-btn {
+        width: 100%;
+    }
+
+}
+.status.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status.expired {
+    background: #fee2e2;
+    color: #991b1b;
 }
