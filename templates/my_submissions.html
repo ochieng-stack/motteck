@@ -110,7 +110,7 @@
                                 </span>
 
                                 <span class="status {{ submission.status }}">
-                                    {{ submission.status|capitalize }}
+                                    {{ submission.display_status|capitalize }}
                                 </span>
 
                             </div>
@@ -132,16 +132,36 @@
 
                                 <span>
                                     <strong>Type:</strong>
-                                    {{ submission.post_type|capitalize }}
+                                    {{ (submission.post_type or "normal")|capitalize }}
                                 </span>
 
                                 <span>
                                     <strong>Submitted:</strong>
                                     {{ submission.created_at[:10] }}
                                 </span>
+                                {% if submission.expiry_display %}
+                                    <span>
+                                        <strong>
+                                            {% if submission.display_status == "expired" %}
+                                                Expired on:
+                                            {% else %}
+                                                Expires on:
+                                            {% endif %}
+                                        </strong>
 
+                                        {{ submission.expiry_display }}
+                                    </span>
+
+                                {% endif %}
                             </div>
 
+                            {% if submission.can_renew %}
+<div class="submission-actions">
+        <span class="renew-listing-btn">
+            Renew Listing
+        </span>
+    </div>
+{% endif %}
 
                             <!-- ADMIN NOTES -->
 

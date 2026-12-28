@@ -350,6 +350,212 @@
     </section>
 
 
+    <!-- ================= BUSINESS CUSTOMER ORDERS ================= -->
+
+    {% if account_type == "business" and can_receive_orders %}
+
+    <section class="posts-section">
+        
+        <div class="section-header">
+            <div>
+                <h2><i class="fa-solid fa-box"></i> Customer Orders</h2>
+                <p>Review orders and confirm whether you can fulfil them.</p>
+            </div>
+        </div>
+
+        {% if orders %}
+
+        <div class="posts-list">
+
+            {% for order in orders %}
+
+            <div class="post-wrapper">
+                
+                <div class="order-row">
+                    
+                    <div class="order-icon">
+                        
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    
+                    <div class="order-info">
+
+                        <h3>
+                            Order #{{ order.order_number or order.id }}
+                        </h3>
+
+                        <p class="post-date">
+                            {% if order.created_at %}
+                                {{ order.created_at[:16].replace('T', ' ') }}
+                            {% else %}
+                               Date unavailable
+                            {% endif %}
+                        </p>
+
+                        <p>
+                            <strong>Product:</strong>
+                            {{ order.product_name or "Product unavailable" }}
+                        </p>
+
+                        <p>
+                            <strong>Customer:</strong>
+                            {{ order.customer_name or "Customer" }}
+                        </p>
+
+                        <p>
+                            <strong>Phone:</strong>
+                            {{ order.customer_phone or "Not available" }}
+                        </p>
+
+                        <p>
+                            <strong>Quantity:</strong>
+                            {{ order.quantity or 1 }}
+                        </p>
+
+                        {% if order.fulfilment_method == "delivery" %}
+
+                            <p>
+                                <strong>Delivery:</strong>
+                                {{ order.delivery_town or "" }}
+                                {{ order.delivery_area or "" }}
+                            </p>
+
+                            {% if order.delivery_address %}
+                            <p>
+                                <strong>Instructions:</strong>
+                                {{ order.delivery_address }}
+                            </p>
+                            {% endif %}
+
+                        {% elif order.fulfilment_method == "pickup" %}
+
+                            <p>
+                                <strong>Collection:</strong>
+                                Customer will collect at your business location.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="order-details">
+
+                        <strong>
+                            KSh {{ "{:,.2f}".format(order.total_amount or 0) }}
+                        </strong>
+
+                        <span class="order-status">
+                            {{ (order.order_status or "new")
+                                | replace("_", " ")
+                                | title }}
+                        </span>
+
+                        <small>
+                            Payment:
+                            {{ (order.payment_status or "unpaid")
+                                | replace("_", " ")
+                                | title }}
+                        </small>
+
+                        <small>
+                            Method:
+                            {% if order.payment_method == "cash_on_delivery" %}
+                                Cash on Delivery
+                            {% elif order.payment_method == "pay_at_business" %}
+                                Pay at Business Location
+                            {% else %}
+                              {{ order.payment_method or "Not specified" }}
+                            {% endif %}
+                        </small>
+
+                        {% if order.order_status == "new" %}
+
+                        <div class="order-decision-actions">
+
+                            <form method="POST"
+                                  action="{{ url_for('business_order_decision', order_id=order.id) }}">
+
+                                <input type="hidden"
+                                       name="decision"
+                                       value="available">
+
+                                <button type="submit"
+                                        class="order-available-btn">
+                                    <i class="fa-solid fa-check"></i>
+                                    Available
+                                </button>
+
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('business_order_decision', order_id=order.id) }}"
+                                  onsubmit="return confirm('Are you sure you cannot fulfil this order?');">
+
+                                <input type="hidden"
+                                       name="decision"
+                                       value="unavailable">
+
+                                <button type="submit"
+                                        class="order-unavailable-btn">
+                                    <i class="fa-solid fa-xmark"></i>
+                                    Unavailable
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        {% elif order.order_status == "in_progress" %}
+
+                            <small>
+                                <i class="fa-solid fa-circle-check"></i>
+                                Order accepted. Proceed with fulfilment.
+                            </small>
+
+                        {% elif order.order_status == "unavailable" %}
+
+                            <small>
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                You marked this order unavailable.
+                            </small>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-dashboard">
+            
+            <div class="empty-icon">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            
+            <h3>No customer orders yet</h3>
+
+            <p>
+                Orders placed for your spare parts and accessories
+                will appear here.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+
+
     <!-- ================= INDIVIDUAL SAVED POSTS ================= -->
 
     {% if account_type != "business" %}
@@ -476,8 +682,28 @@
                         {% endif %}
 
                         <span class="order-status">
-                            {{ (order.status or "Pending") | replace("_", " ") | title }}
+                            {{ (order.order_status or "new")
+                                | replace("_", " ")
+                                | title }}
                         </span>
+
+                        <small>
+                            Payment:
+                            {{ (order.payment_status or "unpaid")
+                            | replace("_", " ")
+                            | title }}
+                        </small>
+
+                        <small>
+                            Method:
+                            {% if order.payment_method == "cash_on_delivery" %}
+                                Cash on Delivery
+                            {% elif order.payment_method == "pay_at_business" %}
+                                Pay at Business Location
+                            {% else %}
+                                {{ order.payment_method or "Not specified" }}
+                            {% endif %}
+                        </small>
 
                     </div>
 

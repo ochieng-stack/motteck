@@ -335,10 +335,10 @@
 
             <div class="section-title">
                 <i class="fa-solid fa-truck"></i>
-                <h2>Delivery Information</h2>
+                <h2>Delivery / Collection Information</h2>
             </div>
 
-            <div class="form-grid">
+            <div class="form-grid" id="deliveryFields">
 
                 <div class="form-group">
                     <label>Town / City</label>
@@ -347,7 +347,7 @@
                         type="text"
                         name="delivery_town"
                         placeholder="e.g. Nairobi"
-                        required>
+                        >
                 </div>
 
                 <div class="form-group">
@@ -356,8 +356,7 @@
                     <input
                         type="text"
                         name="delivery_area"
-                        placeholder="Area / Estate / Location"
-                        required>
+                        placeholder="Area / Estate / Location">
                 </div>
 
                 <div class="form-group full-width">
@@ -373,52 +372,62 @@
 
         </section>
 
-
-        <!-- PAYMENT -->
+        <!-- DELIVERY AND PAYMENT METHOD -->
         <section class="checkout-card payment-section">
-
             <div class="section-title">
-                <i class="fa-solid fa-credit-card"></i>
-                <h2>Payment</h2>
+                <i class="fa-solid fa-truck-fast"></i>
+                <h2>Delivery & Payment Method</h2>
             </div>
 
-            <div class="payment-notice">
-
-                <i class="fa-solid fa-shield-halved"></i>
-
-                <div>
-                    <strong>Payment Protection</strong>
-
-                    <p>
-                        Your payment is made to MOTTECK. Payment is held
-                        pending fulfillment of your order under MOTTECK's
-                        payment terms. The seller will receive the order
-                        details and fulfill the purchase after payment
-                        confirmation.
-                    </p>
-                </div>
-
-            </div>
-
+            <p class="section-description">
+                Choose how you would like to receive your order and pay the business.
+            </p>
 
             <div class="payment-method">
 
-                <label>
-                    <input
-                        type="radio"
-                        name="payment_method"
-                        value="mpesa"
-                        checked>
+            <label class="payment-option">
+                <input
+                    type="radio"
+                    name="payment_method"
+                    value="cash_on_delivery"
+                    checked>
 
-                    <span>
-                        <i class="fa-solid fa-mobile-screen-button"></i>
-                        M-Pesa
-                    </span>
-                </label>
+                <span>
+                    <i class="fa-solid fa-truck"></i>
+                    <strong>Cash on Delivery</strong>
+                    <small>Pay when your order is delivered.</small>
+                </span>
+            </label>
 
-            </div>
+            <label class="payment-option">
+                <input
+                    type="radio"
+                    name="payment_method"
+                    value="pay_at_business">
 
-        </section>
+                <span>
+                    <i class="fa-solid fa-store"></i>
+                    <strong>Pay at Business Location</strong>
+                    <small>Collect your order and pay at the business premises.</small>
+                </span>
+            </label>
+
+            <label class="payment-option disabled-option">
+                <input
+                    type="radio"
+                    disabled>
+
+                <span>
+                    <i class="fa-solid fa-credit-card"></i>
+                    <strong>Pay Online</strong>
+                    <small>Coming soon – online payments are being prepared.</small>
+                </span>
+            </label>
+
+        </div>
+
+    </section>
+
 
 
         <!-- ORDER TOTAL -->
@@ -474,8 +483,8 @@
                 type="submit"
                 class="pay-button">
 
-                <i class="fa-solid fa-lock"></i>
-                Continue to Payment
+                <i class="fa-solid fa-check"></i>
+                Place Order
 
             </button>
 
@@ -517,6 +526,61 @@ function updateTotal() {
         }
     );
 }
+
+const paymentOptions = document.querySelectorAll(
+    'input[name="payment_method"]'
+);
+
+const deliveryFields = document.getElementById("deliveryFields");
+
+const townInput = document.querySelector(
+    'input[name="delivery_town"]'
+);
+
+const areaInput = document.querySelector(
+    'input[name="delivery_area"]'
+);
+
+const addressInput = document.querySelector(
+    'textarea[name="delivery_address"]'
+);
+
+function updateDeliveryMethod() {
+
+    const selected = document.querySelector(
+        'input[name="payment_method"]:checked'
+    );
+
+    if (!selected) return;
+
+    const isDelivery =
+        selected.value === "cash_on_delivery";
+
+    townInput.required = isDelivery;
+    areaInput.required = isDelivery;
+
+    if (isDelivery) {
+
+        deliveryFields.style.display = "grid";
+
+    } else {
+
+        deliveryFields.style.display = "none";
+
+        townInput.value = "";
+        areaInput.value = "";
+        addressInput.value = "";
+    }
+}
+
+paymentOptions.forEach(option => {
+    option.addEventListener(
+        "change",
+        updateDeliveryMethod
+    );
+});
+
+updateDeliveryMethod();
 
 quantityInput.addEventListener("input", updateTotal);
 

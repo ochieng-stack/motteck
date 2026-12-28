@@ -68,6 +68,11 @@ function openAdminPanel(id){
     if (panel === "analytics-page") {
     loadAnalytics();
     }
+
+    // listing activity-page
+    if (id === "listing-activity-page") {
+    loadListingActivity();
+    }
 }
 
 function backToAdminHome(){document.querySelectorAll('.admin-panel').forEach(el=>el.style.display='none');document.getElementById('admin-home').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
@@ -8248,6 +8253,134 @@ function renderAnalyticsCharts(data) {
     }
 }
 
+let activityListings = [];
+
+const activityList = document.getElementById("laSellerList");
+const activitySearch = document.getElementById("laSearch");
+const activityFilter = document.getElementById("laStatusFilter");
+
+async function loadListingActivity() {
+    activityList.textContent = "Loading listings…";
+
+    try {
+        const response = await fetch("/admin/listing-activity");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Could not load listings.");
+        }
+
+        activityListings = data.listings;
+        document.getElementById("laActiveCount").textContent = data.active;
+        document.getElementById("laExpiredCount").textContent = data.expired;
+        renderListingActivity();
+    } catch (error) {
+        activityList.textContent = error.message;
+    }
+}
+
+function renderListingActivity() {
+    const query = activitySearch.value.trim().toLowerCase();
+    const status = activityFilter.value;
+    const groups = new Map();
+
+    for (const post of activityListings) {
+        if (status !== "all" && post.listing_status !== status) continue;
+
+        const seller = post.submitter_name || post.business_name || "Seller";
+        const title = post.title || [post.make, post.model, post.category]
+            .filter(Boolean).join(" ");
+        const searchable = `${seller} ${title} ${post.id}`.toLowerCase();
+        if (!searchable.includes(query)) continue;
+
+        const key = post.user_id || `post-${post.id}`;
+        if (!groups.has(key)) groups.set(key, {seller, posts: []});
+        groups.get(key).posts.push({...post, displayTitle: title});
+    }
+
+    activityList.replaceChildren();
+
+    if (!groups.size) {
+        activityList.textContent = "No matching listings.";
+        return;
+    }
+
+    for (const {seller, posts} of groups.values()) {
+        const group = document.createElement("div");
+        group.className = "la-seller-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = seller;
+        group.append(heading);
+
+        for (const post of posts) {
+            const row = document.createElement("div");
+            row.className = "la-listing-row";
+
+            const info = document.createElement("p");
+            const expiry = post.listing_expires_at
+                ? new Date(post.listing_expires_at).toLocaleDateString("en-KE")
+                : "No expiry recorded";
+            info.textContent =
+                `${post.displayTitle || "Vehicle"} · #${post.id} · ` +
+                `${post.listing_status} · ${expiry}`;
+            row.append(info);
+
+            const phone = String(post.submitter_phone || post.phone || "")
+                .replace(/\D/g, "");
+            if (phone) {
+                const contact = document.createElement("a");
+                contact.className = "la-contact-btn";
+                contact.textContent = "Contact";
+                contact.href = `tel:+${phone.startsWith("0")
+                    ? "254" + phone.slice(1) : phone}`;
+                row.append(contact);
+            }
+
+            const duration = document.createElement("select");
+            duration.setAttribute("aria-label", "Renewal duration");
+            duration.add(new Option("7 days", "7_days"));
+            duration.add(new Option("1 month", "1_month"));
+
+            const renew = document.createElement("button");
+            renew.type = "button";
+            renew.className = "la-renew-btn";
+            renew.textContent = "Renew";
+            renew.addEventListener("click", async () => {
+                if (!confirm("Have you confirmed payment for this renewal?")) return;
+
+                renew.disabled = true;
+                try {
+                    const response = await fetch(
+                        `/admin/listings/${post.id}/renew`,
+                        {
+                            method: "POST",
+                            body: new URLSearchParams({duration: duration.value})
+                        }
+                    );
+                    const data = await response.json();
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.error || "Renewal failed.");
+                    }
+                    await loadListingActivity();
+                } catch (error) {
+                    alert(error.message);
+                } finally {
+                    renew.disabled = false;
+                }
+            });
+
+            row.append(duration, renew);
+            group.append(row);
+        }
+        activityList.append(group);
+    }
+}
+
+document.getElementById("laRefresh")
+    .addEventListener("click", loadListingActivity);
+activitySearch.addEventListener("input", renderListingActivity);
+activityFilter.addEventListener("change", renderListingActivity);
 
 </script>
 </body>
