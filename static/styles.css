@@ -1524,8 +1524,7 @@ body {
 }
 
 .mc-button:hover {
-    background: #1746a2;
-    color: #fff;
+    color: #333;
 }
 
 .mc-request-motteck {
@@ -1534,8 +1533,8 @@ body {
 }
 
 .mc-request-motteck:hover {
-    background: #1746a2;
-    color: #111;
+    color: #333;
+
 }
 
 .mc-buy-now {
