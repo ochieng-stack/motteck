@@ -650,47 +650,77 @@
 
                                 </div>
 
-                                <!-- ================= CATEGORY-BASED ACTIONS ================= -->
+                                <!-- ================= PUBLIC PROFILE CARD ACTIONS ================= -->
 
                                 <div class="public-profile-card-actions">
+                                    <!-- VIEW DETAILS -->
+                                    <a
+                                        href="{{ url_for('single_post', post_id=post.id) }}"
+                                        class="public-profile-view-btn"
+                                    >
+                                        <i class="fa-solid fa-eye"></i>
+                                        View Details
+
+                                    </a>
 
                                     <!-- CARS / BIKES / TRUCKS -->
                                     {% if post_category in ['car', 'cars', 'bike', 'bikes', 'motobike', 'motorbike', 'motorbikes', 'truck', 'trucks', 'bus', 'buses'] %}
+                                        <div class="public-profile-contact-wrap"
+                                             data-phone="{{ profile.business_phone or profile.phone or '' }}">
 
-                                        <a
-                                            href="{{ url_for('single_post', post_id=post.id, contact='seller') }}"
-                                            class="public-profile-view-btn"
-                                        >
-                                            <i class="fa-solid fa-phone"></i>
+                                            <button
+                                                type="button"
+                                                class="public-profile-contact-btn"
+                                            >
+                                                <i class="fa-solid fa-phone"></i>
 
-                                            {% if post.account_type == 'business' %}
-                                                Contact Business
-                                            {% else %}
-                                                Contact Seller
-                                            {% endif %}
-                                        </a>
+                                                {% if profile.account_type == 'business' %}
+                                                    Contact Business
+                                                {% else %}
+                                                    Contact Seller
+                                                {% endif %}
+                                            </button>
 
-                                        <a
-                                            href="{{ url_for('single_post', post_id=post.id, request='motteck') }}"
-                                            class="public-profile-request-btn"
-                                        >
-                                            <i class="fa-solid fa-handshake"></i>
-                                            Request MOTTECK
-                                        </a>
+                                            <div class="public-profile-contact-dropdown">
+                                                
+                                                <a href="#" class="public-profile-call-link">
+                                                    <i class="fa-solid fa-phone"></i>
+                                                    Call
+                                                </a>
+
+                                                <a
+                                                    href="#"
+                                                    class="public-profile-whatsapp-link"
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                >
+                                                    <i class="fa-brands fa-whatsapp"></i>
+                                                    WhatsApp
+                                                </a>
+
+                                                <span class="public-profile-no-phone" hidden>
+                                                    Contact number unavailable
+                                                </span>
+
+                                            </div>
+                                        </div>
 
                                     <!-- ACCESSORIES / SPARE PARTS -->
                                     {% elif post_category in ['accessorie', 'accessories', 'accessory', 'spare_part', 'spare_parts', 'sparepart', 'spareparts'] %}
 
                                         <a
-                                            href="{{ url_for('single_post', post_id=post.id, buy='now') }}"
+                                            href="{% if session.get('user_logged_in') %}{{ url_for('checkout', post_id=post.id) }}{% else %}{{ url_for('order_enquiry', post_id=post.id) }}{% endif %}"
                                             class="public-profile-view-btn"
                                         >
                                             <i class="fa-solid fa-cart-shopping"></i>
                                             Buy Now
                                         </a>
+                                    {% endif %}
+
+                                    <!-- REQUEST MOTTECK -->
 
                                         <a
-                                            href="{{ url_for('single_post', post_id=post.id, request='motteck') }}"
+                                            href="/request-motteck/{{ post.id }}"
                                             class="public-profile-request-btn"
                                         >
                                             <i class="fa-solid fa-handshake"></i>
@@ -1004,6 +1034,121 @@ window.addEventListener("scroll", function() {
     }
 
 }, { passive: true });
+
+/* =========================================================
+   PUBLIC PROFILE CONTACT DROPDOWNS
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const contactWrappers = document.querySelectorAll(
+        ".public-profile-contact-wrap"
+    );
+
+    contactWrappers.forEach(function (wrapper) {
+
+        const button = wrapper.querySelector(
+            ".public-profile-contact-btn"
+        );
+
+        const dropdown = wrapper.querySelector(
+            ".public-profile-contact-dropdown"
+        );
+
+        const callLink = wrapper.querySelector(
+            ".public-profile-call-link"
+        );
+
+        const whatsappLink = wrapper.querySelector(
+            ".public-profile-whatsapp-link"
+        );
+
+        const noPhoneMessage = wrapper.querySelector(
+            ".public-profile-no-phone"
+        );
+
+        const rawPhone = wrapper.dataset.phone || "";
+
+        // Convert Kenyan phone numbers to international format
+        let phone = rawPhone.replace(/\D/g, "");
+
+        if (phone.startsWith("0")) {
+            phone = "254" + phone.substring(1);
+        } else if (phone.startsWith("7") || phone.startsWith("1")) {
+            phone = "254" + phone;
+        }
+
+        if (phone) {
+
+            callLink.href = "tel:+" + phone;
+
+            whatsappLink.href =
+                "https://wa.me/" + phone;
+
+        } else {
+
+            callLink.hidden = true;
+            whatsappLink.hidden = true;
+            noPhoneMessage.hidden = false;
+
+        }
+
+        // Open / close dropdown
+        button.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            document.querySelectorAll(
+                ".public-profile-contact-wrap.active"
+            ).forEach(function (openWrapper) {
+
+                if (openWrapper !== wrapper) {
+                    openWrapper.classList.remove("active");
+                }
+
+            });
+
+            wrapper.classList.toggle("active");
+
+        });
+
+    });
+
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", function (event) {
+
+        if (!event.target.closest(
+            ".public-profile-contact-wrap"
+        )) {
+
+            document.querySelectorAll(
+                ".public-profile-contact-wrap.active"
+            ).forEach(function (wrapper) {
+
+                wrapper.classList.remove("active");
+
+            });
+
+        }
+
+    });
+
+
+    // Close dropdown when scrolling
+    window.addEventListener("scroll", function () {
+
+        document.querySelectorAll(
+            ".public-profile-contact-wrap.active"
+        ).forEach(function (wrapper) {
+
+            wrapper.classList.remove("active");
+
+        });
+
+    }, { passive: true });
+
+});
 
 </script>
 
