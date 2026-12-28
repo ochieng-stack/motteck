@@ -1259,3 +1259,107 @@ body {
     gap: 9px;
     margin-top: auto;
 }
+
+/* =========================================================
+   PUBLIC PROFILE CARD ACTIONS
+========================================================= */
+
+.public-profile-card {
+    overflow: visible;
+}
+
+.public-profile-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+    overflow: visible;
+}
+
+.public-profile-view-btn,
+.public-profile-request-btn,
+.public-profile-contact-btn {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.public-profile-contact-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 130px;
+}
+
+.public-profile-contact-btn {
+    width: 100%;
+    background: #111;
+    color: #fff;
+    border: 1px solid #111;
+}
+
+.public-profile-contact-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 160px;
+    background: #fff;
+    border-radius: 9px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.18);
+    z-index: 1000;
+    padding: 6px 0;
+}
+
+.public-profile-contact-wrap.active
+.public-profile-contact-dropdown {
+    display: block;
+}
+
+.public-profile-contact-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    color: #222;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.public-profile-contact-dropdown a:hover {
+    background: #f3f3f3;
+}
+
+.public-profile-no-phone {
+    display: block;
+    padding: 12px;
+    color: #777;
+    font-size: 12px;
+}
+
+.public-profile-contact-dropdown a[hidden],
+.public-profile-no-phone[hidden] {
+    display: none;
+}
+
+.public-profile-view-btn {
+    background: #fff;
+    color: #111;
+    border: 1px solid #ddd;
+    flex: 1;
+}
+
+.public-profile-request-btn {
+    background: #111;
+    color: #fff;
+    border: 1px solid #333;
+    flex: 1;
+}
