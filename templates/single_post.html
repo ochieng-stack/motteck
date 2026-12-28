@@ -1211,10 +1211,39 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // GET POST INFORMATION FROM HTML
-    const postId = document.body.dataset.postId;
-    const postTitle = document.body.dataset.postTitle || "MOTTECK Post";
+    const postId = {{ post.id | tojson }};
+    const postTitle = {{ (post.title or "MOTTECK Post") | tojson }};
 
+/* =========================================================
+   PROFILE DROPDOWN
+========================================================= */
 
+const profileButton = document.getElementById("profileDropdownBtn");
+const profileMenu = document.getElementById("profileMenu");
+
+if (profileButton && profileMenu) {
+
+    profileButton.addEventListener("click", function(event) {
+        event.stopPropagation();
+
+        const isOpen = profileMenu.classList.toggle("active");
+
+        profileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function(event) {
+        if (
+            !profileMenu.contains(event.target) &&
+            !profileButton.contains(event.target)
+        ) {
+            profileMenu.classList.remove("active");
+            profileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+}
 
 /* =========================================================
    MOBILE MENU
@@ -1603,8 +1632,6 @@ window.openSellerContactMenu = openSellerContactMenu;
     ===================================================== */
 
     const saveButton = document.getElementById("saveButton");
-
-    const postId = {{ post.id | tojson }};
 
     if (saveButton) {
 
