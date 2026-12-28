@@ -1234,16 +1234,21 @@ if (profileButton && profileMenu && profileDropdown) {
         );
     });
 
+    // Close when clicking outside
     document.addEventListener("click", function(event) {
         if (!profileDropdown.contains(event.target)) {
             profileDropdown.classList.remove("active");
-
-            profileButton.setAttribute(
-                "aria-expanded",
-                "false"
-            );
+            profileButton.setAttribute("aria-expanded", "false");
         }
     });
+
+    // Close when scrolling
+    window.addEventListener("scroll", function() {
+        profileDropdown.classList.remove("active");
+
+        profileButton.setAttribute("aria-expanded", "false");
+    }, { passive: true });
+
 }
 
 // HAMBURGER MENU
