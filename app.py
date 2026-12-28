@@ -698,6 +698,7 @@ def sponsored_score(post):
     score += random.uniform(1, 5)
 
     return score
+
 # ========= adimn dashboard ===============
 @app.route("/admin-dashboard")
 def admin_dashboard():
@@ -953,6 +954,35 @@ def approve_submission(submission_id):
         post_type = submission.get("post_type") or "normal"
         is_sponsored = post_type == "sponsored"
         is_featured = post_type == "featured"
+        
+        # Normal vehicle listing expiry
+        category = (submission.get("category") or "").lower().strip()
+
+        vehicle_categories = {
+            "car",
+            "motobike",
+            "motorbike",
+            "truck"
+        }
+
+        listing_expires_at = None
+
+        if post_type == "normal" and category in vehicle_categories:
+
+            duration_days = {
+                "7_days": 7,
+                "1_month": 30
+            }.get(submission.get("listing_duration"))
+
+            if duration_days is None:
+                return jsonify({
+                    "success": False,
+                    "error": "Select a valid listing duration before approval."
+                }), 400
+
+            listing_expires_at = (
+                datetime.utcnow() + timedelta(days=duration_days)
+            ).isoformat() + "Z"
 
         images = submission.get("image_urls") or []
         if not isinstance(images, list):
@@ -977,6 +1007,7 @@ def approve_submission(submission_id):
                 ).isoformat()
 
         post_data = {
+            "submission_id": submission_id,
             "user_id": submission.get("user_id"),
                 # Seller information
             "account_type": submission.get("account_type"),
@@ -993,6 +1024,7 @@ def approve_submission(submission_id):
             "post_type": post_type,
             "sale_method": submission.get("sale_method"),
             "listing_duration": submission.get("listing_duration"),
+            "listing_expires_at": listing_expires_at,
             "commission_agreed": submission.get("commission_agreed") or False,
             "likes": 0,
             "views": 0,
@@ -1140,7 +1172,215 @@ def reject_submission(submission_id):
         return jsonify({
             "error": str(e)
         }), 500
-    
+
+# =========================================================
+# ADMIN - RENEW NORMAL VEHICLE LISTING
+# =========================================================
+
+@app.route(
+    "/admin/listings/<int:post_id>/renew",
+    methods=["POST"]
+)
+def admin_renew_listing(post_id):
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 403
+
+    duration = request.form.get("duration", "").strip()
+
+    durations = {
+        "7_days": 7,
+        "1_month": 30
+    }
+
+    if duration not in durations:
+        return jsonify({
+            "success": False,
+            "error": "Select 7 days or 1 month."
+        }), 400
+
+    try:
+        response = (
+            supabase.table("posts")
+            .select("*")
+            .eq("id", post_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not response.data:
+            return jsonify({
+                "success": False,
+                "error": "Listing not found."
+            }), 404
+
+        post = response.data[0]
+
+        category = (
+            post.get("category") or ""
+        ).lower().strip()
+
+        post_type = (
+            post.get("post_type") or "normal"
+        ).lower().strip()
+
+        vehicle_categories = {
+            "car", "truck", "motobike", "motorbike"
+        }
+
+        if (
+            category not in vehicle_categories
+            or post_type != "normal"
+            or post.get("is_sponsored")
+            or post.get("is_featured")
+        ):
+            return jsonify({
+                "success": False,
+                "error": (
+                    "Only normal vehicle listings "
+                    "can be renewed here."
+                )
+            }), 400
+
+        now = datetime.now(timezone.utc)
+        base_date = now
+
+        expires_at = post.get("listing_expires_at")
+
+        if expires_at:
+            existing_expiry = datetime.fromisoformat(
+                expires_at.replace("Z", "+00:00")
+            )
+
+            if existing_expiry.tzinfo is None:
+                existing_expiry = existing_expiry.replace(
+                    tzinfo=timezone.utc
+                )
+
+            if existing_expiry > now:
+                base_date = existing_expiry
+
+        new_expiry = base_date + timedelta(
+            days=durations[duration]
+        )
+
+        updated = (
+            supabase.table("posts")
+            .update({
+                "listing_expires_at": new_expiry.isoformat(),
+                "listing_duration": duration
+            })
+            .eq("id", post_id)
+            .execute()
+        )
+
+        if not updated.data:
+            return jsonify({
+                "success": False,
+                "error": "Unable to update the listing."
+            }), 500
+
+        return jsonify({
+            "success": True,
+            "message": "Listing renewed successfully.",
+            "post_id": post_id,
+            "listing_expires_at": new_expiry.isoformat(),
+            "listing_duration": duration
+        })
+
+    except Exception as e:
+        print("ADMIN RENEWAL ERROR:", repr(e))
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to renew the listing."
+        }), 500    
+
+# =========================================================
+# ADMIN - LISTING ACTIVITY
+# =========================================================
+
+@app.route("/admin/listing-activity")
+def admin_listing_activity():
+
+    if not session.get("logged_in"):
+        return jsonify({
+            "success": False,
+            "error": "Unauthorized"
+        }), 403
+
+    try:
+        now = datetime.now(timezone.utc)
+
+        response = (
+            supabase.table("posts")
+            .select("*")
+            .eq("post_type", "normal")
+            .in_("category", [
+                "car",
+                "truck",
+                "motobike",
+                "motorbike"
+            ])
+            .order("created_at", desc=True)
+            .execute()
+        )
+
+        listings = []
+
+        for post in response.data or []:
+
+            # Keep Sponsored and Featured out of this panel.
+            if post.get("is_sponsored") or post.get("is_featured"):
+                continue
+
+            expires_at = post.get("listing_expires_at")
+            status = "active"
+
+            if expires_at:
+                expiry = datetime.fromisoformat(
+                    expires_at.replace("Z", "+00:00")
+                )
+
+                if expiry.tzinfo is None:
+                    expiry = expiry.replace(
+                        tzinfo=timezone.utc
+                    )
+
+                if expiry <= now:
+                    status = "expired"
+
+            post["listing_status"] = status
+            post["can_renew"] = True
+
+            listings.append(post)
+
+        return jsonify({
+            "success": True,
+            "listings": listings,
+            "total": len(listings),
+            "active": sum(
+                p["listing_status"] == "active"
+                for p in listings
+            ),
+            "expired": sum(
+                p["listing_status"] == "expired"
+                for p in listings
+            )
+        })
+
+    except Exception as e:
+        print("ADMIN LISTING ACTIVITY ERROR:", repr(e))
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to load listing activity."
+        }), 500
+        
+                
 # ================= HOME =================
 @app.route('/')
 @app.route('/home')
@@ -1339,69 +1579,14 @@ def public_profile(user_id):
         all_posts = posts_response.data or []
 
         # =========================================
-        # ONLY SHOW ACTIVE LISTINGS
+        # ONLY SHOW ACTIVE PUBLIC LISTINGS
         # =========================================
-        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
 
-        active_posts = []
-
-        for post in all_posts:
-
-            # -----------------------------------------
-            # SPARE PARTS STAY ACTIVE
-            # -----------------------------------------
-            if post.get("category") == "spare_part":
-                active_posts.append(post)
-                continue
-
-            # -----------------------------------------
-            # NO LISTING DURATION = ACTIVE
-            # -----------------------------------------
-            listing_duration = post.get("listing_duration")
-
-            if not listing_duration:
-                active_posts.append(post)
-                continue
-
-            # -----------------------------------------
-            # CALCULATE EXPIRY
-            # -----------------------------------------
-            created_at = post.get("created_at")
-
-            if not created_at:
-                active_posts.append(post)
-                continue
-
-            try:
-                created_dt = datetime.fromisoformat(
-                    created_at.replace("Z", "+00:00")
-                )
-
-                now = datetime.now(timezone.utc)
-
-                if listing_duration == "1_day":
-                    expiry_seconds = 24 * 60 * 60
-
-                elif listing_duration == "1_week":
-                    expiry_seconds = 7 * 24 * 60 * 60
-
-                elif listing_duration == "1_month":
-                    expiry_seconds = 30 * 24 * 60 * 60
-
-                else:
-                    # Unknown duration — keep visible
-                    active_posts.append(post)
-                    continue
-
-                expiry_time = created_dt.timestamp() + expiry_seconds
-
-                if now.timestamp() < expiry_time:
-                    active_posts.append(post)
-
-            except Exception:
-                # If the date cannot be read, don't accidentally hide
-                # the listing.
-                active_posts.append(post)
+        active_posts = [
+            post for post in all_posts
+            if is_public_listing_active(post, now)
+        ]
 
         # =========================================
         # ENRICH POSTS WITH PROFILE INFORMATION
@@ -3200,8 +3385,8 @@ def submit_post():
     # ================= PRICING =================
 
     INDIVIDUAL_LISTING_PRICES = {
-        "7_days": 60,
-        "1_month": 1500
+        "7_days": 250,
+        "1_month": 1200
     }
 
     PROMOTION_PRICES = {
@@ -3549,6 +3734,29 @@ def submit_post():
             promotion_duration = None
             promotion_price = None
 
+            if not is_free_listing_category:
+                listing_duration = (
+                    request.form.get("promotion_duration", "")
+                    .strip()
+                    .lower()
+                )
+
+                business_listing_prices = {
+                    "7_days": 60,
+                    "1_month": 1500
+                }
+
+                if listing_duration not in business_listing_prices:
+                    flash(
+                        "Please choose a valid listing duration.",
+                        "error"
+                    )
+                    return redirect(url_for("submit_post"))
+
+                promotion_price = business_listing_prices[
+                    listing_duration
+                ]    
+
         # Sponsored and Featured business listings.
 
         elif post_type in ("sponsored", "featured"):
@@ -3828,12 +4036,11 @@ def submit_post():
 
         return redirect(url_for("submit_post"))
 
-
 # ================= MY SUBMISSIONS =================
+
 @app.route("/my-submissions")
 def my_submissions():
 
-    # User must be logged in
     if not session.get("user_logged_in"):
         flash("Please log in first.", "error")
         return redirect(url_for("login_user"))
@@ -3842,14 +4049,105 @@ def my_submissions():
 
     try:
 
-        # Get only submissions belonging to this user
-        response = supabase.table("post_submissions") \
-            .select("*") \
-            .eq("user_id", user_id) \
-            .order("created_at", desc=True) \
+        response = (
+            supabase.table("post_submissions")
+            .select("*")
+            .eq("user_id", user_id)
+            .order("created_at", desc=True)
             .execute()
+        )
 
         submissions = response.data or []
+
+        # Get published posts belonging to this seller.
+        posts_response = (
+            supabase.table("posts")
+            .select(
+                "id,submission_id,listing_expires_at,"
+                "category,post_type,is_sponsored,is_featured"
+            )
+            .eq("user_id", user_id)
+            .execute()
+        )
+
+        posts_by_submission = {
+            str(post["submission_id"]): post
+            for post in (posts_response.data or [])
+            if post.get("submission_id") is not None
+        }
+
+        now = datetime.now(timezone.utc)
+
+        for submission in submissions:
+
+            submission["display_status"] = (
+                submission.get("status") or "pending"
+            )
+
+            submission["expiry_display"] = None
+            submission["can_renew"] = False
+
+            post = posts_by_submission.get(
+                str(submission["id"])
+            )
+
+            if not post or submission.get("status") != "approved":
+                continue
+
+            category = (
+                post.get("category") or ""
+            ).strip().lower()
+
+            post_type = (
+                post.get("post_type") or "normal"
+            ).strip().lower()
+
+            is_normal_vehicle = (
+                category in {
+                    "car", "truck", "motobike", "motorbike"
+                }
+                and post_type == "normal"
+                and not post.get("is_sponsored")
+                and not post.get("is_featured")
+            )
+
+            if not is_normal_vehicle:
+                continue
+
+            expiry = post.get("listing_expires_at")
+
+            if not expiry:
+                continue
+
+            try:
+
+                expiry_dt = datetime.fromisoformat(
+                    expiry.replace("Z", "+00:00")
+                )
+
+                if expiry_dt.tzinfo is None:
+                    expiry_dt = expiry_dt.replace(
+                        tzinfo=timezone.utc
+                    )
+
+                submission["expiry_display"] = (
+                    expiry_dt.astimezone(
+                        timezone(timedelta(hours=3))
+                    ).strftime("%d %b %Y")
+                )
+
+                if expiry_dt > now:
+                    submission["display_status"] = "active"
+                else:
+                    submission["display_status"] = "expired"
+                    submission["can_renew"] = True
+
+            except (ValueError, TypeError, AttributeError):
+                print(
+                    "INVALID DASHBOARD EXPIRY:",
+                    post.get("id"),
+                    expiry
+                )
 
         return render_template(
             "my_submissions.html",
@@ -3991,6 +4289,7 @@ def featured_posts():
         return redirect(url_for("profile"))
 
 
+
 # =========================================================
 # DASHBOARD
 # =========================================================
@@ -4027,11 +4326,43 @@ def dashboard():
         )
 
         # =========================================
-        # GET CHECKOUT ORDERS
+        # CHECK BUSINESS ORDER ELIGIBILITY
         # =========================================
+
+        order_categories = {
+            "spare_part",
+            "spare parts",
+            "sparepart",
+            "spareparts",
+            "accessorie",
+            "accessory",
+            "accessories"
+        }
+
+        can_receive_orders = False
 
         if account_type == "business":
 
+            for post in posts:
+
+                category = str(
+                    post.get("category") or ""
+                ).strip().lower()
+
+                if category in order_categories:
+
+                    can_receive_orders = True
+                    break
+
+        # =========================================
+        # GET CHECKOUT ORDERS
+        # =========================================
+
+        orders = []
+
+        if account_type == "business" and can_receive_orders:
+
+            # Only orders belonging to this business
             orders_response = (
                 supabase
                 .table("orders")
@@ -4041,8 +4372,20 @@ def dashboard():
                 .execute()
             )
 
-        else:
+            all_business_orders = orders_response.data or []
 
+            # Only spare parts and accessory orders
+            orders = [
+                order
+                for order in all_business_orders
+                if str(
+                    order.get("product_type") or ""
+                ).strip().lower() in order_categories
+            ]
+
+        elif account_type != "business":
+
+            # Individuals see orders they personally placed
             orders_response = (
                 supabase
                 .table("orders")
@@ -4052,7 +4395,7 @@ def dashboard():
                 .execute()
             )
 
-        orders = orders_response.data or []
+            orders = orders_response.data or []
 
         total_orders = len(orders)
 
@@ -4099,16 +4442,10 @@ def dashboard():
 
         # =========================================
         # TEMPORARY VALUES
-        # SAVE SYSTEM AND BUSINESS REGISTRATION
-        # STILL NEED THEIR ACTUAL DATABASE FIELDS.
         # =========================================
 
         total_saves = 0
         saved_posts = []
-
-        can_receive_orders = (
-            account_type == "business"
-        )
 
         total_followers_gained = 0
         total_interactions = total_comments
@@ -4169,6 +4506,7 @@ def dashboard():
 
 
 
+
 # ============= DELETE POST FROM DASHBOARD ============
 
 @app.route("/delete-post/<post_id>", methods=["POST"])
@@ -4196,6 +4534,113 @@ def delete_post(post_id):
 
         return redirect(url_for("dashboard"))
            
+
+# =========================================================
+# BUSINESS ORDER DECISION
+# =========================================================
+
+@app.route(
+    "/business/order/<int:order_id>/decision",
+    methods=["POST"]
+)
+def business_order_decision(order_id):
+
+    # =========================================
+    # LOGIN AND BUSINESS CHECK
+    # =========================================
+
+    if not session.get("user_logged_in"):
+
+        flash("Please log in first.", "error")
+
+        return redirect(url_for("login_user"))
+
+    user_id = session.get("user_id")
+
+    account_type = session.get("account_type", "individual")
+
+    if not user_id or account_type != "business":
+
+        flash(
+            "Only business accounts can manage customer orders.",
+            "error"
+        )
+
+        return redirect(url_for("dashboard"))
+
+    # =========================================
+    # GET DECISION
+    # =========================================
+
+    decision = (
+        request.form.get("decision") or ""
+    ).strip().lower()
+
+    if decision == "available":
+
+        new_status = "in_progress"
+
+    elif decision == "unavailable":
+
+        new_status = "unavailable"
+
+    else:
+
+        flash("Invalid order decision.", "error")
+
+        return redirect(url_for("dashboard"))
+
+    try:
+
+        # =========================================
+        # UPDATE ONLY THIS BUSINESS'S NEW ORDER
+        # =========================================
+
+        response = (
+            supabase
+            .table("orders")
+            .update({
+                "order_status": new_status
+            })
+            .eq("id", order_id)
+            .eq("seller_id", user_id)
+            .eq("order_status", "new")
+            .execute()
+        )
+
+        if not response.data:
+
+            flash(
+                "Order could not be updated. It may already have been processed.",
+                "error"
+            )
+
+            return redirect(url_for("dashboard"))
+
+        if decision == "available":
+
+            flash(
+                "Order accepted. You can now proceed with fulfilment.",
+                "success"
+            )
+
+        else:
+
+            flash(
+                "Order marked as unavailable.",
+                "success"
+            )
+
+    except Exception as e:
+
+        print("BUSINESS ORDER DECISION ERROR:", repr(e))
+
+        flash(
+            "Unable to update this order. Please try again.",
+            "error"
+        )
+
+    return redirect(url_for("dashboard"))
 
     
  # =========================================================
@@ -4333,6 +4778,39 @@ def enrich_posts_with_profiles(posts, viewer_id=None):
 
     return posts  
 
+def is_public_listing_active(post, now):
+    category = (post.get("category") or "").strip().lower()
+    post_type = (post.get("post_type") or "normal").lower()
+
+    # Only apply listing expiry to normal vehicle posts.
+    if (
+        post_type != "normal"
+        or post.get("is_sponsored")
+        or post.get("is_featured")
+        or category not in {"car", "motobike", "motorbike", "truck"}
+    ):
+        return True
+
+    expiry = post.get("listing_expires_at")
+
+    # Keep older listings without an expiry visible for now.
+    if not expiry:
+        return True
+
+    try:
+        expiry_date = datetime.fromisoformat(
+            expiry.replace("Z", "+00:00")
+        )
+
+        if expiry_date.tzinfo is None:
+            expiry_date = expiry_date.replace(tzinfo=timezone.utc)
+
+        return expiry_date > now
+
+    except (ValueError, TypeError, AttributeError):
+        print("INVALID LISTING EXPIRY:", post.get("id"), expiry)
+        return False
+    
 # ==  =======================================================
 # GET POSTS
 # =========================================================
@@ -4359,6 +4837,14 @@ def get_posts():
             and session.get("user_id")
         ):
             viewer_id = str(session["user_id"])
+
+        # Hide expired normal vehicle listings from public feeds.
+        now = datetime.now(timezone.utc)
+
+        posts = [
+            post for post in posts
+            if is_public_listing_active(post, now)
+        ]
 
         # Add author/profile information
         posts = enrich_posts_with_profiles(
@@ -4724,6 +5210,13 @@ def get_home_posts():
         if session.get("user_logged_in") and session.get("user_id"):
             viewer_id = str(session["user_id"])
 
+        now = datetime.now(timezone.utc)
+
+        all_posts = [
+            post for post in all_posts
+            if is_public_listing_active(post, now)
+        ]
+
         all_posts = enrich_posts_with_profiles(all_posts, viewer_id)
 
         # ==========================================
@@ -4970,17 +5463,6 @@ def search_posts():
             "posts": [],
             "total": 0
         }), 500
-
-
-# =========================================================
-# MOTTECK UNIVERSAL SEARCH SYSTEM
-# Homepage + Cars + Trucks + Motorbikes + Spare Parts
-# + Accessories
-# =========================================================
-
-import re
-from flask import request, jsonify
-
 
 # ---------------------------------------------------------
 # CATEGORY ALIASES
@@ -6383,6 +6865,12 @@ def single_post(post_id):
 
         post = response.data[0]
 
+        # Hide expired normal vehicle listings from public access.
+        now = datetime.now(timezone.utc)
+
+        if not is_public_listing_active(post, now):
+            return "This listing has expired.", 404
+        
         # =====================================================
         # RELATED LISTINGS
         # =====================================================
@@ -6472,7 +6960,11 @@ def single_post(post_id):
                 .execute()
             )
 
-            candidates = related_response.data or []
+            candidates = [
+                item
+                for item in (related_response.data or [])
+                if is_public_listing_active(item, now)
+            ]
 
 
             # VEHICLES: Match make and model from the title.
@@ -7640,6 +8132,7 @@ def order_enquiry(post_id):
         url_for("order_enquiry", post_id=post_id)
     )
 
+ # =================  checkout orders =================
 @app.route("/admin/checkout-orders", methods=["GET"])
 def admin_checkout_orders():
 
@@ -7914,7 +8407,33 @@ def checkout(post_id):
 
         total_amount = unit_price * quantity
 
+        # =========================================
+        # PAYMENT AND FULFILMENT METHOD
+        # =========================================
 
+        payment_method = (
+            request.form.get("payment_method") or ""
+        ).strip().lower()
+
+        if payment_method == "cash_on_delivery":
+            
+            fulfilment_method = "delivery"
+
+        elif payment_method == "pay_at_business":
+            
+            fulfilment_method = "pickup"
+
+        else:
+            
+            flash(
+                "Please select an available payment method.",
+                "error"
+            )
+
+            return redirect(
+                url_for("checkout", post_id=post_id)
+            )
+        
         # =========================================
         # COMMON CUSTOMER / DELIVERY DETAILS
         # =========================================
@@ -8115,9 +8634,13 @@ def checkout(post_id):
 
             "delivery_address": delivery_address,
 
-            "payment_status": "pending",
+            "payment_method": payment_method,
 
-            "order_status": "awaiting_payment"
+            "fulfilment_method": fulfilment_method,
+
+            "payment_status": "unpaid",
+
+            "order_status": "new"
 
         }
 
@@ -8164,12 +8687,9 @@ def checkout(post_id):
 
             "amount": total_amount,
 
-            "payment_method": (
-                request.form.get("payment_method")
-                or "mpesa"
-            ),
+            "payment_method": payment_method,
 
-            "payment_status": "pending",
+            "payment_status": "unpaid",
 
             "payment_reference": None
 
@@ -8193,18 +8713,18 @@ def checkout(post_id):
 
 
         # =========================================
-        # REDIRECT TO PAYMENT
-        #
-        # We DO NOT mark the order as paid here.
+        # ORDER SUCCESS
         # =========================================
 
-        return redirect(
-            url_for(
-                "order_payment",
-                order_number=order_number
-            )
+        flash(
+            "Your order has been placed successfully. "
+            "The business will review your order.",
+            "success"
         )
 
+        return redirect(
+            url_for("dashboard")
+        )
 
     except Exception as e:
 
