@@ -1214,19 +1214,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const postId = {{ post.id | tojson }};
     const postTitle = {{ (post.title or "MOTTECK Post") | tojson }};
 
-/* =========================================================
-   PROFILE DROPDOWN
-========================================================= */
 
+// PROFILE DROPDOWN
 const profileButton = document.getElementById("profileDropdownBtn");
 const profileMenu = document.getElementById("profileMenu");
+const profileDropdown = document.querySelector(".profile-dropdown");
 
-if (profileButton && profileMenu) {
+if (profileButton && profileMenu && profileDropdown) {
 
     profileButton.addEventListener("click", function(event) {
+        event.preventDefault();
         event.stopPropagation();
 
-        const isOpen = profileMenu.classList.toggle("active");
+        const isOpen = profileDropdown.classList.toggle("active");
 
         profileButton.setAttribute(
             "aria-expanded",
@@ -1235,30 +1235,31 @@ if (profileButton && profileMenu) {
     });
 
     document.addEventListener("click", function(event) {
-        if (
-            !profileMenu.contains(event.target) &&
-            !profileButton.contains(event.target)
-        ) {
-            profileMenu.classList.remove("active");
-            profileButton.setAttribute("aria-expanded", "false");
+        if (!profileDropdown.contains(event.target)) {
+            profileDropdown.classList.remove("active");
+
+            profileButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
         }
     });
 }
 
-/* =========================================================
-   MOBILE MENU
-========================================================= */
-
+// HAMBURGER MENU
 const mobileMenu = document.getElementById("mobileMenu");
 const menuButton = document.querySelector(".menu-btn");
 
 if (mobileMenu && menuButton) {
 
-    menuButton.addEventListener("click", function(event) {
+    // Initially keep menu hidden
+    mobileMenu.style.display = "none";
 
+    menuButton.addEventListener("click", function(event) {
+        event.preventDefault();
         event.stopPropagation();
 
-        const isOpen = mobileMenu.classList.toggle("active");
+        const isOpen = mobileMenu.style.display !== "flex";
 
         mobileMenu.style.display = isOpen ? "flex" : "none";
 
@@ -1266,11 +1267,20 @@ if (mobileMenu && menuButton) {
             "aria-expanded",
             isOpen ? "true" : "false"
         );
-
     });
 
-}
+    // Close menu when user scrolls
+    window.addEventListener("scroll", function() {
 
+        if (mobileMenu.style.display === "flex") {
+            mobileMenu.style.display = "none";
+
+            menuButton.setAttribute("aria-expanded", "false");
+        }
+
+    }, { passive: true });
+
+}
 
 /* =========================================================
    CONTACT SELLER BUTTON
