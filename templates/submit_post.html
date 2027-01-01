@@ -342,7 +342,8 @@
                         <input type="radio" name="listing_duration" value="7_days" required>
                         <span class="duration-content">
                             <strong>1 Week</strong>
-                            <small>KSh 250</small>
+                            <small>FREE</small>
+                            <small>(KSh 250 — Coming Soon)</small>
                         </span>
                     </label>
 
@@ -350,7 +351,9 @@
                         <input type="radio" name="listing_duration" value="1_month" required>
                         <span class="duration-content">
                             <strong>1 Month</strong>
+                            <small>FREE</small>
                             <small>KSh 1,200</small>
+                            <small>(KSh 1,200 — Coming Soon)</small>
                         </span>
                     </label>
                 </div>
@@ -695,7 +698,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (postType.value === "normal") {
                 amount = businessNormalPrices[key] ?? 0;
-                el.textContent = formatKES(amount);
+
+                const comingSoonPrice = formatKES(amount);
+
+                el.innerHTML = `
+                    FREE<br>
+                    <small>(${comingSoonPrice} — Coming Soon)</small>
+                `;
+
             } else if (promotionPrices[postType.value]) {
                 amount = promotionPrices[postType.value][key] ?? 0;
                 el.textContent = formatKES(amount);
@@ -721,7 +731,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let amount = 0;
 
         if (postType.value === "normal") {
-            amount = businessNormalPrices[duration.value] ?? 0;
+            amount = 0;
         } else if (promotionPrices[postType.value]) {
             amount = promotionPrices[postType.value][duration.value] ?? 0;
         }
